@@ -21,6 +21,8 @@ chess.com tabs.
 - Open any finished game on chess.com and click the green **Free Review** button
   (bottom-right), or click the extension's toolbar icon. The button only appears once the game
   is over (see Fair play).
+- After a game, a **Free Review** button appears right under chess.com's own Game Review
+  button, in the game-over window and in the sidebar, styled with chess.com's own button classes.
 - By default the review opens **over the chess.com page**, in the same tab. Close it with × or
   Esc and you're back on the game. In **⚙ Settings → Open reviews** you can switch to "In the same
   tab" (Back returns to chess.com) or "In a new tab".
@@ -56,7 +58,7 @@ Drag or click pieces at any point to explore your own lines; a second engine ana
 - **Key moments** list plus next/previous key-moment buttons
 - **Learn from mistakes / Retry:** replay your misses, mistakes and blunders and try to find the
   better move, with a hint and a reveal-answer option
-- **Your chess.com board theme:** the board and pieces automatically match the theme set on your
+- **Your chess.com look:** the board, pieces and page background automatically match the theme set on your
   chess.com account (switch with the "Board" menu; use "Classic" for the built-in look)
 - Engine depth setting: 12 (fast), 16 (standard), or 20 (deep)
 

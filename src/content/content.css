@@ -1,3 +1,10 @@
+/*
+ * Styles for what the extension adds to chess.com. The "Free Review" buttons inside
+ * chess.com's own panels reuse chess.com's classes and need nothing here. These rules
+ * cover only the fallbacks, styled to match chess.com's dark and light modes.
+ */
+
+/* ---- last-resort floating pill (only when chess.com shows no review button) ---- */
 #fgr-review-btn {
   position: fixed;
   right: 20px;
@@ -6,100 +13,129 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 11px 18px 12px;
   border: 0;
-  border-radius: 999px;
-  background: #1f2a1c;
-  color: #e9f5e1;
-  font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: 0.01em;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: #3c3a37;
+  color: #fff;
+  font: 700 15px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  box-shadow: 0 4px 0 #22211f, 0 10px 24px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition: background 0.1s ease, transform 0.1s ease;
 }
-#fgr-review-btn:hover {
-  background: #2b3a27;
-  transform: translateY(-1px);
-}
-#fgr-review-btn .fgr-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #7ccf4a;
-  box-shadow: 0 0 0 3px rgba(124, 207, 74, 0.25);
-}
+#fgr-review-btn:hover { background: #4a4845; }
+#fgr-review-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #22211f; }
+.fgr-ic { display: inline-flex; width: 20px; height: 20px; }
+.fgr-ic svg { width: 100%; height: 100%; }
+#fgr-review-btn .fgr-ic { color: #81b64c; }
 
-/* ---- "Game over" review prompt ---- */
+/* ---- game-over pop-up (fallback when chess.com's own modal isn't shown) ---- */
 #fgr-review-pop {
   position: fixed;
-  right: 20px;
-  bottom: 76px;
   z-index: 2147483001;
-  width: 272px;
-  padding: 16px 16px 12px;
-  border-radius: 14px;
-  background: #1f2a1c;
-  color: #e9f5e1;
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  animation: fgr-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  width: 320px;
+  padding: 20px 20px 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  background: #262421;
+  color: #fff;
+  text-align: center;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: fgr-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-@keyframes fgr-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+#fgr-review-pop.fgr-docked {
+  left: 50%;
+  top: auto;
+  bottom: 24px;
+  transform: translateX(-50%);
+}
+@keyframes fgr-pop {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
 }
 #fgr-review-pop button { font: inherit; cursor: pointer; }
 #fgr-review-pop .fgr-x {
-  position: absolute; top: 6px; right: 8px; border: 0; background: none;
-  color: #9fb596; font-size: 20px; line-height: 1; padding: 4px 6px;
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 6px;
 }
 #fgr-review-pop .fgr-x:hover { color: #fff; }
-#fgr-review-pop .fgr-title { font-weight: 700; font-size: 16px; }
-#fgr-review-pop .fgr-result { margin: 2px 0 12px; color: #b9cdb0; }
-#fgr-review-pop .fgr-go {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-  padding: 11px 12px; border: 0; border-radius: 10px; background: #7ccf4a; color: #10200a;
-  font-weight: 700; font-size: 15px;
+#fgr-review-pop .fgr-title { font-weight: 800; font-size: 24px; letter-spacing: -0.01em; }
+#fgr-review-pop .fgr-result { margin: 2px 0 16px; color: rgba(255, 255, 255, 0.72); font-weight: 600; }
+#fgr-review-pop .fgr-go { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+#fgr-review-pop .fgr-go .fgr-ic { width: 24px; height: 24px; }
+/* Used only if chess.com's own button classes can't be found. */
+#fgr-review-pop .fgr-go-fallback {
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #81b64c;
+  color: #fff;
+  font-weight: 800;
+  font-size: 20px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 5px 0 #45753c;
 }
-#fgr-review-pop .fgr-go:hover { background: #8ddb5c; }
-#fgr-review-pop .fgr-go .fgr-dot { background: #10200a; box-shadow: none; width: 8px; height: 8px; border-radius: 50%; }
-#fgr-review-pop .fgr-links { display: flex; justify-content: space-between; margin-top: 8px; }
+#fgr-review-pop .fgr-go-fallback:hover { background: #a3d160; }
+#fgr-review-pop .fgr-by { margin-top: 12px; color: rgba(255, 255, 255, 0.5); font-size: 12px; }
+#fgr-review-pop .fgr-links { display: flex; justify-content: center; gap: 18px; margin-top: 6px; }
 #fgr-review-pop .fgr-links button {
-  border: 0; background: none; color: #9fb596; font-size: 12.5px; padding: 2px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 2px 0;
 }
-#fgr-review-pop .fgr-links button:hover { color: #e9f5e1; text-decoration: underline; }
+#fgr-review-pop .fgr-links button:hover { color: #fff; }
 
-/* ---- review overlay (review page framed over chess.com) ---- */
+/* chess.com light mode */
+html:not(.dark-mode) #fgr-review-pop { background: #fff; color: #312e2b; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+html:not(.dark-mode) #fgr-review-pop .fgr-result { color: #5d5955; }
+html:not(.dark-mode) #fgr-review-pop .fgr-by,
+html:not(.dark-mode) #fgr-review-pop .fgr-x,
+html:not(.dark-mode) #fgr-review-pop .fgr-links button { color: #8b8987; }
+html:not(.dark-mode) #fgr-review-pop .fgr-links button:hover,
+html:not(.dark-mode) #fgr-review-pop .fgr-x:hover { color: #312e2b; }
+html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-shadow: 0 4px 0 #d4d2cf, 0 10px 24px rgba(0, 0, 0, 0.2); }
+
+/* ---- review overlay (the review page framed over chess.com) ---- */
 #fgr-review-overlay {
   position: fixed;
   inset: 0;
   z-index: 2147483002;
-  background: rgba(8, 10, 12, 0.62);
-  backdrop-filter: blur(2px);
+  background: rgba(0, 0, 0, 0.6);
   animation: fgr-fade 0.18s ease-out;
 }
 @keyframes fgr-fade { from { opacity: 0; } to { opacity: 1; } }
 #fgr-review-overlay .fgr-ov-frame {
   position: absolute;
   inset: 18px;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #15171b;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  animation: fgr-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  background: #312e2b;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  animation: fgr-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 #fgr-review-overlay iframe { width: 100%; height: 100%; border: 0; display: block; }
 #fgr-review-overlay .fgr-ov-close {
   position: absolute;
   top: 9px;
   right: 12px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 8px;
-  background: #262a31;
-  color: #e7e5e1;
-  font: 22px/1 system-ui, sans-serif;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: 24px/1 system-ui, sans-serif;
   cursor: pointer;
 }
-#fgr-review-overlay .fgr-ov-close:hover { background: #343941; }
+#fgr-review-overlay .fgr-ov-close:hover { background: rgba(0, 0, 0, 0.55); }

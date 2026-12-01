@@ -12,7 +12,7 @@ tracking, and no servers of its own.
   by username, it fetches that player's public game archive from chess.com's public API
   (api.chess.com).
 - **Your board theme.** On chess.com pages, the extension notes the names of the board and piece
-  theme images the page loads, so the review board can match your chess.com look.
+  theme images the page loads and the page background you selected, so the review page can match your chess.com look.
 - **Whether a game is finished.** Before showing the review button or the game-over prompt, the extension checks
   chess.com's game data to confirm the game is over. Games in progress are never analysed.
 
