@@ -101,28 +101,125 @@
   }
   const removePopup = () => removeEl(POP_ID);
 
-  function showButton() {
+  // ---------------------------------------------------------------- chess.com-native buttons
+  // chess.com's components use CSS-module classes with a build hash (cc-button-primary_b359d5b).
+  // We never hard-code them: we clone chess.com's own "Game Review" button at runtime and turn
+  // the copy into a secondary "Free Review" button, so it matches whatever their current design is.
+  const NATIVE_ATTR = "data-fgr-native";
+  const BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M13.2 2.2 4.6 13.1c-.4.5 0 1.2.6 1.2h5.1l-1.1 7c-.1.7.8 1.1 1.2.5l8.6-10.9c.4-.5 0-1.2-.6-1.2h-5.1l1.1-7c.1-.7-.8-1.1-1.2-.5Z"/></svg>`;
+  const NATIVE_TITLE = "Free Game Review extension: full Stockfish review that runs on your computer";
+
+  /** chess.com's own review buttons: in the game-over modal and under the move list. */
+  function findReviewCtas() {
+    return [...document.querySelectorAll('a[class*="cc-button-primary"], button[class*="cc-button-primary"]')].filter(
+      (b) =>
+        !b.hasAttribute(NATIVE_ATTR) &&
+        (/review/i.test(b.textContent) ||
+          b.parentElement.classList.contains("game-over-modal-shell-buttons") ||
+          !!b.querySelector('svg[data-glyph="move-circle-best"], svg[data-glyph="circle-fill-star"]'))
+    );
+  }
+
+  function makeNativeButton(cta) {
+    const b = cta.cloneNode(true);
+    b.removeAttribute("href");
+    b.removeAttribute("id");
+    b.removeAttribute("data-cy");
+    b.setAttribute(NATIVE_ATTR, "1");
+    b.setAttribute("role", "button");
+    b.tabIndex = 0;
+    b.title = NATIVE_TITLE;
+    b.className = String(cta.className)
+      .replace(/cc-button-primary(_\w+)?/, (_m, h) => "cc-button-secondary" + (h || ""))
+      .replace(/\bgame-over-primary-cta\S*/g, "")
+      .trim();
+    const svg = b.querySelector("svg");
+    if (svg) svg.outerHTML = BOLT;
+    // Replace the label text, keeping chess.com's text wrappers.
+    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (/\S/.test(n.nodeValue) && !n.parentElement.closest("svg")) texts.push(n);
+    }
+    if (texts.length) texts.forEach((n, i) => (n.nodeValue = i === 0 ? "Free Review" : ""));
+    else b.append("Free Review");
+    const go = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openReview();
+    };
+    b.addEventListener("click", go);
+    b.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && go(e));
+    // The modal stacks its buttons with a gap; elsewhere add our own spacing.
+    const ps = getComputedStyle(cta.parentElement);
+    if (!(ps.display.includes("flex") && ps.flexDirection === "column" && parseFloat(ps.rowGap) > 0)) {
+      b.style.marginTop = "8px";
+    }
+    return b;
+  }
+
+  /** Adds "Free Review" under each chess.com review button. Returns how many are showing. */
+  function ensureNativeButtons() {
+    let n = 0;
+    for (const cta of findReviewCtas()) {
+      const next = cta.nextElementSibling;
+      if (!(next && next.hasAttribute(NATIVE_ATTR))) cta.after(makeNativeButton(cta));
+      n++;
+    }
+    return n;
+  }
+  const removeNativeButtons = () => document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n.remove());
+
+  /** The build hash chess.com's button classes currently use (e.g. "_b359d5b"), or null. */
+  function ccHash() {
+    const any = document.querySelector('[class*="cc-button-component"]');
+    const m = any && /cc-button-component(_\w+)?/.exec(any.className);
+    return m ? m[1] || "" : null;
+  }
+
+  // Last-resort floating pill, only when chess.com shows no review button we can sit next to.
+  function showPill() {
     if (document.getElementById(BTN_ID)) return;
     const btn = document.createElement("button");
     btn.id = BTN_ID;
     btn.type = "button";
-    btn.title = "Analyse this finished game with Stockfish (free, runs locally)";
-    btn.innerHTML = '<span class="fgr-dot"></span>Free Review';
+    btn.title = NATIVE_TITLE;
+    btn.innerHTML = `<span class="fgr-ic">${BOLT}</span>Free Review`;
     btn.addEventListener("click", openReview);
     document.body.appendChild(btn);
   }
 
+  // ---------------------------------------------------------------- game-over pop-up (fallback)
+  // Only used when chess.com's own game-over modal isn't there to hold our button.
+  function placePopup(pop) {
+    const board = document.querySelector("wc-chess-board, chess-board");
+    const r = board && board.getBoundingClientRect();
+    if (r && r.width > 200) {
+      pop.style.left = `${r.left + r.width / 2}px`;
+      pop.style.top = `${r.top + r.height / 2}px`;
+      pop.classList.remove("fgr-docked");
+    } else {
+      pop.style.left = pop.style.top = "";
+      pop.classList.add("fgr-docked");
+    }
+  }
   function showPopup(result) {
     if (document.getElementById(POP_ID)) return;
     const pop = document.createElement("div");
     pop.id = POP_ID;
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", "Review this game");
+    const h = ccHash();
+    const goCls =
+      h != null
+        ? `cc-button-component${h} cc-button-primary${h} cc-button-x-large${h} cc-button-full${h}`
+        : "fgr-go-fallback";
     pop.innerHTML = `
       <button type="button" class="fgr-x" aria-label="Close">&times;</button>
-      <div class="fgr-title">Game over</div>
+      <div class="fgr-title">Game Over</div>
       <div class="fgr-result"></div>
-      <button type="button" class="fgr-go"><span class="fgr-dot"></span>Review this game free</button>
+      <button type="button" class="fgr-go ${goCls}"><span class="fgr-ic">${BOLT}</span><span>Free Review</span></button>
+      <div class="fgr-by">Free Game Review · Stockfish on your computer</div>
       <div class="fgr-links">
         <button type="button" class="fgr-later">Not now</button>
         <button type="button" class="fgr-off">Don't show after games</button>
@@ -135,8 +232,13 @@
       chrome.storage.local.set({ "fgr:autoPopup": false });
       removePopup();
     });
+    placePopup(pop);
     document.body.appendChild(pop);
   }
+  window.addEventListener("resize", () => {
+    const pop = document.getElementById(POP_ID);
+    if (pop) placePopup(pop);
+  });
 
   // Remember which games already got a prompt, so it shows once per game.
   function alreadyPrompted(id) {
@@ -161,6 +263,8 @@
     const justEnded =
       seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS);
     if (!justEnded) return;
+    // chess.com's own game-over modal is already on screen with our button in it.
+    if (document.querySelector(`.game-over-modal-shell-buttons [${NATIVE_ATTR}]`)) return markPrompted(ref.id);
     const pref = (await chrome.storage.local.get("fgr:autoPopup"))["fgr:autoPopup"];
     if (pref === false) return;
     markPrompted(ref.id);
@@ -171,23 +275,34 @@
   let lastUrl = null;
   let lastCheck = 0;
   let checking = false;
+  let finishedHere = false; // the current game is confirmed finished
+  function clearUi() {
+    removeEl(BTN_ID);
+    removePopup();
+    removeNativeButtons();
+    closeOverlay();
+  }
+  /** Keep our buttons in place (chess.com re-renders its panels often). */
+  function syncButtons() {
+    if (!finishedHere) return;
+    if (ensureNativeButtons() > 0) removeEl(BTN_ID);
+    else showPill();
+  }
   async function update() {
     const ref = gameRef();
     if (!ref) {
       lastUrl = location.href;
-      removeEl(BTN_ID);
-      removePopup();
-      closeOverlay();
+      finishedHere = false;
+      clearUi();
       return;
     }
     const urlChanged = location.href !== lastUrl;
     if (urlChanged) {
-      removeEl(BTN_ID);
-      removePopup();
-      closeOverlay();
+      finishedHere = false;
+      clearUi();
     }
-    const known = finished.has(ref.id) && document.getElementById(BTN_ID);
-    const due = urlChanged || (!known && Date.now() - lastCheck > POLL_MS);
+    syncButtons();
+    const due = urlChanged || (!finishedHere && Date.now() - lastCheck > POLL_MS);
     if (!due || checking) return;
     lastUrl = location.href;
     lastCheck = Date.now();
@@ -200,7 +315,8 @@
         seenInProgress.add(ref.id);
         return;
       }
-      showButton();
+      finishedHere = true;
+      syncButtons();
       await maybePrompt(ref, status);
     } finally {
       checking = false;
@@ -238,6 +354,24 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveTheme, 500);
   }
+  // chess.com paints the user's chosen page background on <body class="theme-background">.
+  const BG_PREFIX = "https://images.chesscomfiles.com/chess-themes/backgrounds/";
+  function captureBackground() {
+    if (!document.body || !document.body.classList.contains("theme-background")) return;
+    const cs = getComputedStyle(document.body);
+    const m = /url\("?([^")]+)"?\)/.exec(cs.backgroundImage);
+    const url = m ? m[1].split("?")[0] : null;
+    const image = url && url.startsWith(BG_PREFIX) ? url : null;
+    const color = /^rgba?\([\d.,\s]+\)$/.test(cs.backgroundColor) ? cs.backgroundColor : null;
+    if (!image && !color) return;
+    const bg = { image, color, size: cs.backgroundSize, repeat: cs.backgroundRepeat, position: cs.backgroundPosition };
+    const dark = document.documentElement.classList.contains("dark-mode");
+    if (JSON.stringify(bg) === JSON.stringify(found.background) && dark === found.dark) return;
+    found.background = bg;
+    found.dark = dark;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveTheme, 500);
+  }
   async function saveTheme() {
     const prev = (await chrome.storage.local.get("fgr:theme"))["fgr:theme"] || {};
     const next = { ...prev, ...found };
@@ -255,4 +389,6 @@
   // chess.com is a single-page app, so keep checking as the URL changes.
   update();
   setInterval(update, 1000);
+  captureBackground();
+  setInterval(captureBackground, 5000);
 })();

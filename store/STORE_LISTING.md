@@ -62,7 +62,7 @@ Provides free engine-based post-game reviews of finished chess.com games.
   creditworthiness/lending.
 
 ## Privacy policy URL
-Host PRIVACY.md somewhere public (e.g. the GitHub repo's PRIVACY.md link) and paste the URL.
+https://github.com/gabe-vand/free-chess-analysis/blob/main/PRIVACY.md
 
 ## Assets
 - Icon: src/img/icon128.png

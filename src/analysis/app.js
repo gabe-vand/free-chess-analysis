@@ -383,10 +383,10 @@ function renderGraph() {
   const area = pts.length ? `M0,${H} L${pts.map((p) => p.join(",")).join(" L")} L${pts[pts.length - 1][0]},${H} Z` : "";
   const cx = ((S.variation ? S.variation.baseCur : S.cur) / N) * W;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <rect width="${W}" height="${H}" fill="#3a3e45"/>
+    <rect width="${W}" height="${H}" fill="#403d39"/>
     <path d="${area}" fill="#ecebe8"/>
     <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#8a8f98" stroke-width="0.6" stroke-dasharray="3 3"/>
-    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#7ccf4a" stroke-width="1.4"/>
+    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#81b64c" stroke-width="1.4"/>
     ${marks}
   </svg>`;
   el.querySelector("svg").onclick = (e) => {
@@ -1060,8 +1060,9 @@ async function applyTheme() {
   const t = (await store.get("fgr:theme")) || {};
   const sel = $("#themeSel");
   sel.value = mode;
-  const has = !!(t.boardUrl || t.pieceTemplate);
+  const has = !!(t.boardUrl || t.pieceTemplate || t.background);
   sel.options[0].textContent = has ? "My chess.com theme" : "My chess.com theme (visit chess.com first)";
+  applyBackground(mode === "chesscom" ? t.background : null);
   if (mode !== "chesscom" || !has) return board.setTheme(null);
   const theme = {};
   if (t.pieceTemplate && t.pieceTemplate.startsWith(THEME_PREFIX)) {
@@ -1072,6 +1073,20 @@ async function applyTheme() {
     if (colors) Object.assign(theme, { boardImage: t.boardUrl }, colors);
   }
   board.setTheme(theme);
+}
+
+/** Paints the user's chess.com page background behind the review (validated values only). */
+function applyBackground(bg) {
+  const st = document.body.style;
+  const ok = (v, re) => (typeof v === "string" && re.test(v) ? v : null);
+  const image = bg && typeof bg.image === "string" && bg.image.startsWith(THEME_PREFIX + "backgrounds/") ? bg.image : null;
+  const color = bg && ok(bg.color, /^rgba?([d.,s]+)$/);
+  document.body.classList.toggle("has-bg", !!(image || color));
+  st.setProperty("--user-bg-color", color || "");
+  st.setProperty("--user-bg-image", image ? `url("${image}")` : "none");
+  st.setProperty("--user-bg-size", (bg && ok(bg.size, /^[ws.%-]+$/)) || "cover");
+  st.setProperty("--user-bg-repeat", (bg && ok(bg.repeat, /^[ws-]+$/)) || "no-repeat");
+  st.setProperty("--user-bg-position", (bg && ok(bg.position, /^[ws.%-]+$/)) || "center");
 }
 
 $("#themeSel").onchange = async (e) => {
