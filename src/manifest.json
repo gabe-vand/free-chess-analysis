@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Free Game Review (Stockfish)",
+  "version": "1.0.0",
+  "description": "Free full-game reviews of finished chess.com games: local Stockfish 19, move classifications, accuracy and walkthrough.",
+  "icons": {
+    "16": "img/icon16.png",
+    "48": "img/icon48.png",
+    "128": "img/icon128.png"
+  },
+  "action": {
+    "default_title": "Review this game for free",
+    "default_icon": {
+      "16": "img/icon16.png",
+      "48": "img/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.chess.com/*", "https://api.chess.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
