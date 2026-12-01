@@ -997,6 +997,8 @@ function toggleArrow() {
 }
 
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !settingsPop.hidden) return setSettingsOpen(false);
+  if (e.key === "Escape" && EMBEDDED && !S.variation && !S.retry) return closeEmbedded();
   if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!S.game || $("#reviewView").hidden) return;
   const k = e.key;
@@ -1009,6 +1011,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "n" || k === "N") jumpKey(1);
   else if (k === "p" || k === "P") jumpKey(-1);
   else if (k === "Escape" && S.variation) exitVariation();
+  else if (k === "Escape" && S.retry) goto(S.retry.queue[S.retry.pos], false);
   else return;
   e.preventDefault();
 });
@@ -1058,7 +1061,7 @@ async function applyTheme() {
   const sel = $("#themeSel");
   sel.value = mode;
   const has = !!(t.boardUrl || t.pieceTemplate);
-  sel.options[0].textContent = has ? "My chess.com theme" : "My chess.com theme (open chess.com first)";
+  sel.options[0].textContent = has ? "My chess.com theme" : "My chess.com theme (visit chess.com first)";
   if (mode !== "chesscom" || !has) return board.setTheme(null);
   const theme = {};
   if (t.pieceTemplate && t.pieceTemplate.startsWith(THEME_PREFIX)) {
@@ -1081,12 +1084,38 @@ if (hasChrome && chrome.storage.onChanged) {
   });
 }
 
-// "Review this game" prompt on chess.com after a game ends (on by default).
+// ---------------------------------------------------------------- settings menu
+// "Review this game" prompt on chess.com after a game ends (on by default), and where
+// reviews open from chess.com (over the page by default).
 (async () => {
   const box = $("#autoPopup");
   box.checked = (await store.get("fgr:autoPopup")) !== false;
   box.onchange = () => store.set("fgr:autoPopup", box.checked);
+  const mode = $("#openMode");
+  mode.value = (await store.get("fgr:openMode")) || "overlay";
+  mode.onchange = () => store.set("fgr:openMode", mode.value);
 })();
+const settingsBtn = $("#settingsBtn");
+const settingsPop = $("#settingsPop");
+function setSettingsOpen(open) {
+  settingsPop.hidden = !open;
+  settingsBtn.setAttribute("aria-expanded", String(open));
+}
+settingsBtn.onclick = (e) => {
+  e.stopPropagation();
+  setSettingsOpen(settingsPop.hidden);
+};
+document.addEventListener("click", (e) => {
+  if (!settingsPop.hidden && !e.target.closest(".menu")) setSettingsOpen(false);
+});
+
+// ---------------------------------------------------------------- embedded in chess.com
+// When shown over chess.com (in a frame), Esc closes the overlay.
+const EMBEDDED = window.top !== window;
+document.body.classList.toggle("embedded", EMBEDDED);
+function closeEmbedded() {
+  window.parent.postMessage({ type: "fgr-close" }, "https://www.chess.com");
+}
 
 async function boot() {
   applyTheme();

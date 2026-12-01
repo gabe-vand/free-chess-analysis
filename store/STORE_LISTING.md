@@ -29,7 +29,7 @@ HOW TO USE
 1. Open any finished game on chess.com
 2. Click the green "Free Review" button in the bottom-right corner (or the toolbar icon).
    When you finish a game, a "Review this game free" prompt pops up automatically.
-3. Step through with the arrow keys
+3. The review opens right on top of the page (or in a tab, if you prefer). Step through with the arrow keys
 
 You can also paste a PGN, or type a username and pick from that player's recent games.
 

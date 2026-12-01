@@ -12,23 +12,35 @@
     <div class="brand"><img src="../img/icon48.png" alt="" /><span>Free Game Review</span></div>
     <div class="src" id="srcInfo"></div>
     <div class="settings">
-      <label>Engine depth
-        <select id="depth">
-          <option value="12">12 · fast</option>
-          <option value="16">16 · standard</option>
-          <option value="20">20 · deep</option>
-        </select>
-      </label>
-      <label>Board
-        <select id="themeSel">
-          <option value="chesscom">My chess.com theme</option>
-          <option value="classic">Classic</option>
-        </select>
-      </label>
-      <label class="check" title="Show a 'Review this game' prompt on chess.com when a game ends">
-        <input type="checkbox" id="autoPopup" /> Prompt after games
-      </label>
       <button class="btn ghost" id="loadBtn" type="button">Load game</button>
+      <div class="menu">
+        <button class="btn ghost" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPop">⚙ Settings</button>
+        <div class="settings-pop" id="settingsPop" hidden>
+          <label>Engine depth
+            <select id="depth">
+              <option value="12">12 · fast</option>
+              <option value="16">16 · standard</option>
+              <option value="20">20 · deep</option>
+            </select>
+          </label>
+          <label>Board
+            <select id="themeSel">
+              <option value="chesscom">My chess.com theme</option>
+              <option value="classic">Classic</option>
+            </select>
+          </label>
+          <label>Open reviews
+            <select id="openMode">
+              <option value="overlay">Over the chess.com page</option>
+              <option value="sametab">In the same tab</option>
+              <option value="newtab">In a new tab</option>
+            </select>
+          </label>
+          <label class="check" title="Show a 'Review this game' prompt on chess.com when a game ends">
+            <input type="checkbox" id="autoPopup" /> Prompt me after games
+          </label>
+        </div>
+      </div>
     </div>
   </header>
 

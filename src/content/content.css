@@ -68,3 +68,38 @@
   border: 0; background: none; color: #9fb596; font-size: 12.5px; padding: 2px 0;
 }
 #fgr-review-pop .fgr-links button:hover { color: #e9f5e1; text-decoration: underline; }
+
+/* ---- review overlay (review page framed over chess.com) ---- */
+#fgr-review-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483002;
+  background: rgba(8, 10, 12, 0.62);
+  backdrop-filter: blur(2px);
+  animation: fgr-fade 0.18s ease-out;
+}
+@keyframes fgr-fade { from { opacity: 0; } to { opacity: 1; } }
+#fgr-review-overlay .fgr-ov-frame {
+  position: absolute;
+  inset: 18px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #15171b;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: fgr-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+#fgr-review-overlay iframe { width: 100%; height: 100%; border: 0; display: block; }
+#fgr-review-overlay .fgr-ov-close {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: #262a31;
+  color: #e7e5e1;
+  font: 22px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#fgr-review-overlay .fgr-ov-close:hover { background: #343941; }

@@ -7,6 +7,8 @@
 (() => {
   const BTN_ID = "fgr-review-btn";
   const POP_ID = "fgr-review-pop";
+  const OVERLAY_ID = "fgr-review-overlay";
+  const EXT_ORIGIN = new URL(chrome.runtime.getURL("")).origin;
   const POLL_MS = 5000; // how often to re-check a game that's still in progress
   const JUST_ENDED_MS = 3 * 60 * 1000; // a game that ended this recently counts as "just finished"
 
@@ -44,10 +46,54 @@
   }
 
   // ---------------------------------------------------------------- UI
-  function openReview() {
+  async function openReview() {
     removePopup();
-    chrome.runtime.sendMessage({ type: "open-review", payload: { url: location.href } });
+    const payload = { url: location.href };
+    const mode = (await chrome.storage.local.get("fgr:openMode"))["fgr:openMode"] || "overlay";
+    if (mode === "overlay") return showOverlay(payload);
+    chrome.runtime.sendMessage({ type: "open-review", payload, mode });
   }
+
+  // ---- review overlay: the extension's review page in a frame over chess.com
+  let savedOverflow = null;
+  async function showOverlay(payload) {
+    if (document.getElementById(OVERLAY_ID)) return;
+    const { key } = await chrome.runtime.sendMessage({ type: "prepare-review", payload });
+    const wrap = document.createElement("div");
+    wrap.id = OVERLAY_ID;
+    wrap.innerHTML = `<div class="fgr-ov-frame">
+        <iframe title="Free Game Review" allow="clipboard-write"></iframe>
+        <button type="button" class="fgr-ov-close" title="Close review (Esc)" aria-label="Close review">&times;</button>
+      </div>`;
+    const iframe = wrap.querySelector("iframe");
+    iframe.src = chrome.runtime.getURL("analysis/analysis.html") + "#" + key;
+    iframe.addEventListener("load", () => iframe.focus());
+    wrap.querySelector(".fgr-ov-close").addEventListener("click", closeOverlay);
+    wrap.addEventListener("mousedown", (e) => { if (e.target === wrap) closeOverlay(); }); // click the backdrop
+    savedOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.appendChild(wrap);
+  }
+  function closeOverlay() {
+    const el = document.getElementById(OVERLAY_ID);
+    if (!el) return;
+    el.remove();
+    document.documentElement.style.overflow = savedOverflow || "";
+  }
+  // The review page asks to close itself (its Esc key / close button).
+  window.addEventListener("message", (e) => {
+    if (e.origin === EXT_ORIGIN && e.data && e.data.type === "fgr-close") closeOverlay();
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && document.getElementById(OVERLAY_ID)) {
+        e.stopPropagation();
+        closeOverlay();
+      }
+    },
+    true
+  );
 
   function removeEl(id) {
     const el = document.getElementById(id);
@@ -131,12 +177,14 @@
       lastUrl = location.href;
       removeEl(BTN_ID);
       removePopup();
+      closeOverlay();
       return;
     }
     const urlChanged = location.href !== lastUrl;
     if (urlChanged) {
       removeEl(BTN_ID);
       removePopup();
+      closeOverlay();
     }
     const known = finished.has(ref.id) && document.getElementById(BTN_ID);
     const due = urlChanged || (!known && Date.now() - lastCheck > POLL_MS);
@@ -160,7 +208,12 @@
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (msg && msg.type === "collect") sendResponse({ url: location.href });
+    if (msg && msg.type === "review-now") {
+      // Toolbar icon. The review page itself refuses unfinished games.
+      if (!gameRef()) return sendResponse({ handled: false });
+      openReview();
+      sendResponse({ handled: true });
+    }
   });
 
   // ---------------------------------------------------------------- theme detection
