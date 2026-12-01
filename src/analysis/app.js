@@ -1028,29 +1028,40 @@ $("#board").addEventListener(
 // ---------------------------------------------------------------- board theme
 const THEME_PREFIX = "https://images.chesscomfiles.com/chess-themes/";
 
+const boardColorCache = new Map(); // board image URL -> Promise<{light, dark} | {} | null>
+
+/** Light/dark square colours of a board image (cached per URL). */
 function sampleBoardColors(url) {
+  if (!boardColorCache.has(url)) boardColorCache.set(url, readBoardColors(url));
+  return boardColorCache.get(url);
+}
+
+function readBoardColors(url) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
       try {
-        const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
-        const x = c.getContext("2d");
-        x.drawImage(img, 0, 0);
+        // Copy just the two pixels we need (centre of a8, a light square, and b8, a dark
+        // one) onto a 2x1 canvas, then read them back in a single getImageData call.
         const s = img.width / 8;
-        const at = (fx, fy) => {
-          const d = x.getImageData(Math.floor(s * fx), Math.floor(s * fy), 1, 1).data;
-          return `rgb(${d[0]},${d[1]},${d[2]})`;
-        };
-        // a8 (top-left) is a light square, b8 is dark.
-        resolve({ light: at(0.5, 0.5), dark: at(1.5, 0.5) });
+        const c = document.createElement("canvas");
+        c.width = 2;
+        c.height = 1;
+        const x = c.getContext("2d");
+        x.drawImage(img, Math.floor(s * 0.5), Math.floor(s * 0.5), 1, 1, 0, 0, 1, 1);
+        x.drawImage(img, Math.floor(s * 1.5), Math.floor(s * 0.5), 1, 1, 1, 0, 1, 1);
+        const d = x.getImageData(0, 0, 2, 1).data;
+        const rgb = (i) => `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`;
+        resolve({ light: rgb(0), dark: rgb(4) });
       } catch {
         resolve({});
       }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      boardColorCache.delete(url); // allow a retry later (e.g. when back online)
+      resolve(null);
+    };
     img.src = url;
   });
 }
@@ -1069,8 +1080,9 @@ async function applyTheme() {
     theme.pieceUrl = (color, type) => t.pieceTemplate.replace("{p}", color + type);
   }
   if (t.boardUrl && t.boardUrl.startsWith(THEME_PREFIX)) {
+    // The colours only tint the coordinate labels; keep the board image even if sampling fails.
     const colors = await sampleBoardColors(t.boardUrl);
-    if (colors) Object.assign(theme, { boardImage: t.boardUrl }, colors);
+    Object.assign(theme, { boardImage: t.boardUrl }, colors || {});
   }
   board.setTheme(theme);
 }
