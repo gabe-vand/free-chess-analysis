@@ -1,0 +1,138 @@
+# Free Game Review (Stockfish)
+
+A Chrome extension that gives any chess.com game a full review for free, using Stockfish 19
+running locally in your browser. Nothing is uploaded and there are no limits.
+
+## Install (for development)
+
+There's no build step. The `src` folder is the extension exactly as Chrome runs it, and there's
+no `dist` to compile.
+
+1. Open `chrome://extensions`
+2. Turn on **Developer mode** (top right)
+3. Click **Load unpacked** and choose the `src` folder in this project
+4. Pin the extension if you like (puzzle-piece icon → pin)
+
+After editing code, click the ↻ reload icon on the extension's card, then refresh any open
+chess.com tabs.
+
+## Use
+
+- Open any finished game on chess.com and click the green **Free Review** button
+  (bottom-right), or click the extension's toolbar icon. The button only appears once the game
+  is over (see Fair play).
+- Or open the review page with no game and paste a chess.com link or PGN, or type a
+  username to pick from their recent games.
+
+The first review of a game takes ~20–60 s depending on game length and depth.
+Results are cached, so reopening a game is instant.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| ← / → | previous / next move |
+| Home / End (↑ / ↓) | start / end |
+| N / P | next / previous key moment |
+| F | flip board |
+| A | toggle engine best-move arrow |
+| Esc | leave an explored line |
+| Mouse wheel on board | step through moves |
+
+Drag or click pieces at any point to explore your own lines; a second engine analyses them live.
+
+## Features
+
+- **Move classifications:** Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake,
+  Miss, Blunder, Forced (see below)
+- **Accuracy** per player, **estimated game rating**, and **phase ratings** (opening / middlegame / endgame)
+- **Eval bar**, clickable **eval graph**, engine lines, best-move arrows, coach-style explanations
+- **Key moments** list plus next/previous key-moment buttons
+- **Learn from mistakes / Retry:** replay your misses, mistakes and blunders and try to find the
+  better move, with a hint and a reveal-answer option
+- **Your chess.com board theme:** the board and pieces automatically match the theme set on your
+  chess.com account (switch with the "Board" menu; use "Classic" for the built-in look)
+- Engine depth setting: 12 (fast), 16 (standard), or 20 (deep)
+
+## How moves are classified
+
+The thresholds follow chess.com's published "expected points" model. Expected points means win
+probability, with a draw counting as half a point.
+
+| Class | Expected points lost |
+| --- | --- |
+| Best | the engine's top move |
+| Excellent | 0.00 – 0.02 |
+| Good | 0.02 – 0.05 |
+| Inaccuracy | 0.05 – 0.10 |
+| Mistake | 0.10 – 0.20 |
+| Blunder | > 0.20 |
+
+- **Book:** the position is in the opening book (3,400+ named lines, Lichess CC0 data).
+- **Forced:** the only legal move.
+- **Brilliant:** a best or near-best move that sacrifices material (it leaves a piece en prise net
+  of what it captured). It only counts if you weren't already completely winning without it and the
+  position afterwards isn't bad.
+- **Great:** the top move when every alternative is much worse (≥ 0.15 expected points) and the
+  choice actually changes the outcome.
+- **Miss:** your opponent just made a mistake and your move gave that advantage straight back.
+
+**Accuracy** uses the Lichess method: a volatility-weighted mean blended with a harmonic mean.
+chess.com's exact curves (CAPS2, its game-rating estimator) are proprietary and depend on rating,
+so numbers will be close to chess.com's but not identical. Treat the game rating as ±200 or so.
+
+## Fair play
+
+The extension never analyses a game that's still being played:
+
+- The **Free Review** button only appears after chess.com's own game data reports
+  `isFinished: true`. On a live game it stays hidden, and it shows up within about 15 seconds
+  of the game ending.
+- The review page runs the same check again before downloading any moves, so links and the
+  toolbar icon can't get around it.
+- It never reads moves from the page itself. Games only come from chess.com's game data
+  (finished games only), its public archive API (finished games only), or a PGN you paste in.
+
+## Releasing to the Chrome Web Store
+
+1. Bump `"version"` in `src/manifest.json` (and `package.json`)
+2. `npm run package` → `dist/free-game-review-<version>.zip`
+3. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
+   (one-time US$5 registration)
+4. Copy the listing text, permission justifications and privacy answers from
+   [store/STORE_LISTING.md](store/STORE_LISTING.md), and upload `store/screenshot-*.png`
+5. Publish this repo (or at least `PRIVACY.md`) publicly and use its URL as the privacy-policy link.
+   A public repo also satisfies the GPL's source-availability requirement.
+
+## Project layout
+
+```
+src/                     ← load this folder as the extension
+  manifest.json
+  background.js          opens the review tab
+  content/               "Free Review" button + theme detection on chess.com
+  analysis/              review page UI (board, graph, coach, retry mode)
+  core/                  engine wrapper, classifier, accuracy, chess.com loaders, TCN decoder
+  engine/                Stockfish 19 lite (WASM, single-threaded)
+  data/openings.json     opening book index (built by tools/build-openings.mjs)
+  lib/chess.js           chess.js 1.4
+tools/
+  package.mjs            builds the Web Store zip into dist/
+  build-openings.mjs     rebuilds data/openings.json from tools/openings-src/*.tsv
+  test-analyze.mjs       runs the full pipeline in Node:
+                         node tools/test-analyze.mjs <dir containing node_modules/stockfish> [game.pgn] [depth]
+```
+
+## Credits and licences
+
+This project is licensed under GPLv3 (`LICENSE`); see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details. Privacy policy: [PRIVACY.md](PRIVACY.md).
+
+- Stockfish.js by Nathan Rugg (GPLv3; see `src/engine/COPYING-stockfish.txt`). If you
+  redistribute this extension, the GPL applies.
+- chess.js (BSD-2-Clause)
+- cburnett piece set (CC BY-SA 3.0), used for the "Classic" board
+- lichess-org/chess-openings (CC0)
+
+Not affiliated with chess.com. Board-theme images are loaded from chess.com's own image server
+and only for the theme your account already uses.

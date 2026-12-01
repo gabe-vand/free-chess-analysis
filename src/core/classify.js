@@ -1,0 +1,256 @@
+import { Chess } from "../lib/chess.js";
+
+/*
+ * Move classification modelled on chess.com's published "expected points" system:
+ *
+ *   Best        engine's top move
+ *   Excellent   0.00 – 0.02 expected points lost
+ *   Good        0.02 – 0.05
+ *   Inaccuracy  0.05 – 0.10
+ *   Mistake     0.10 – 0.20
+ *   Blunder     0.20+
+ *
+ * plus the special labels:
+ *   Book        position is in the opening book (and every move before it was book)
+ *   Forced      only legal move
+ *   Brilliant   best/near-best move that sacrifices material, when you weren't already
+ *               completely winning without it, and the resulting position isn't bad
+ *   Great       the only good move: the top engine move, with every alternative much worse,
+ *               and it changes the outcome (alternative wasn't already winning)
+ *   Miss        you failed to punish the opponent's mistake (gave their gift straight back)
+ *
+ * Expected points = win probability (draw = half a point). chess.com's exact curve is
+ * proprietary and rating-dependent; we use the standard logistic curve from Lichess.
+ */
+
+export const CLASSES = [
+  "brilliant", "great", "best", "excellent", "good", "book",
+  "inaccuracy", "mistake", "miss", "blunder", "forced",
+];
+
+export const LABELS = {
+  brilliant: "Brilliant", great: "Great Move", best: "Best Move", excellent: "Excellent",
+  good: "Good", book: "Book", inaccuracy: "Inaccuracy", mistake: "Mistake",
+  miss: "Miss", blunder: "Blunder", forced: "Forced",
+};
+
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+export const THRESHOLDS = { excellent: 0.02, good: 0.05, inaccuracy: 0.1, mistake: 0.2 };
+
+/** White's win probability (0..1) for a score in white's POV. */
+export function winProb(score) {
+  if (!score) return 0.5;
+  if (score.wp != null) return score.wp;
+  if (score.mate != null) return score.mate > 0 ? 1 : 0;
+  return 1 / (1 + Math.exp(-0.00368208 * score.cp));
+}
+
+const forMover = (wpWhite, color) => (color === "w" ? wpWhite : 1 - wpWhite);
+
+/**
+ * Turns raw engine output for a position into an evaluation record.
+ * Terminal positions (mate / stalemate) are handled without the engine.
+ */
+export function terminalEval(fen) {
+  const c = new Chess(fen);
+  if (c.isCheckmate()) {
+    const whiteWins = c.turn() === "b";
+    return { mate: 0, wp: whiteWins ? 1 : 0, lines: [], best: null, terminal: whiteWins ? "1-0" : "0-1" };
+  }
+  if (c.isStalemate() || c.isInsufficientMaterial()) {
+    return { cp: 0, wp: 0.5, lines: [], best: null, terminal: "½-½" };
+  }
+  return null;
+}
+
+export function evalFromEngine(result) {
+  const lines = result.lines.map((l) => ({ ...l, pv: l.pv.slice(0, 14), wp: winProb(l) }));
+  const top = lines[0] || { cp: 0 };
+  return {
+    cp: top.cp ?? null,
+    mate: top.mate ?? null,
+    wp: winProb(top),
+    depth: top.depth,
+    best: result.bestmove || (top.pv && top.pv[0]) || null,
+    lines,
+  };
+}
+
+/** Material the mover puts en prise with this move (0 if none). */
+export function sacrificeAmount(ply) {
+  const after = new Chess(ply.fenAfter);
+  const me = ply.color;
+  const gained = ply.captured ? VALUE[ply.captured] : 0;
+  const oppMoves = after.moves({ verbose: true }).filter((m) => m.captured);
+  if (!oppMoves.length) return 0;
+  let worst = 0;
+  const board = after.board();
+  for (const row of board) {
+    for (const sq of row) {
+      if (!sq || sq.color !== me || sq.type === "k" || sq.type === "p") continue;
+      const caps = oppMoves.filter((m) => m.to === sq.square);
+      if (!caps.length) continue;
+      const v = VALUE[sq.type];
+      const minAttacker = Math.min(...caps.map((m) => VALUE[m.piece] || 100));
+      const defended = after.attackers(sq.square, me).length > 0;
+      // Net material lost if the opponent takes and we recapture (when we can).
+      let lost = 0;
+      if (!defended) lost = v;
+      else if (minAttacker < v) lost = v - minAttacker;
+      worst = Math.max(worst, lost);
+    }
+  }
+  return Math.max(0, worst - gained);
+}
+
+function baseClass(loss) {
+  if (loss <= THRESHOLDS.excellent) return "excellent";
+  if (loss <= THRESHOLDS.good) return "good";
+  if (loss <= THRESHOLDS.inaccuracy) return "inaccuracy";
+  if (loss <= THRESHOLDS.mistake) return "mistake";
+  return "blunder";
+}
+
+/**
+ * Classify one ply.
+ * @param ply      the move (from buildGame)
+ * @param before   eval of the position before the move
+ * @param after    eval of the position after the move
+ * @param ctx      { prev: previous ply result, prevBefore: eval two positions back, isBook, prevPly }
+ */
+export function classifyPly(ply, before, after, ctx = {}) {
+  const c = ply.color;
+  const wpBest = forMover(before.wp, c);
+  const wpAfter = forMover(after.wp, c);
+  const loss = Math.max(0, wpBest - wpAfter);
+  const result = { loss, wpBest, wpAfter, best: before.best, cls: null };
+
+  if (ctx.isBook) return { ...result, loss: 0, cls: "book" };
+  if (ply.legalCount === 1) return { ...result, loss: 0, cls: "forced" };
+
+  // Is the played move the engine's choice (or tied with it)?
+  const lines = before.lines || [];
+  const lineIdx = lines.findIndex((l) => l.pv[0] === ply.uci);
+  const isTop =
+    ply.uci === before.best ||
+    (lineIdx > 0 && Math.abs(forMover(lines[lineIdx].wp, c) - forMover(lines[0].wp, c)) < 0.002 &&
+      lines[lineIdx].mate === lines[0].mate);
+
+  // Engine top moves lose nothing by definition; any drop is search noise between depths.
+  if (isTop) result.loss = 0;
+  let cls = isTop ? "best" : baseClass(loss);
+
+  // Brilliant: a good sacrifice.
+  if (cls === "best" || cls === "excellent") {
+    const second = lines.find((l) => l.pv[0] !== ply.uci);
+    const wpAlt = second ? forMover(second.wp, c) : wpBest;
+    const sac = sacrificeAmount(ply);
+    if (sac >= 2 && wpAfter >= 0.45 && (wpAlt < 0.9 || !second) && !ply.promotion) {
+      return { ...result, cls: "brilliant", sacrifice: sac };
+    }
+  }
+
+  // Great: the only good move, and it matters.
+  if (cls === "best" && lines.length >= 2) {
+    const alt = lines.find((l) => l.pv[0] !== ply.uci);
+    if (alt) {
+      const wpAlt = forMover(alt.wp, c);
+      const prev = ctx.prevPly;
+      const isRecapture = prev && prev.captured && ply.captured && prev.to === ply.to;
+      const deliversMate = after.terminal && after.mate === 0;
+      if (wpBest - wpAlt >= 0.15 && wpAlt < 0.75 && wpBest >= 0.4 && !isRecapture && !deliversMate) {
+        return { ...result, cls: "great" };
+      }
+    }
+  }
+
+  // Miss: the opponent just erred and you handed the advantage straight back.
+  if ((cls === "inaccuracy" || cls === "mistake" || cls === "blunder") && ctx.prev && ctx.prevBefore) {
+    const oppErred = ctx.prev.loss >= THRESHOLDS.inaccuracy;
+    const wpBeforeTheirMistake = forMover(ctx.prevBefore.wp, c);
+    const gift = wpBest - wpBeforeTheirMistake;
+    if (oppErred && gift >= 0.1 && wpAfter >= wpBeforeTheirMistake - 0.1) {
+      return { ...result, cls: "miss" };
+    }
+  }
+
+  return { ...result, cls };
+}
+
+/**
+ * Lichess-style accuracy: per-move accuracy from win% lost, then a blend of a
+ * volatility-weighted mean and a harmonic mean, per colour.
+ */
+export function gameAccuracy(plies, evals, results) {
+  const wps = evals.map((e) => winProb(e) * 100);
+  const n = plies.length;
+  if (!n) return { w: null, b: null };
+  const windowSize = Math.max(2, Math.min(8, Math.floor(wps.length / 10)));
+  const windows = [];
+  for (let i = 0; i < Math.min(windowSize, wps.length) - 2; i++) windows.push(wps.slice(0, windowSize));
+  for (let i = 0; i + windowSize <= wps.length; i++) windows.push(wps.slice(i, i + windowSize));
+  const std = (xs) => {
+    const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+    return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+  };
+  const weights = windows.map((w) => Math.min(12, Math.max(0.5, std(w))));
+  const per = { w: [], b: [] };
+  for (let i = 0; i < n; i++) {
+    const color = plies[i].color;
+    const diff = results[i].loss * 100;
+    let acc = diff <= 0 ? 100 : 103.1668100711649 * Math.exp(-0.04354415386753951 * diff) - 3.166924740191411;
+    acc = Math.min(100, Math.max(0, acc + 1));
+    per[color].push({ acc, weight: weights[i] ?? 1 });
+  }
+  const summarize = (arr) => {
+    if (!arr.length) return null;
+    const wsum = arr.reduce((a, x) => a + x.weight, 0);
+    const weighted = arr.reduce((a, x) => a + x.acc * x.weight, 0) / wsum;
+    const harmonic = arr.length / arr.reduce((a, x) => a + 1 / Math.max(1, x.acc), 0);
+    return (weighted + harmonic) / 2;
+  };
+  return { w: summarize(per.w), b: summarize(per.b) };
+}
+
+/** Average centipawn loss per colour (evals clamped to ±1000, mates count as ±1000). */
+export function averageCpLoss(plies, evals, results) {
+  const cp = (e) => (e.mate != null ? (e.mate > 0 || (e.mate === 0 && e.wp === 1) ? 1000 : -1000) : Math.max(-1000, Math.min(1000, e.cp)));
+  const sum = { w: 0, b: 0 }, n = { w: 0, b: 0 };
+  results.forEach((r, i) => {
+    const c = plies[i].color;
+    if (r.cls === "book" || r.cls === "forced") return;
+    let loss = 0;
+    if (r.loss > 0) {
+      const sign = c === "w" ? 1 : -1;
+      loss = Math.max(0, sign * (cp(evals[i]) - cp(evals[i + 1])));
+    }
+    sum[c] += loss;
+    n[c]++;
+  });
+  return { w: n.w ? sum.w / n.w : null, b: n.b ? sum.b / n.b : null, moves: n };
+}
+
+/*
+ * Rough "game rating": what rating typically plays a game this accurately.
+ * chess.com's estimator is proprietary; this blends two public rules of thumb
+ * (accuracy → rating table, and ACPL → rating curve). Treat it as ±200 or so.
+ */
+const ACC_TABLE = [
+  [0, 100], [40, 250], [50, 400], [60, 700], [70, 1050], [75, 1300], [80, 1550],
+  [85, 1850], [90, 2200], [93, 2450], [96, 2700], [98, 2900], [100, 3100],
+];
+export function estimateRating(accuracy, acpl, movesPlayed) {
+  if (accuracy == null || acpl == null || movesPlayed < 8) return null;
+  let fromAcc = ACC_TABLE[ACC_TABLE.length - 1][1];
+  for (let i = 1; i < ACC_TABLE.length; i++) {
+    const [a1, r1] = ACC_TABLE[i - 1], [a2, r2] = ACC_TABLE[i];
+    if (accuracy <= a2) {
+      fromAcc = r1 + ((accuracy - a1) / (a2 - a1)) * (r2 - r1);
+      break;
+    }
+  }
+  const fromAcpl = 3100 * Math.exp(-0.0105 * acpl);
+  const est = 0.6 * fromAcc + 0.4 * fromAcpl;
+  return Math.round(Math.max(100, Math.min(3200, est)) / 25) * 25;
+}

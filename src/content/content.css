@@ -1,0 +1,30 @@
+#fgr-review-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1f2a1c;
+  color: #e9f5e1;
+  font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+#fgr-review-btn:hover {
+  background: #2b3a27;
+  transform: translateY(-1px);
+}
+#fgr-review-btn .fgr-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7ccf4a;
+  box-shadow: 0 0 0 3px rgba(124, 207, 74, 0.25);
+}
