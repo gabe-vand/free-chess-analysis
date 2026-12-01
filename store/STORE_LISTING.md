@@ -49,7 +49,7 @@ Provides free engine-based post-game reviews of finished chess.com games.
 - **storage:** Saves finished analyses so a reopened game loads instantly, and remembers the
   user's engine depth and board-theme settings. All data stays on the device.
 - **Host permission https://www.chess.com/\*:** Adds the "Free Review" button to chess.com game
-  pages, checks that a game has finished, downloads the finished game's moves for analysis, and
+  pages, shows the review over the page, checks that a game has finished, downloads the finished game's moves for analysis, and
   detects the user's board/piece theme.
 - **Host permission https://api.chess.com/\*:** Fetches a player's public game archive when the
   user searches by username.

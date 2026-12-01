@@ -21,7 +21,7 @@ tracking, and no servers of its own.
 - All chess analysis runs **locally in your browser** using the bundled Stockfish engine. Games
   are not uploaded anywhere.
 - The extension keeps a few things in your browser's local extension storage: cached analyses
-  (the 40 most recent games), your chosen engine depth, your detected board theme, and whether you've turned off the game-over prompt. They never
+  (the 40 most recent games), your chosen engine depth, your detected board theme, and your display preferences (game-over prompt, where reviews open). They never
   leave your computer, and removing the extension deletes them.
 - The only network requests go to www.chess.com, api.chess.com and images.chesscomfiles.com,
   which are the sources of the data above.
