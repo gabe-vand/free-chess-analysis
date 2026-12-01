@@ -1081,6 +1081,13 @@ if (hasChrome && chrome.storage.onChanged) {
   });
 }
 
+// "Review this game" prompt on chess.com after a game ends (on by default).
+(async () => {
+  const box = $("#autoPopup");
+  box.checked = (await store.get("fgr:autoPopup")) !== false;
+  box.onchange = () => store.set("fgr:autoPopup", box.checked);
+})();
+
 async function boot() {
   applyTheme();
   S.depth = (await store.get("fgr:depth")) || 16;

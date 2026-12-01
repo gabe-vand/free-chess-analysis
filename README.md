@@ -21,6 +21,9 @@ chess.com tabs.
 - Open any finished game on chess.com and click the green **Free Review** button
   (bottom-right), or click the extension's toolbar icon. The button only appears once the game
   is over (see Fair play).
+- When a game you're playing or watching ends, a **Game over → Review this game free** prompt pops
+  up automatically. Turn it off with "Don't show after games" on the prompt, or the
+  **Prompt after games** checkbox on the review page.
 - Or open the review page with no game and paste a chess.com link or PGN, or type a
   username to pick from their recent games.
 
@@ -86,8 +89,8 @@ so numbers will be close to chess.com's but not identical. Treat the game rating
 The extension never analyses a game that's still being played:
 
 - The **Free Review** button only appears after chess.com's own game data reports
-  `isFinished: true`. On a live game it stays hidden, and it shows up within about 15 seconds
-  of the game ending.
+  `isFinished: true`. On a live game it stays hidden, and it (and the game-over prompt) shows
+  up within about 5 seconds of the game ending.
 - The review page runs the same check again before downloading any moves, so links and the
   toolbar icon can't get around it.
 - It never reads moves from the page itself. Games only come from chess.com's game data

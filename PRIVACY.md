@@ -13,7 +13,7 @@ tracking, and no servers of its own.
   (api.chess.com).
 - **Your board theme.** On chess.com pages, the extension notes the names of the board and piece
   theme images the page loads, so the review board can match your chess.com look.
-- **Whether a game is finished.** Before showing the review button, the extension checks
+- **Whether a game is finished.** Before showing the review button or the game-over prompt, the extension checks
   chess.com's game data to confirm the game is over. Games in progress are never analysed.
 
 ## Where your data goes
@@ -21,7 +21,7 @@ tracking, and no servers of its own.
 - All chess analysis runs **locally in your browser** using the bundled Stockfish engine. Games
   are not uploaded anywhere.
 - The extension keeps a few things in your browser's local extension storage: cached analyses
-  (the 40 most recent games), your chosen engine depth, and your detected board theme. They never
+  (the 40 most recent games), your chosen engine depth, your detected board theme, and whether you've turned off the game-over prompt. They never
   leave your computer, and removing the extension deletes them.
 - The only network requests go to www.chess.com, api.chess.com and images.chesscomfiles.com,
   which are the sources of the data above.
