@@ -28,3 +28,43 @@
   background: #7ccf4a;
   box-shadow: 0 0 0 3px rgba(124, 207, 74, 0.25);
 }
+
+/* ---- "Game over" review prompt ---- */
+#fgr-review-pop {
+  position: fixed;
+  right: 20px;
+  bottom: 76px;
+  z-index: 2147483001;
+  width: 272px;
+  padding: 16px 16px 12px;
+  border-radius: 14px;
+  background: #1f2a1c;
+  color: #e9f5e1;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: fgr-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes fgr-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+#fgr-review-pop button { font: inherit; cursor: pointer; }
+#fgr-review-pop .fgr-x {
+  position: absolute; top: 6px; right: 8px; border: 0; background: none;
+  color: #9fb596; font-size: 20px; line-height: 1; padding: 4px 6px;
+}
+#fgr-review-pop .fgr-x:hover { color: #fff; }
+#fgr-review-pop .fgr-title { font-weight: 700; font-size: 16px; }
+#fgr-review-pop .fgr-result { margin: 2px 0 12px; color: #b9cdb0; }
+#fgr-review-pop .fgr-go {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 11px 12px; border: 0; border-radius: 10px; background: #7ccf4a; color: #10200a;
+  font-weight: 700; font-size: 15px;
+}
+#fgr-review-pop .fgr-go:hover { background: #8ddb5c; }
+#fgr-review-pop .fgr-go .fgr-dot { background: #10200a; box-shadow: none; width: 8px; height: 8px; border-radius: 50%; }
+#fgr-review-pop .fgr-links { display: flex; justify-content: space-between; margin-top: 8px; }
+#fgr-review-pop .fgr-links button {
+  border: 0; background: none; color: #9fb596; font-size: 12.5px; padding: 2px 0;
+}
+#fgr-review-pop .fgr-links button:hover { color: #e9f5e1; text-decoration: underline; }
