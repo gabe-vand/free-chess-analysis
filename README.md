@@ -21,9 +21,12 @@ chess.com tabs.
 - Open any finished game on chess.com and click the green **Free Review** button
   (bottom-right), or click the extension's toolbar icon. The button only appears once the game
   is over (see Fair play).
+- By default the review opens **over the chess.com page**, in the same tab. Close it with × or
+  Esc and you're back on the game. In **⚙ Settings → Open reviews** you can switch to "In the same
+  tab" (Back returns to chess.com) or "In a new tab".
 - When a game you're playing or watching ends, a **Game over → Review this game free** prompt pops
   up automatically. Turn it off with "Don't show after games" on the prompt, or the
-  **Prompt after games** checkbox on the review page.
+  **Prompt me after games** option in ⚙ Settings.
 - Or open the review page with no game and paste a chess.com link or PGN, or type a
   username to pick from their recent games.
 

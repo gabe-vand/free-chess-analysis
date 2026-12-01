@@ -1,29 +1,48 @@
-// Opens the review page. The payload (the chess.com game URL)
-// is handed over through chrome.storage.session so nothing needs to be in the URL.
+// Opens reviews. The payload (the chess.com game URL) is handed to the review page through
+// chrome.storage.session so nothing needs to go in the URL.
+//
+// Where a review opens is the user's choice (setting "fgr:openMode"):
+//   overlay - over the chess.com page, in the same tab (handled by the content script)
+//   sametab - replaces the chess.com page; Back returns to the game
+//   newtab  - a new tab next to the current one
 
-async function openReview(payload, tab) {
+async function storePayload(payload) {
   const key = "review-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
   await chrome.storage.session.set({ [key]: payload || {} });
+  return key;
+}
+const reviewUrl = (key) => chrome.runtime.getURL("analysis/analysis.html#" + key);
+
+async function openReview(payload, tab, mode) {
+  const url = reviewUrl(await storePayload(payload));
+  if (mode === "sametab" && tab) return chrome.tabs.update(tab.id, { url });
   chrome.tabs.create({
-    url: chrome.runtime.getURL("analysis/analysis.html#" + key),
+    url,
     index: tab ? tab.index + 1 : undefined,
     openerTabId: tab ? tab.id : undefined,
   });
 }
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg && msg.type === "open-review") openReview(msg.payload, sender.tab);
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg) return;
+  if (msg.type === "open-review") openReview(msg.payload, sender.tab, msg.mode);
+  if (msg.type === "prepare-review") {
+    // For the overlay: store the payload and hand back the key for the embedded page.
+    storePayload(msg.payload).then((key) => sendResponse({ key }));
+    return true; // keep the channel open for the async reply
+  }
 });
 
-// Toolbar button: review the game in the current chess.com tab, or open an empty board.
+// Toolbar button: on a chess.com game, review it the same way the page button does;
+// anywhere else, open an empty review page (paste a PGN / search a username).
 chrome.action.onClicked.addListener(async (tab) => {
-  let payload = {};
   if (tab.url && /^https:\/\/www\.chess\.com\//.test(tab.url)) {
     try {
-      payload = await chrome.tabs.sendMessage(tab.id, { type: "collect" });
+      const res = await chrome.tabs.sendMessage(tab.id, { type: "review-now" });
+      if (res && res.handled) return;
     } catch {
-      payload = { url: tab.url };
+      /* content script not ready: fall through */
     }
   }
-  openReview(payload, tab);
+  openReview({}, tab, "newtab");
 });
