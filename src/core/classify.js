@@ -19,8 +19,12 @@ import { Chess } from "../lib/chess.js";
  *               and it changes the outcome (alternative wasn't already winning)
  *   Miss        you failed to punish the opponent's mistake (gave their gift straight back)
  *
- * Expected points = win probability (draw = half a point). chess.com's exact curve is
- * proprietary and rating-dependent; we use the standard logistic curve from Lichess.
+ * Expected points = win probability (draw = half a point). The fixed curve is the standard
+ * logistic one from Lichess. chess.com says its expected points depend on the player's rating as
+ * well as the evaluation, so the expected-points classes (Excellent … Blunder) can use a curve
+ * that gets steeper for stronger players (ratingSlope); see expectedPointsLoss below.
+ * Everything else (the special labels, accuracy, the Elo features) stays on the fixed curve,
+ * so results are comparable across ratings and the Elo estimate never sees the real rating.
  */
 
 export const CLASSES = [
@@ -47,6 +51,30 @@ export function winProb(score) {
 }
 
 const forMover = (wpWhite, color) => (color === "w" ? wpWhite : 1 - wpWhite);
+
+/** The fixed curve's slope, per pawn (Lichess: 0.00368208 per centipawn). */
+export const BASE_SLOPE = 0.368208;
+
+/**
+ * Slope of the expected-points curve for a player of this rating, per pawn.
+ * Calibrated against chess.com's own labels (tools/compare-chesscom.mjs): for ~900-rated games
+ * the fixed curve matches chess.com best and steeper curves are clearly worse; for a ~3000-rated
+ * game a slope of 0.6-1.2 matches clearly better than the fixed curve. So: the fixed curve up to
+ * 1200, rising linearly to 0.8 at 2600, flat above. Unknown rating: the fixed curve.
+ */
+export function ratingSlope(rating) {
+  if (!(rating > 0)) return BASE_SLOPE;
+  const t = Math.max(0, Math.min(1, (rating - 1200) / 1400));
+  return BASE_SLOPE + t * (0.8 - BASE_SLOPE);
+}
+
+/** Expected points for white from an evaluation, on a curve with the given slope (per pawn). */
+function expectedPoints(score, slope) {
+  if (!score) return 0.5;
+  if (score.mate != null) return score.wp != null ? score.wp : score.mate > 0 ? 1 : 0;
+  if (score.cp == null) return score.wp != null ? score.wp : 0.5;
+  return 1 / (1 + Math.exp((-slope * score.cp) / 100));
+}
 
 /**
  * Turns raw engine output for a position into an evaluation record.
@@ -120,6 +148,21 @@ function baseClass(loss) {
  * @param ctx      { prev: previous ply result, prevBefore: eval two positions back, isBook, prevPly }
  */
 export function classifyPly(ply, before, after, ctx = {}) {
+  const result = classifySpecialAndBase(ply, before, after, ctx);
+  // The label shown: expected-points classes use the mover's rating curve (ctx.slope) when known.
+  // baseCls keeps the fixed-curve label (what the Elo model was trained on).
+  result.baseCls = result.cls;
+  if (ctx.slope && ctx.slope !== BASE_SLOPE && EP_CLASSES.has(result.cls)) {
+    const c = ply.color;
+    const epLoss = Math.max(0, forMover(expectedPoints(before, ctx.slope), c) - forMover(expectedPoints(after, ctx.slope), c));
+    result.epLoss = epLoss;
+    result.cls = baseClass(epLoss);
+  }
+  return result;
+}
+const EP_CLASSES = new Set(["excellent", "good", "inaccuracy", "mistake", "blunder"]);
+
+function classifySpecialAndBase(ply, before, after, ctx) {
   const c = ply.color;
   const wpBest = forMover(before.wp, c);
   const wpAfter = forMover(after.wp, c);

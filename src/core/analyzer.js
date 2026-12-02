@@ -1,17 +1,10 @@
-import { terminalEval, evalFromEngine, classifyPly, gameAccuracy, averageCpLoss, estimateRating } from "./classify.js";
+import { terminalEval, evalFromEngine, classifyPly, gameAccuracy, averageCpLoss, estimateRating, ratingSlope } from "./classify.js";
 import { estimateGameRating } from "./rating.js";
 import RATING_MODEL from "./rating-model.js";
 
 export const ANALYSIS_VERSION = 1;
 
-/** Opening book lookup built from data/openings.json ({ epd: 0 | [eco, name] }). */
-export function makeBook(openings) {
-  const epd = (fen) => fen.split(" ").slice(0, 4).join(" ");
-  return {
-    has: (fen) => epd(fen) in openings,
-    name: (fen) => openings[epd(fen)] || null,
-  };
-}
+export { makeBook } from "./book.js"; // opening book: named openings + positions strong players reach
 
 /**
  * Evaluate every position of the game, with one engine or several in parallel.
@@ -53,6 +46,9 @@ export async function evaluateGame(game, engines, { depth = 16, movetime = 4000,
 /** Classify every ply for which evals are available. Pure. */
 export function classifyGame(game, evals, book) {
   const results = [];
+  // Each player's expected-points curve follows their rating (from the game's headers, if any).
+  const h = game.headers || {};
+  const slope = { w: ratingSlope(+h.WhiteElo), b: ratingSlope(+h.BlackElo) };
   let inBook = !!book;
   let opening = null;
   for (let i = 0; i < game.plies.length; i++) {
@@ -68,6 +64,7 @@ export function classifyGame(game, evals, book) {
       classifyPly(ply, evals[i], evals[i + 1], {
         isBook,
         prev: results[i - 1],
+        slope: slope[ply.color],
         prevBefore: i > 0 ? evals[i - 1] : null,
         prevPly: game.plies[i - 1],
       })
@@ -88,9 +85,12 @@ export function summarize(game, evals, results) {
   const accuracy = gameAccuracy(game.plies, evals, results);
   const acpl = averageCpLoss(game.plies, evals, results);
   // Fitted model (tools/elo) when available; otherwise the original hand-made formula.
-  const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.cls, r.loss]) };
-  const tc = game.headers && game.headers.TimeControl;
-  const rate = (c) => (RATING_MODEL ? estimateGameRating(g, c, tc) : estimateRating(accuracy[c], acpl[c], acpl.moves[c]));
+  // The Elo model reads the fixed-curve labels (baseCls), like the data it was trained on.
+  const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.baseCls || r.cls, r.loss]) };
+  const h = game.headers || {};
+  const tc = h.TimeControl;
+  const own = { w: +h.WhiteElo || null, b: +h.BlackElo || null };
+  const rate = (c) => (RATING_MODEL ? estimateGameRating(g, c, tc, own[c]) : estimateRating(accuracy[c], acpl[c], acpl.moves[c]));
   const rating = { w: rate("w"), b: rate("b") };
   return { counts, accuracy, acpl, rating };
 }

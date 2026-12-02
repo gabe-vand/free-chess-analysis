@@ -18,7 +18,10 @@ const sf = require("stockfish")("lite-single", (line) => engine.receive(line));
 engine = new UciEngine((cmd) => sf.processCommand(cmd));
 await engine.init();
 const game = gameFromPgn(pgn);
-const book = makeBook(JSON.parse(fs.readFileSync(new URL("../src/data/openings.json", import.meta.url))));
+const book = makeBook(
+  JSON.parse(fs.readFileSync(new URL("../src/data/openings.json", import.meta.url), "utf8")),
+  fs.existsSync(new URL("../src/data/book.txt", import.meta.url)) ? fs.readFileSync(new URL("../src/data/book.txt", import.meta.url), "utf8") : ""
+);
 const t0 = Date.now();
 const evals = await evaluateGame(game, engine, { depth });
 const { results, opening } = classifyGame(game, evals, book);

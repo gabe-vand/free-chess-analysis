@@ -124,7 +124,8 @@ if (isMainThread) {
   const { gameFromPgn } = await import(new URL("file:///" + path.join(src, "core/game.js").replace(/\\/g, "/")));
   const { evaluateGame, classifyGame, makeBook } = await import(new URL("file:///" + path.join(src, "core/analyzer.js").replace(/\\/g, "/")));
   const { gameAccuracy, averageCpLoss } = await import(new URL("file:///" + path.join(src, "core/classify.js").replace(/\\/g, "/")));
-  const book = makeBook(JSON.parse(fs.readFileSync(path.join(src, "data/openings.json"), "utf8")));
+  const bookFile = path.join(src, "data/book.txt");
+  const book = makeBook(JSON.parse(fs.readFileSync(path.join(src, "data/openings.json"), "utf8")), fs.existsSync(bookFile) ? fs.readFileSync(bookFile, "utf8") : "");
 
   let engine;
   const sf = require("stockfish")("lite-single", (line) => engine.receive(line));
@@ -154,7 +155,7 @@ if (isMainThread) {
           accuracy,
           acpl: { w: acpl.w, b: acpl.b },
           // Raw per-move data: colour, class, expected-points loss.
-          moves: results.map((r, i) => [game.plies[i].color, r.cls, r3(r.loss)]),
+          moves: results.map((r, i) => [game.plies[i].color, r.baseCls || r.cls, r3(r.loss)]),
           // Evaluation of every position (white POV): [cp, mate].
           evals: evals.map((e) => [e.cp ?? null, e.mate ?? null]),
         },
