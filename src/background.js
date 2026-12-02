@@ -28,6 +28,7 @@ async function openReview(payload, tab, mode) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "open-review") openReview(msg.payload, sender.tab, msg.mode);
+  if (msg.type === "open-support") openSupport();
   if (msg.type === "prepare-review") {
     // For the overlay: store the payload and hand back the key for the embedded page.
     storePayload(msg.payload).then((key) => sendResponse({ key }));
@@ -68,5 +69,21 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 chrome.contextMenus.onClicked.addListener((info) => {
-  if (info.menuItemId === "fgr-support" && self.SUPPORT_URL) chrome.tabs.create({ url: self.SUPPORT_URL });
+  if (info.menuItemId === "fgr-support") openSupport();
 });
+
+/** Ko-fi's donation panel in a small pop-up window, centred over the window the user is in. */
+async function openSupport() {
+  if (!self.SUPPORT_PANEL_URL) return;
+  const width = 440;
+  const height = 720;
+  let left, top;
+  try {
+    const w = await chrome.windows.getLastFocused();
+    left = Math.round(w.left + (w.width - width) / 2);
+    top = Math.round(w.top + Math.max(0, (w.height - height) / 2));
+  } catch {
+    /* no window to centre on */
+  }
+  chrome.windows.create({ url: self.SUPPORT_PANEL_URL, type: "popup", width, height, left, top, focused: true });
+}

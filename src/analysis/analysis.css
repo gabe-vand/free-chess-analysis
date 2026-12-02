@@ -66,6 +66,33 @@ body.embedded .topbar { padding-right: 60px; }
 .btn.primary:hover { background: #a3d160; }
 .btn.primary:active { box-shadow: 0 2px 0 #45753c; }
 .btn.ghost { background: transparent; box-shadow: none; }
+
+/* Support button (Ko-fi) and its floating panel. */
+.btn.kofi-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #72a4f2; color: #fff; font-weight: 700;
+  box-shadow: 0 3px 0 #4f7fc9; padding: 7px 14px 8px;
+}
+.btn.kofi-btn:hover { background: #84b1f5; }
+.btn.kofi-btn svg { width: 19px; height: 19px; }
+.btn.kofi-btn[aria-expanded="true"] { background: #5d8fe0; box-shadow: 0 1px 0 #4f7fc9; transform: translateY(2px); }
+.kofi-panel {
+  position: fixed; right: 18px; bottom: 18px; z-index: 50;
+  width: 360px; height: min(640px, calc(100vh - 90px));
+  display: flex; flex-direction: column;
+  background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  animation: kofi-in 0.18s ease-out;
+}
+.kofi-panel[hidden] { display: none; }
+@keyframes kofi-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.kofi-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 10px 9px 16px; background: #72a4f2; color: #fff; font-weight: 700; font-size: 14px;
+}
+.kofi-x { border: 0; background: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 6px; opacity: 0.85; }
+.kofi-x:hover { opacity: 1; }
+.kofi-panel iframe { flex: 1; width: 100%; border: 0; background: #fafafa; }
 .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); }
 .btn.wide { width: 100%; padding: 13px 12px 14px; font-size: 17px; border-radius: 10px; }
 
