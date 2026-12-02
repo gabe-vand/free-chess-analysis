@@ -1,6 +1,25 @@
 import { decodeTCN } from "./tcn.js";
 import { buildGame, gameFromPgn, START_FEN } from "./game.js";
 
+// A game is identified by its number (/game/live/123456789012) or, on some pages such as
+// /analysis/game/live/<uuid>, by its UUID. Always the whole path segment: matching just the
+// digits at the start of a UUID once loaded an unrelated game.
+const GAME_ID = "(\\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=/|$)";
+const GAME_PATHS = [
+  [new RegExp(`/game/(live|daily)/${GAME_ID}`, "i"), 1, 2],
+  [new RegExp(`/(live|daily)/game/${GAME_ID}`, "i"), 1, 2],
+  [new RegExp(`/game/${GAME_ID}`, "i"), 0, 1],
+];
+
+/** Extracts { type: 'live'|'daily'|null, id } from a chess.com game path, or null. */
+export function parseGamePath(path) {
+  for (const [re, t, i] of GAME_PATHS) {
+    const m = re.exec(path);
+    if (m) return { type: t ? m[t].toLowerCase() : null, id: m[i].toLowerCase() };
+  }
+  return null;
+}
+
 /** Extracts { type: 'live'|'daily'|null, id } from a chess.com game URL. */
 export function parseGameUrl(url) {
   let u;
@@ -10,12 +29,10 @@ export function parseGameUrl(url) {
     return null;
   }
   if (!/(^|\.)chess\.com$/.test(u.hostname)) return null;
-  const p = u.pathname;
-  let m = p.match(/\/game\/(live|daily)\/(\d+)/) || p.match(/\/(live|daily)\/game\/(\d+)/);
-  if (m) return { type: m[1], id: m[2] };
-  m = p.match(/\/game\/(\d+)/) || p.match(/\/(?:live|daily)#?g=(\d+)/);
-  if (m) return { type: null, id: m[1] };
-  return null;
+  const ref = parseGamePath(u.pathname);
+  if (ref) return ref;
+  const m = /\/(?:live|daily)#?g=(\d+)/.exec(u.pathname + u.hash);
+  return m ? { type: null, id: m[1] } : null;
 }
 
 export class FairPlayError extends Error {}
@@ -52,7 +69,7 @@ export async function fetchGameFromArchives(ref, players) {
     for (const month of months) {
       const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/games/${month}`);
       if (!res.ok) continue;
-      const entry = ((await res.json()).games || []).find((g) => g.url && g.url.endsWith(`/${ref.id}`));
+      const entry = ((await res.json()).games || []).find((g) => g.uuid === ref.id || (g.url && g.url.endsWith(`/${ref.id}`)));
       if (!entry) continue;
       if (entry.rules !== "chess") throw new Error(`Variant games (${entry.rules}) aren't supported.`);
       return gameFromArchive(entry);
@@ -84,12 +101,14 @@ async function fetchGameFromCallback(ref) {
         throw new FairPlayError("This game is still in progress. Come back for a review once it's over.");
       }
       const moves = decodeTCN(g.moveList);
+      // Key and link by the game's number even when it was opened by UUID, so both share a cache.
+      const id = g.id != null ? String(g.id) : ref.id;
       return buildGame({
         startFen: headers.FEN || START_FEN,
         moves,
         headers,
-        key: `${t}-${ref.id}`,
-        source: `https://www.chess.com/game/${t}/${ref.id}`,
+        key: `${t}-${id}`,
+        source: `https://www.chess.com/game/${t}/${id}`,
       });
     } catch (e) {
       if (e instanceof FairPlayError || /Variant/.test(e.message)) throw e;

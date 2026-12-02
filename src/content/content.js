@@ -26,13 +26,24 @@
   const POLL_MS = 5000; // how often to re-check a game that's still in progress
   const JUST_ENDED_MS = 3 * 60 * 1000; // a game that ended this recently counts as "just finished"
 
-  /** { type: 'live'|'daily'|null, id } for game URLs, else null. */
+  /**
+   * { type: 'live'|'daily'|null, id } for game URLs, else null. The id is the game's number or,
+   * on pages like /analysis/game/live/<uuid>, its UUID: always the whole path segment
+   * (matching only the digits at the start of a UUID once loaded an unrelated game).
+   * Same rules as parseGamePath in core/chesscom.js.
+   */
+  const GAME_ID = "(\\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=/|$)";
+  const GAME_PATHS = [
+    [new RegExp(`/game/(live|daily)/${GAME_ID}`, "i"), 1, 2],
+    [new RegExp(`/(live|daily)/game/${GAME_ID}`, "i"), 1, 2],
+    [new RegExp(`/game/${GAME_ID}`, "i"), 0, 1],
+  ];
   function gameRef() {
-    const p = location.pathname;
-    let m = p.match(/\/game\/(live|daily)\/(\d+)/) || p.match(/\/(live|daily)\/game\/(\d+)/);
-    if (m) return { type: m[1], id: m[2] };
-    m = p.match(/\/game\/(\d+)/);
-    return m ? { type: null, id: m[1] } : null;
+    for (const [re, t, i] of GAME_PATHS) {
+      const m = re.exec(location.pathname);
+      if (m) return { type: t ? m[t].toLowerCase() : null, id: m[i].toLowerCase() };
+    }
+    return null;
   }
 
   const finished = new Map(); // id -> { endTime, result } (finished games never change back)
@@ -62,7 +73,8 @@
       .map((el) => el && el.textContent.trim())
       .filter(Boolean);
     if (names.length < 2) {
-      const m = /^Chess:\s*(\S+)\s+vs\s+(\S+)/.exec(document.title); // "Chess: alice vs bob - … - Chess.com"
+      // "Chess: alice vs bob - … - Chess.com" (game pages) or "alice vs. bob | Analysis - Chess.com".
+      const m = /^(?:Chess:\s*)?(\S+)\s+vs\.?\s+(\S+)/.exec(document.title);
       if (m) return [m[1], m[2]];
     }
     return names;
