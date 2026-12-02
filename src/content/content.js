@@ -23,7 +23,11 @@
   const POP_ID = "fgr-review-pop";
   const OVERLAY_ID = "fgr-review-overlay";
   const EXT_ORIGIN = new URL(chrome.runtime.getURL("")).origin;
-  const POLL_MS = 5000; // how often to re-check a game that's still in progress
+  // Once the page shows a result, chess.com's game data can still say "not finished" for a moment
+  // (its server catches up a little after the page, especially on time-outs): re-check quickly at
+  // every second or so for half a minute, then back off.
+  const RETRY_MS = [300, 300, 400, 500, 700, 1000, 1500];
+  const retryDelay = (n) => (n <= RETRY_MS.length ? RETRY_MS[n - 1] : n < 25 ? 1500 : 5000);
   const JUST_ENDED_MS = 3 * 60 * 1000; // a game that ended this recently counts as "just finished"
 
   /**
@@ -85,7 +89,7 @@
     if (finished.has(ref.id)) return { finished: true, ...finished.get(ref.id) };
     for (const t of ref.type ? [ref.type] : ["live", "daily"]) {
       try {
-        const res = await fetch(`/callback/${t}/game/${ref.id}`, { credentials: "include" });
+        const res = await fetch(`/callback/${t}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
         if (!res.ok) continue;
         const json = await res.json();
         if (!json || !json.game) continue;
@@ -484,6 +488,7 @@
   // ---------------------------------------------------------------- main loop
   let lastGame = null; // id of the game page we're on (chess.com rewrites the URL as you browse moves)
   let lastCheck = 0;
+  let retries = 0; // "not finished yet" answers for the current game
   let checking = false;
   let finishedHere = false; // the current game is confirmed finished
   function clearUi() {
@@ -526,6 +531,7 @@
       lastGame = ref.id;
       finishedHere = false;
       lastCheck = 0;
+      retries = 0;
       clearUi();
     }
     syncButtons();
@@ -535,7 +541,7 @@
       if (looksInProgress()) seenInProgress.add(ref.id);
       return;
     }
-    if (Date.now() - lastCheck < POLL_MS) return;
+    if (Date.now() - lastCheck < (retries ? retryDelay(retries) : 0)) return;
     lastCheck = Date.now();
     checking = true;
     try {
@@ -543,7 +549,13 @@
       const status = await gameStatus(ref);
       const cur = gameRef();
       if (!status || !cur || cur.id !== ref.id) return; // navigated away meanwhile
-      if (!status.finished) return; // not over after all (e.g. a stale result row): stay silent
+      if (!status.finished) {
+        // Not over yet as far as chess.com's data goes (it lags the page, or a stale result row):
+        // stay silent and ask again soon.
+        retries++;
+        setTimeout(() => alive() && update(), retryDelay(retries) + 20);
+        return;
+      }
       finishedHere = true;
       syncButtons();
       // Only games that ended while (or just before) the user was here get a head start.
@@ -627,6 +639,7 @@
   // then throws "Extension context invalidated". So each tick checks first, and an orphaned
   // copy removes what it added and stops. (Refreshing the tab loads the new copy.)
   const timers = [];
+  let observer = null;
   const alive = () => {
     try {
       return !!chrome.runtime.id;
@@ -636,6 +649,7 @@
   };
   function shutDown() {
     timers.forEach(clearInterval);
+    if (observer) observer.disconnect();
     clearTimeout(saveTimer);
     if (resourceObserver) resourceObserver.disconnect();
     removeEl(BTN_ID);
@@ -662,5 +676,18 @@
 
   // chess.com is a single-page app, so keep checking as the URL changes.
   every(1000, update);
+  // ...and react straight away when chess.com draws something (e.g. the result), not on the next tick.
+  // Cheap while a game is on: update() only reads the page then.
+  let pending = false;
+  if (alive()) observer = new MutationObserver(() => {
+    if (pending || finishedHere) return;
+    pending = true;
+    setTimeout(() => {
+      pending = false;
+      if (!alive()) return shutDown();
+      update().catch(() => {});
+    }, 100);
+  });
+  if (observer) observer.observe(document.documentElement, { childList: true, subtree: true });
   every(5000, captureBackground);
 })();
