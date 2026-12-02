@@ -24,7 +24,10 @@ if (!isMainThread) {
   const { evaluateGame, classifyGame, summarize, makeBook } = await import("../src/core/analyzer.js");
   const depth = +(process.argv[2] || 16);
   const poolSize = +(process.argv[3] || 6);
-  const book = makeBook(JSON.parse(fs.readFileSync(new URL("../src/data/openings.json", import.meta.url), "utf8")));
+  const book = makeBook(
+  JSON.parse(fs.readFileSync(new URL("../src/data/openings.json", import.meta.url), "utf8")),
+  fs.existsSync(new URL("../src/data/book.txt", import.meta.url)) ? fs.readFileSync(new URL("../src/data/book.txt", import.meta.url), "utf8") : ""
+);
   const game = gameFromPgn(`[White "Paul Morphy"]
 [Black "Duke Karl / Count Isouard"]
 [Result "1-0"]

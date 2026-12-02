@@ -1,5 +1,8 @@
-// Estimated game rating ("what rating usually plays a game like this").
+// Game rating: how well a player played in this game, in rating points.
 //
+// With the player's rating known: their rating, adjusted by how much better or worse they played
+// than a typical player of that rating (like chess.com's game rating, which sits close to the
+// real rating). Without it: a plain estimate from the moves alone, which is pulled towards the
 
 import MODEL from "./rating-model.js";
 
@@ -55,15 +58,25 @@ export function predictWith(model, features) {
 }
 
 /**
- * Estimated rating for one player in one game, or null.
+ * Game rating for one player in one game, or null.
+ * @param rating  the player's rating, if known (from the game's headers)
  * Daily (correspondence) games use the rapid model.
  */
-export function estimateGameRating(g, color, timeControl) {
+export function estimateGameRating(g, color, timeControl, rating) {
   const f = ratingFeatures(g, color);
   if (!f || !MODEL || !MODEL.models) return null;
   const tc = timeClassOf(timeControl);
   const model = MODEL.models[tc === "daily" ? "rapid" : tc] || MODEL.models[MODEL.fallback];
   if (!model) return null;
-  const y = predictWith(model, f);
+  const score = predictWith(model, f);
+  let y = score;
+  if (rating > 0 && model.typical && model.w != null) {
+    // Typical score at this rating (quadratic in z), and how fast it rises with rating there.
+    const q = model.typical;
+    const z = (rating - 1500) / 1000;
+    const typical = q[0] + q[1] * z + q[2] * z * z;
+    const slope = Math.max(0.05, (q[1] + 2 * q[2] * z) / 1000);
+    y = rating + model.w * ((score - typical) / slope);
+  }
   return Math.round(Math.max(100, Math.min(3300, y)) / 25) * 25;
 }

@@ -136,7 +136,12 @@ async function getLiveEngine() {
 async function getBook() {
   if (!S.book) {
     const res = await fetch(new URL("../data/openings.json", import.meta.url));
-    S.book = makeBook(await res.json());
+    // Named openings, plus the positions strong players reach often (tools/book).
+    const [openings, bookText] = await Promise.all([
+      res.json(),
+      fetch(new URL("../data/book.txt", import.meta.url)).then((r) => (r.ok ? r.text() : ""), () => ""),
+    ]);
+    S.book = makeBook(openings, bookText);
   }
   return S.book;
 }
@@ -535,7 +540,7 @@ function renderReport() {
   const rating = S.summary && S.summary.rating;
   const card = (c) => `<div class="card"><div class="name">${esc(c === "w" ? h.White || "White" : h.Black || "Black")}</div>
     <div class="num">${acc && acc[c] != null ? acc[c].toFixed(1) : "–"}</div><div class="lbl">Accuracy</div>
-    <div class="elo" title="Estimated rating for this one game, from accuracy and average centipawn loss">
+    <div class="elo" title="How well this player played, in rating points: their rating, adjusted by how this game compares with a typical game at that rating. Without a rating in the game, a rough estimate from the moves alone.">
       Game rating <b>${rating && rating[c] ? rating[c] : "–"}</b></div></div>`;
   const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
   $("#accuracy").innerHTML = card(L) + card(R);

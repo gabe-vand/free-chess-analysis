@@ -76,7 +76,8 @@ square to mark it. Hold Shift, Ctrl or Alt for green, red or blue. Left-click cl
 
 ## How moves are classified
 
-probability, with a draw counting as half a point.
+curve matches best, while for strong players chess.com's curve is much steeper. So the classes below
+use a curve that stays standard up to 1200 and gets steeper up to 2600 (when the game has ratings).
 
 | Class | Expected points lost |
 | --- | --- |
@@ -87,7 +88,9 @@ probability, with a draw counting as half a point.
 | Mistake | 0.10 – 0.20 |
 | Blunder | > 0.20 |
 
-- **Book:** the position is in the opening book (3,400+ named lines, Lichess CC0 data).
+- **Book:** every move so far led to a position in the opening book: the 3,400+ named lines plus
+  ~11,000 positions reached in at least 20 games between 2000+ rated players (Lichess game database,
+  CC0; built by `tools/book`, 137 KB).
 - **Forced:** the only legal move.
 - **Brilliant:** a best or near-best move that sacrifices material (it leaves a piece en prise net
   of what it captured). It only counts if you weren't already completely winning without it and the
@@ -96,8 +99,13 @@ probability, with a draw counting as half a point.
   choice actually changes the outcome.
 - **Miss:** your opponent just made a mistake and your move gave that advantage straight back.
 
-**Accuracy** uses the Lichess method: a volatility-weighted mean blended with a harmonic mean.
-so numbers will be close to chess.com's but not identical. Treat the game rating as ±200 or so.
+**Accuracy** uses the Lichess method: a volatility-weighted mean blended with a harmonic mean, on
+and usually comes out lower for strong players.
+
+**Game rating** is your rating, adjusted by how much better or worse you played than a typical
+player of your rating (chess.com's game ratings also sit close to the players' real ratings). The
+game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown; one game is
+weak evidence on its own, so that estimate is pulled towards the middle.
 
 ## Fair play
 
