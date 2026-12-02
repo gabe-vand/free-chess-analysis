@@ -99,13 +99,26 @@ use a curve that stays standard up to 1200 and gets steeper up to 2600 (when the
   choice actually changes the outcome.
 - **Miss:** your opponent just made a mistake and your move gave that advantage straight back.
 
-**Accuracy** uses the Lichess method: a volatility-weighted mean blended with a harmonic mean, on
-and usually comes out lower for strong players.
+**Accuracy** has the same shape as the Lichess method: each move is scored on a curve of how much
+win chance it gave away, then the moves are averaged (a volatility-weighted mean blended with a
 
-**Game rating** is your rating, adjusted by how much better or worse you played than a typical
-player of your rating (chess.com's game ratings also sit close to the players' real ratings). The
-game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown; one game is
-weak evidence on its own, so that estimate is pulled towards the middle.
+**Game rating** answers "what level did each player play at in this game?". In Elo's model, a
+player performs at their rating plus some game-to-game form, and the better performance wins. The
+game rating estimates that performance from the moves of both players:
+
+- Each player's move quality is compared with what is typical for that matchup (their rating and
+  their opponent's).
+- Comparing the two players of the same game cancels out how hard the game was.
+- The size of the swing is fitted so that the estimates explain real results.
+- The swing can never exceed the form that ratings show. A typical game rating lands within about
+  ±160-200 of the rating.
+
+92% / 96% of the time in bullet / blitz / rapid. The higher pre-game rating wins only 55-61% of
+
+For a game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown. One game
+is weak evidence on its own, so that estimate is pulled towards the middle. During the quick first
+pass the game rating is shown dimmed: it typically moves by about 25 once the full-depth pass
+finishes.
 
 ## Fair play
 
