@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Free Game Review</title>
+  <title>Free Chess Review</title>
   <link rel="icon" href="../img/icon48.png" />
   <link rel="stylesheet" href="analysis.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><img src="../img/icon48.png" alt="" /><span>Free Game Review</span></div>
+    <div class="brand"><img src="../img/icon48.png" alt="" /><span>Free Chess Review</span></div>
     <div class="src" id="srcInfo"></div>
     <div class="settings">
       <button class="btn kofi-btn" id="supportBtn" type="button" hidden aria-expanded="false" aria-controls="kofiPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h12.5a.5.5 0 0 1 .5.5V9h1a3 3 0 0 1 0 6h-1.35A6 6 0 0 1 11 19H9a6 6 0 0 1-6-6V8a1 1 0 0 1 1-1Zm13 4v1.9c0 .03 0 .07-.01.1H18a1 1 0 0 0 0-2h-1Zm-6.5 5.2 2.6-2.7a1.5 1.5 0 0 0-2.12-2.12l-.48.49-.48-.49a1.5 1.5 0 0 0-2.12 2.12l2.6 2.7Z"/></svg><span>Support me</span></button>
@@ -65,7 +65,7 @@
     <aside class="panel">
       <!-- Empty state / loader -->
       <div id="loaderView" class="loader" hidden>
-        <button class="btn ghost back" id="loaderBack" type="button" hidden>← Back to the review</button>
+        <button class="btn back" id="loaderBack" type="button" hidden><span class="arrow">←</span><span>Back to the review<span class="game" id="loaderBackGame"></span></span></button>
         <h1>Review any chess.com game for free</h1>
         <p class="muted">Stockfish 19 runs right here in your browser. Nothing is uploaded.</p>
         <div class="field">
@@ -141,7 +141,7 @@
   <!-- Ko-fi's donation form in a floating panel, like Ko-fi's own floating-chat widget
        (their script can't run in an extension, so the panel is built here). -->
   <div class="kofi-panel" id="kofiPanel" hidden>
-    <div class="kofi-head"><span>Support Free Game Review</span>
+    <div class="kofi-head"><span>Support Free Chess Review</span>
       <button type="button" class="kofi-x" id="kofiClose" aria-label="Close">&times;</button></div>
     <iframe id="kofiFrame" title="Support on Ko-fi" allow="payment"></iframe>
   </div>

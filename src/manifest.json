@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Free Game Review (Stockfish)",
+  "name": "Free Chess Review (Stockfish)",
   "version": "1.0.0",
   "description": "Free full-game reviews of finished chess.com games: local Stockfish 19, move classifications, accuracy and walkthrough.",
   "icons": {

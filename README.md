@@ -1,4 +1,4 @@
-# Free Game Review (Stockfish)
+# Free Chess Review (Stockfish)
 
 A Chrome extension that gives any chess.com game a full review for free, using Stockfish 19
 running locally in your browser. Nothing is uploaded and there are no limits.
@@ -105,9 +105,9 @@ so numbers will be close to chess.com's but not identical. Treat the game rating
 
 The extension never analyses a game that's still being played:
 
-- The **Free Review** button only appears after chess.com's own game data reports
-  `isFinished: true`. On a live game it stays hidden, and it (and the game-over prompt) shows
-  up within about 5 seconds of the game ending.
+- While a game is being played, the extension makes no requests about it and changes nothing on
+  the page. Once chess.com's page shows the result, it confirms with chess.com's own game data
+  (`isFinished: true`), then shows **Free Review** (and the game-over prompt) within about a second.
 - The review page runs the same check again before downloading any moves, so links and the
   toolbar icon can't get around it.
 - It never reads moves from the page itself. Games only come from chess.com's game data
@@ -116,7 +116,7 @@ The extension never analyses a game that's still being played:
 ## Releasing to the Chrome Web Store
 
 1. Bump `"version"` in `src/manifest.json` (and `package.json`)
-2. `npm run package` → `dist/free-game-review-<version>.zip`
+2. `npm run package` → `dist/free-chess-review-<version>.zip`
 3. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
    (one-time US$5 registration)
 4. Copy the listing text, permission justifications and privacy answers from

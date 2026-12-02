@@ -158,7 +158,7 @@
     wrap.className = "fgr-hidden";
     wrap.setAttribute("aria-hidden", "true");
     wrap.innerHTML = `<div class="fgr-ov-frame">
-        <iframe title="Free Game Review" allow="clipboard-write"></iframe>
+        <iframe title="Free Chess Review" allow="clipboard-write"></iframe>
         <button type="button" class="fgr-ov-close" title="Close review (Esc)" aria-label="Close review">&times;</button>
       </div>`;
     const iframe = wrap.querySelector("iframe");
@@ -217,7 +217,7 @@
   const NATIVE_ATTR = "data-fgr-native";
   // A gold star: catches the eye and sets "Free Review" apart from chess.com's white Game Review star.
   const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#ffe08a"/><stop offset="1" style="stop-color:#f5a623"/></linearGradient></defs><path style="fill:url(#fgr-gold);stroke:#b97a0f;stroke-width:0.8px;stroke-linejoin:round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
-  const NATIVE_TITLE = "Free Game Review extension: full Stockfish review that runs on your computer";
+  const NATIVE_TITLE = "Free Chess Review extension: full Stockfish review that runs on your computer";
 
   /** chess.com's own review buttons: in the game-over modal and under the move list. */
   function findReviewCtas() {
@@ -415,7 +415,7 @@
       <div class="fgr-title">Game Over</div>
       <div class="fgr-result"></div>
       <button type="button" class="fgr-go fgr-pop ${goCls}"><span class="fgr-ic">${BOLT}</span><span>Free Review</span></button>
-      <div class="fgr-by">Free Game Review · Stockfish on your computer</div>
+      <div class="fgr-by">Free Chess Review · Stockfish on your computer</div>
       <div class="fgr-links">
         <button type="button" class="fgr-later">Not now</button>
         <button type="button" class="fgr-off">Don't show after games</button>

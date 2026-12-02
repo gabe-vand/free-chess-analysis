@@ -29,7 +29,7 @@ const band = (r) => Math.max(0, Math.min(BANDS - 1, Math.floor((r - 400) / 200))
 const QUOTA = Math.ceil(TARGET / (TIME_CLASSES.length * BANDS));
 const COUNTRIES = "IN GB DE FR BR PH CA AU ES IT NL PL RU TR ID MX AR NZ ZA NG EG IR PK UA SE NO VN CO".split(" ");
 const TITLES = ["GM", "IM", "FM", "WGM", "WIM", "CM", "NM"];
-const UA = "free-game-review-rating-calibration (open-source research script)";
+const UA = "free-chess-review-rating-calibration (open-source research script)";
 
 fs.mkdirSync(DIR, { recursive: true });
 

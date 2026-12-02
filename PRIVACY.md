@@ -1,8 +1,8 @@
-# Privacy Policy — Free Game Review (Stockfish)
+# Privacy Policy — Free Chess Review (Stockfish)
 
 _Last updated: 1 December 2026_
 
-Free Game Review does not collect, sell, or share any personal data. It has no analytics, no
+Free Chess Review does not collect, sell, or share any personal data. It has no analytics, no
 tracking, and no servers of its own.
 
 ## What the extension accesses
