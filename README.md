@@ -156,8 +156,8 @@ First release:
    (one-time US$5 fee; account verification can take a little while).
 4. **Items → New item** → upload the zip.
 5. Fill in each tab from [store/STORE_LISTING.md](store/STORE_LISTING.md):
-   - **Store listing:** description, category, language, the 128 px icon
-     (`src/img/icon128.png`) and the four screenshots in `store/`, in order.
+   - **Store listing:** description, category, language, the store icon
+     (`store/store-icon-128.png`) and the four screenshots in `store/`, in order.
    - **Privacy practices:** single purpose, one justification per permission, "No" to remote
      code, no data collected, the three certifications, and the privacy-policy URL.
    - **Distribution:** Public (or Unlisted to try it first), all regions, free.
