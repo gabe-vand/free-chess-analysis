@@ -2,7 +2,9 @@
 // game you're watching or playing ends, and remembers the user's board/piece theme so the
 // review board can match it.
 //
-// Fair play: nothing appears until chess.com's own game data says the game is over.
+// Fair play: while a game is being played the extension makes no requests about it and changes
+// nothing on the page. It waits until chess.com's own page shows the result (the result in the
+// move list, or the game-over window), then confirms with chess.com that the game is finished.
 // Games in progress are never read or analysed.
 (() => {
   // Only one live copy per tab. The extension also injects this script into chess.com tabs that
@@ -34,7 +36,37 @@
   }
 
   const finished = new Map(); // id -> { endTime, result } (finished games never change back)
-  const seenInProgress = new Set(); // ids we saw unfinished during this page visit
+  const seenInProgress = new Set(); // ids we saw being played during this page visit
+
+  /** chess.com's page shows this game's result: the result row of the move list or the game-over window. */
+  function pageShowsResult() {
+    return !!document.querySelector("#board-layout-sidebar .game-result, .move-list .game-result") || gameOverModalOpen();
+  }
+  /**
+   * The game looks like it's being played: chess.com shows its move list but no result. Only
+   * trusted after a few seconds, so a finished game that's still rendering isn't mistaken for one.
+   */
+  let unfinishedSince = 0;
+  function looksInProgress() {
+    if (pageShowsResult() || !document.querySelector(MOVE_LIST)) {
+      unfinishedSince = 0;
+      return false;
+    }
+    if (!unfinishedSince) unfinishedSince = Date.now();
+    return Date.now() - unfinishedSince > 3000;
+  }
+  /** The two players' usernames as chess.com shows them, so the review can use the public API. */
+  function pagePlayers() {
+    const names = ["#board-layout-player-top", "#board-layout-player-bottom"]
+      .map((id) => document.querySelector(`${id} .cc-user-username-component, ${id} [data-test-element="user-tagline-username"]`))
+      .map((el) => el && el.textContent.trim())
+      .filter(Boolean);
+    if (names.length < 2) {
+      const m = /^Chess:\s*(\S+)\s+vs\s+(\S+)/.exec(document.title); // "Chess: alice vs bob - … - Chess.com"
+      if (m) return [m[1], m[2]];
+    }
+    return names;
+  }
 
   /** Returns { finished, endTime, result } or null if the game data couldn't be loaded. */
   async function gameStatus(ref) {
@@ -83,7 +115,7 @@
     const me = myUsername();
     if (me) chrome.storage.local.set({ "fgr:me": me });
     const board = document.querySelector("wc-chess-board, chess-board");
-    return { url: location.href, me, flipped: !!(board && board.classList.contains("flipped")) };
+    return { url: location.href, me, players: pagePlayers(), flipped: !!(board && board.classList.contains("flipped")) };
   }
 
   // ---- review overlay: the extension's review page in a frame over chess.com
@@ -184,7 +216,7 @@
   // the copy into a secondary "Free Review" button, so it matches whatever their current design is.
   const NATIVE_ATTR = "data-fgr-native";
   // A gold star: catches the eye and sets "Free Review" apart from chess.com's white Game Review star.
-  const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs><path fill="url(#fgr-gold)" stroke="#b97a0f" stroke-width="0.8" stroke-linejoin="round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
+  const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#ffe08a"/><stop offset="1" style="stop-color:#f5a623"/></linearGradient></defs><path style="fill:url(#fgr-gold);stroke:#b97a0f;stroke-width:0.8px;stroke-linejoin:round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
   const NATIVE_TITLE = "Free Game Review extension: full Stockfish review that runs on your computer";
 
   /** chess.com's own review buttons: in the game-over modal and under the move list. */
@@ -213,6 +245,7 @@
       .replace(/cc-button-primary(_\w+)?/, (_m, h) => "cc-button-secondary" + (h || ""))
       .replace(/\bgame-over-primary-cta\S*/g, "")
       .trim();
+    b.classList.add("fgr-pop"); // entrance animation (content.css)
     const svg = b.querySelector("svg");
     if (svg) svg.outerHTML = BOLT;
     // Replace the label text, keeping chess.com's text wrappers.
@@ -301,7 +334,7 @@
     if (h == null) return null;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = ["component", "secondary", "xx-large", "full"].map((c) => `cc-button-${c}${h}`).join(" ") + " fgr-own";
+    b.className = ["component", "secondary", "xx-large", "full"].map((c) => `cc-button-${c}${h}`).join(" ") + " fgr-own fgr-pop";
     b.setAttribute(NATIVE_ATTR, "1");
     b.title = NATIVE_TITLE;
     b.innerHTML = `${BOLT}<span>Free Review</span>`;
@@ -329,11 +362,22 @@
     return m ? m[1] || "" : null;
   }
 
+  /** A short message in the corner (e.g. the toolbar icon was clicked during a game). */
+  function showNotice(text) {
+    removeEl("fgr-notice");
+    const n = document.createElement("div");
+    n.id = "fgr-notice";
+    n.textContent = text;
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 3500);
+  }
+
   // Last-resort floating pill, only when chess.com shows no review button we can sit next to.
   function showPill() {
     if (document.getElementById(BTN_ID)) return;
     const btn = document.createElement("button");
     btn.id = BTN_ID;
+    btn.className = "fgr-pop";
     btn.type = "button";
     btn.title = NATIVE_TITLE;
     btn.innerHTML = `<span class="fgr-ic">${BOLT}</span>Free Review`;
@@ -370,7 +414,7 @@
       <button type="button" class="fgr-x" aria-label="Close">&times;</button>
       <div class="fgr-title">Game Over</div>
       <div class="fgr-result"></div>
-      <button type="button" class="fgr-go ${goCls}"><span class="fgr-ic">${BOLT}</span><span>Free Review</span></button>
+      <button type="button" class="fgr-go fgr-pop ${goCls}"><span class="fgr-ic">${BOLT}</span><span>Free Review</span></button>
       <div class="fgr-by">Free Game Review · Stockfish on your computer</div>
       <div class="fgr-links">
         <button type="button" class="fgr-later">Not now</button>
@@ -473,18 +517,21 @@
       clearUi();
     }
     syncButtons();
-    const due = !finishedHere && Date.now() - lastCheck > POLL_MS;
-    if (!due || checking) return;
+    if (finishedHere || checking) return;
+    // While the game is on, do nothing at all: no requests, no changes to the page.
+    if (!pageShowsResult()) {
+      if (looksInProgress()) seenInProgress.add(ref.id);
+      return;
+    }
+    if (Date.now() - lastCheck < POLL_MS) return;
     lastCheck = Date.now();
     checking = true;
     try {
+      // chess.com's page says it's over; confirm with chess.com before showing anything.
       const status = await gameStatus(ref);
       const cur = gameRef();
       if (!status || !cur || cur.id !== ref.id) return; // navigated away meanwhile
-      if (!status.finished) {
-        seenInProgress.add(ref.id);
-        return;
-      }
+      if (!status.finished) return; // not over after all (e.g. a stale result row): stay silent
       finishedHere = true;
       syncButtons();
       // Only games that ended while (or just before) the user was here get a head start.
@@ -499,6 +546,10 @@
     if (msg && msg.type === "review-now") {
       // Toolbar icon. The review page itself refuses unfinished games.
       if (!gameRef()) return sendResponse({ handled: false });
+      if (!finishedHere) {
+        showNotice("Reviews open once the game is over.");
+        return sendResponse({ handled: true });
+      }
       openReview();
       sendResponse({ handled: true });
     }

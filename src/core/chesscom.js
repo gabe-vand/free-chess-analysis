@@ -20,8 +20,48 @@ export function parseGameUrl(url) {
 
 export class FairPlayError extends Error {}
 
-/** Downloads a finished game from chess.com and turns it into our game model. */
-export async function fetchGame(ref) {
+/**
+ * Downloads a finished game from chess.com and turns it into our game model.
+ * First the game data chess.com's own game page uses; if that fails (changed, blocked, down),
+ * the game is looked up in the players' monthly archives on chess.com's public API instead.
+ * `players`: usernames to try for that (the logged-in user and the two players on the page).
+ */
+export async function fetchGame(ref, { players = [] } = {}) {
+  try {
+    return await fetchGameFromCallback(ref);
+  } catch (e) {
+    if (e instanceof FairPlayError || /Variant/.test(e.message)) throw e;
+    const fromApi = await fetchGameFromArchives(ref, players).catch(() => null);
+    if (fromApi) return fromApi;
+    throw e;
+  }
+}
+
+/**
+ * The game from a player's monthly archive (public API). Archives only ever contain finished
+ * games. Tries this month and last month, for each username given.
+ */
+export async function fetchGameFromArchives(ref, players) {
+  const names = [...new Set(players.filter(Boolean).map((p) => String(p).trim().toLowerCase()))];
+  const now = new Date();
+  const months = [0, 1].map((back) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+    return `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  });
+  for (const name of names) {
+    for (const month of months) {
+      const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/games/${month}`);
+      if (!res.ok) continue;
+      const entry = ((await res.json()).games || []).find((g) => g.url && g.url.endsWith(`/${ref.id}`));
+      if (!entry) continue;
+      if (entry.rules !== "chess") throw new Error(`Variant games (${entry.rules}) aren't supported.`);
+      return gameFromArchive(entry);
+    }
+  }
+  return null;
+}
+
+async function fetchGameFromCallback(ref) {
   const types = ref.type ? [ref.type] : ["live", "daily"];
   let lastErr = "Game not found";
   for (const t of types) {
