@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Free Chess Review</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="../img/icon48.png" alt="" />
+    <span>Free Chess Review</span>
+  </header>
+
+  <button id="openTab" class="open-tab" type="button" hidden>Open this review in a new tab</button>
+
+  <p class="hint" id="hint">
+    Open a finished game on chess.com and click <b>Free Review</b> under the moves.
+  </p>
+
+  <section class="settings">
+    <label>Engine depth
+      <select id="depth">
+        <option value="12">12 · fast</option>
+        <option value="16">16 · standard</option>
+        <option value="20">20 · deep</option>
+      </select>
+    </label>
+    <label>Look
+      <select id="themeMode">
+        <option value="chesscom">My chess.com theme</option>
+        <option value="classic">Classic</option>
+      </select>
+    </label>
+    <label>Open reviews
+      <select id="openMode">
+        <option value="overlay">Over the chess.com page</option>
+        <option value="sametab">In the same tab</option>
+        <option value="newtab">In a new tab</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="autoPopup" /> Prompt me after games</label>
+    <label class="check"><input type="checkbox" id="sounds" /> Move sounds</label>
+    <label class="check"><input type="checkbox" id="preAnalyse" /> Start reviewing as soon as a game ends</label>
+  </section>
+
+  <footer>
+    <a href="#" id="loadOther">Paste a PGN or find a player's games</a>
+    <a href="#" id="support" class="support" hidden>♥ Support</a>
+  </footer>
+
+  <script src="../support.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

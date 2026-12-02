@@ -10,7 +10,8 @@
     "128": "img/icon128.png"
   },
   "action": {
-    "default_title": "Review this game for free",
+    "default_title": "Free Chess Review settings",
+    "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "img/icon16.png",
       "48": "img/icon48.png"
