@@ -19,6 +19,8 @@ WHAT YOU GET
 • Every move classified: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss and Blunder
 • Accuracy for both players, an estimated game rating, and opening, middlegame and endgame ratings
 • Eval bar, a clickable evaluation graph, engine lines and best-move arrows
+• "Show best move" plays the engine's choice in place of yours; best lines play out move by move
+• Draw your own arrows and highlights with right-click
 • Key moments: jump straight to the turning points of the game
 • Learn from your mistakes: replay your misses, mistakes and blunders and find the better move, with hints
 • Explore any position: drag pieces to try your own ideas while the engine analyses them live

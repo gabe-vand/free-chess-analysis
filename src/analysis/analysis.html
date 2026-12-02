@@ -39,6 +39,10 @@
           <label class="check" title="Show a 'Review this game' prompt on chess.com when a game ends">
             <input type="checkbox" id="autoPopup" /> Prompt me after games
           </label>
+          <label class="check" title="When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed.">
+            <input type="checkbox" id="preAnalyse" /> Start reviewing as soon as a game ends
+          </label>
+          <a class="support-link" id="supportSettings" target="_blank" rel="noopener" hidden>♥ Support this extension</a>
         </div>
       </div>
     </div>
@@ -115,7 +119,7 @@
           <button type="button" id="flipBtn" title="Flip board (F)">⇅</button>
         </div>
         <div class="bestbar">
-          <button type="button" id="arrowBtn" class="toggle" aria-pressed="false" title="Show the engine's best move in every position (A)">
+          <button type="button" id="arrowBtn" class="toggle" aria-pressed="false" title="Show the engine's best move for this turn in place of the move played (B)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Zm-2 18h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2Z"/></svg>
             <span id="bestLabel">Show best move</span>
           </button>
@@ -127,9 +131,10 @@
   <footer class="credits">
     Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPLv3) ·
     Pieces: cburnett (CC BY-SA 3.0) · Openings: lichess-org/chess-openings (CC0) ·
-    Not affiliated with chess.com.
+    Not affiliated with chess.com.<span id="supportFooter" hidden> · <a class="support-link" target="_blank" rel="noopener">♥ Support</a></span>
   </footer>
 
+  <script src="../support.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

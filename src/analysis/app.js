@@ -9,6 +9,47 @@ import { parseGameUrl, fetchGame, recentGames, gameFromArchive } from "../core/c
 
 const ENGINE_URL = new URL("../engine/stockfish-19-lite-single.js", import.meta.url).href;
 const $ = (sel) => document.querySelector(sel);
+
+// ---------------------------------------------------------------- in-place panel updates
+// The coach, engine lines, move list, key moments and best-move label are redrawn many times
+// a second while Stockfish runs. Replacing their HTML outright destroys the button under the
+// mouse between press and release, so the click is lost. Assigning innerHTML to a "live"
+// container instead updates it in place: nodes that keep their shape survive, with only
+// changed text and attributes rewritten.
+function morph(cur, next) {
+  if (cur.nodeType !== next.nodeType || cur.nodeName !== next.nodeName) return cur.replaceWith(next);
+  if (cur.nodeType !== Node.ELEMENT_NODE) {
+    if (cur.nodeValue !== next.nodeValue) cur.nodeValue = next.nodeValue;
+    return;
+  }
+  for (const a of [...cur.attributes]) if (!next.hasAttribute(a.name)) cur.removeAttribute(a.name);
+  for (const a of next.attributes) if (cur.getAttribute(a.name) !== a.value) cur.setAttribute(a.name, a.value);
+  morphChildren(cur, next);
+}
+function morphChildren(cur, next) {
+  const a = [...cur.childNodes];
+  const b = [...next.childNodes];
+  for (let i = 0; i < b.length; i++) {
+    if (i < a.length) morph(a[i], b[i]);
+    else cur.appendChild(b[i]);
+  }
+  for (let i = b.length; i < a.length; i++) a[i].remove();
+}
+function makeLive(el) {
+  const native = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  Object.defineProperty(el, "innerHTML", {
+    get: () => native.get.call(el),
+    set: (html) => {
+      const t = document.createElement("template");
+      t.innerHTML = html;
+      morphChildren(el, t.content);
+    },
+  });
+}
+["#coach", "#lines", "#movelist", "#keyMoments", "#bestLabel", "#counts", "#accuracy", "#phases"].forEach((s) => {
+  const el = document.querySelector(s);
+  if (el) makeLive(el);
+});
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ---------------------------------------------------------------- storage
@@ -52,7 +93,10 @@ const S = {
   live: null,        // { fen, ev } live engine output for the variation
   liveToken: 0,
   flipped: false,
-  showEngineArrow: localStorage.getItem("fgr:showBest") === "1",
+  me: null,          // the user's chess.com username, when known
+  orientHint: null,  // "w"/"b": which side to show at the bottom if the user isn't in the game
+  left: "w",         // which player's column comes first (left) in the report: the user's
+  peek: null,        // { k }: showing the engine's best move instead of the game's move k
   depth: 16,
   runId: 0,
   done: false,
@@ -65,8 +109,24 @@ let mainEngine = null;
 let liveEngine = null;
 const board = new Board($("#board"), { legalTargets, onMove: userMove });
 
+// Several single-threaded engines analyse different positions of the game at once. Each
+// position is searched exactly as before (same depth, same settings), just in parallel.
+// One core is left for the live engine and the page.
+const QUICK_DEPTH = 12; // depth of the first, fast pass (refined to full depth afterwards)
+const POOL_SIZE = Math.max(
+  1,
+  Math.min((navigator.hardwareConcurrency || 2) - 1, navigator.deviceMemory && navigator.deviceMemory <= 4 ? 3 : 8)
+);
 async function getMainEngine() {
-  if (!mainEngine) mainEngine = createWorkerEngine(ENGINE_URL, { hash: 32 });
+  if (!mainEngine) {
+    mainEngine = (async () => {
+      const made = await Promise.allSettled(Array.from({ length: POOL_SIZE }, () => createWorkerEngine(ENGINE_URL, { hash: 16 })));
+      const ok = made.filter((r) => r.status === "fulfilled").map((r) => r.value);
+      if (!ok.length) throw made[0].reason;
+      return ok;
+    })();
+    mainEngine.catch(() => (mainEngine = null));
+  }
   return mainEngine;
 }
 async function getLiveEngine() {
@@ -139,20 +199,20 @@ function renderAll(animate = false) {
 function renderBoard(animate) {
   if (!S.game) return;
   if (S.retry) {
-    renderBestLabel(null, null);
+    renderBestButton();
     return renderRetryBoard(animate);
   }
   const fen = currentFen();
-  let shownEval = null;
   const st = { fen, interactive: true, arrows: [], check: kingInCheck(fen) };
   const v = S.variation;
-  if (v && v.idx > 0) {
+  const peek = peekMove();
+  if (peek) {
+    // The engine's best move played instead of the game move, so the two can be compared.
+    Object.assign(st, { fen: peek.fen, interactive: false, check: kingInCheck(peek.fen), lastMove: { from: peek.from, to: peek.to }, cls: "best", castleRook: castleRook(peek) });
+  } else if (v && v.idx > 0) {
     const m = v.moves[v.idx - 1];
     st.lastMove = { from: m.from, to: m.to };
     st.castleRook = castleRook(m);
-    const ev = S.live && S.live.fen === fen ? S.live.ev : null;
-    shownEval = ev;
-    if (S.showEngineArrow && ev && ev.best) st.arrows.push({ from: ev.best.slice(0, 2), to: ev.best.slice(2, 4), kind: "engine" });
   } else {
     const k = v ? v.baseCur : S.cur;
     if (k > 0) {
@@ -168,42 +228,82 @@ function renderBoard(animate) {
         }
       }
     }
-    const ev = S.evals[k];
-    shownEval = ev;
-    if (S.showEngineArrow && ev && ev.best) st.arrows.push({ from: ev.best.slice(0, 2), to: ev.best.slice(2, 4), kind: "engine" });
   }
-  st.animate = animate;
+  if (animate === "back" && !peek && !(v && v.idx > 0)) {
+    // Stepping back: the move just undone slides back to where it came from.
+    const undone = S.game.plies[S.cur];
+    const rook = undone && castleRook(undone);
+    if (undone) st.slides = [[undone.to, undone.from], ...(rook ? [[rook.to, rook.from]] : [])];
+  }
+  st.animate = !!animate;
+  st.slow = animate === "slow";
   board.render(st);
-  renderBestLabel(fen, shownEval);
+  renderBestButton();
 }
 
-/** The "Show best move" button: names the engine's move for the position on the board. */
-function renderBestLabel(fen, ev) {
+/** Best move for the turn that led to the current position (game ply k), or null. */
+function bestForPly(k) {
+  if (!S.game || k <= 0) return null;
+  const before = S.evals[k - 1];
+  const r = S.results[k - 1];
+  const uci = (r && r.best) || (before && before.best);
+  if (!uci) return null;
+  const fenBefore = S.game.positions[k - 1];
+  const c = new Chess(fenBefore);
+  let mv;
+  try {
+    mv = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  } catch {
+    return null;
+  }
+  return { uci, san: mv.san, from: mv.from, to: mv.to, flags: mv.flags, color: mv.color, fen: c.fen(), line: before && before.lines && before.lines[0] };
+}
+function peekMove() {
+  if (!S.peek || S.variation || S.retry || S.peek.k !== S.cur) return null;
+  return bestForPly(S.cur);
+}
+
+/** The "Show best move" button: what should have been played on the move that led here. */
+function renderBestButton() {
   const btn = $("#arrowBtn");
   if (!btn) return;
-  const retrying = !!S.retry;
-  btn.disabled = retrying;
-  btn.classList.toggle("on", S.showEngineArrow && !retrying);
-  btn.setAttribute("aria-pressed", String(S.showEngineArrow && !retrying));
   const label = $("#bestLabel");
-  if (retrying) {
-    label.textContent = "Best move hidden while you retry";
-    return;
+  const set = (html, { disabled = false, on = false } = {}) => {
+    btn.disabled = disabled;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    label.innerHTML = html;
+  };
+  if (S.retry) return set("Best move hidden while you retry", { disabled: true });
+  if (S.variation) return set("Best move: back to the game to compare", { disabled: true });
+  const k = S.cur;
+  if (k <= 0) return set("Show best move", { disabled: true });
+  const ply = S.game.plies[k - 1];
+  const r = S.results[k - 1];
+  const best = bestForPly(k);
+  if (!best) return set("Best move: analysing…", { disabled: true });
+  if (r && r.cls === "book") return set(`<b>${esc(ply.san)}</b> is a book move`, { disabled: true });
+  if (best.uci === ply.uci) return set(`<b>${esc(ply.san)}</b> was the best move`, { disabled: true });
+  if (peekMove()) {
+    return set(
+      `Best was <b>${esc(best.san)}</b> <span class="best-score">${esc(fmtScore(best.line))}</span> · you played <b>${esc(ply.san)}</b>`,
+      { on: true }
+    );
   }
-  if (!S.showEngineArrow) {
-    label.textContent = "Show best move";
-    return;
-  }
-  if (fen && ev && ev.terminal) {
-    label.textContent = "Game over: no moves";
-    return;
-  }
-  if (!fen || !ev || !ev.best) {
-    label.textContent = "Best move: thinking…";
-    return;
-  }
-  const line = ev.lines && ev.lines[0];
-  label.innerHTML = `Best move: <b>${esc(uciToSan(fen, ev.best))}</b> <span class="best-score">${esc(fmtScore(line || ev))}</span>`;
+  set("Show best move");
+}
+
+/** Toggle between the game move and the engine's best move, animating the piece each way. */
+function toggleBest() {
+  if (S.retry || S.variation || S.cur <= 0) return;
+  const k = S.cur;
+  const best = bestForPly(k);
+  if (!best || best.uci === S.game.plies[k - 1].uci) return;
+  stopAutoplay();
+  S.peek = S.peek && S.peek.k === k ? null : { k };
+  // Start from the position before the move so the piece visibly travels.
+  board.render({ fen: S.game.positions[k - 1], interactive: false, arrows: [] });
+  requestAnimationFrame(() => renderBoard("slow"));
 }
 
 function currentEval() {
@@ -316,9 +416,7 @@ function renderCoach() {
     detail += `<br>This allows mate in ${Math.abs(after.mate)}.`;
   }
   const actions = [];
-  if (LEARN_CLASSES.includes(r.cls) && r.best) actions.push(`<button class="btn" type="button" data-act="retry">↻ Retry</button>`);
   if (notTop && r.best) actions.push(`<button class="btn" type="button" data-act="best">Show best line</button>`);
-  actions.push(`<button class="btn" type="button" data-act="cont">Engine continuation</button>`);
   el.innerHTML = `
     <div class="head">${iconSvg(r.cls)}<span><b>${num} ${esc(ply.san)}</b> ${PHRASE[r.cls]}</span>
       <span class="score ${whiteBetter(after) ? "white" : ""}">${fmtScore(after)}</span></div>
@@ -326,9 +424,7 @@ function renderCoach() {
     <div class="actions">${actions.join("")}</div>`;
   el.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => {
-      if (b.dataset.act === "retry") startRetry([k - 1]);
       if (b.dataset.act === "best" && before && before.lines[0]) playLine(k - 1, before.lines[0].pv);
-      if (b.dataset.act === "cont" && after && after.lines[0]) playLine(k, after.lines[0].pv);
     };
   });
 }
@@ -440,17 +536,18 @@ function renderReport() {
     <div class="num">${acc && acc[c] != null ? acc[c].toFixed(1) : "–"}</div><div class="lbl">Accuracy</div>
     <div class="elo" title="Estimated rating for this one game, from accuracy and average centipawn loss">
       Game rating <b>${rating && rating[c] ? rating[c] : "–"}</b></div></div>`;
-  $("#accuracy").innerHTML = card("w") + card("b");
+  const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
+  $("#accuracy").innerHTML = card(L) + card(R);
   renderPhases();
   renderKeyMoments();
   const counts = (S.summary && S.summary.counts) || { w: {}, b: {} };
   $("#counts").innerHTML = CLASSES.filter((c) => c !== "forced")
     .map((c) => {
-      const w = counts.w[c] || 0;
-      const b = counts.b[c] || 0;
-      return `<tr class="${w + b === 0 ? "zero" : ""}"><td class="n" style="color:${w ? COLORS[c] : ""}">${w}</td>
+      const l = counts[L][c] || 0;
+      const r = counts[R][c] || 0;
+      return `<tr class="${l + r === 0 ? "zero" : ""}"><td class="n" style="color:${l ? COLORS[c] : ""}">${l}</td>
         <td class="mid">${iconSvg(c)}<span>${LABELS[c]}</span></td>
-        <td class="n" style="color:${b ? COLORS[c] : ""}">${b}</td></tr>`;
+        <td class="n" style="color:${r ? COLORS[c] : ""}">${r}</td></tr>`;
     })
     .join("");
   $("#openingName").innerHTML = S.opening ? `<b>${esc(S.opening.name)}</b> · ${esc(S.opening.eco)}` : "";
@@ -487,20 +584,33 @@ function goto(k, animate) {
   const max = S.game.positions.length - 1;
   k = Math.max(0, Math.min(max, k));
   const wasVar = !!S.variation;
+  stopAutoplay();
+  S.peek = null;
   S.variation = null;
   S.retry = null;
   S.live = null;
   S.liveToken++;
-  const anim = animate && !wasVar && k === S.cur + 1;
+  // Slide one step forward or back; jumps (and fast repeated steps) just snap.
+  const anim = animate && !wasVar && Math.abs(k - S.cur) === 1 ? (k > S.cur ? true : "back") : false;
   S.cur = k;
   renderAll(anim);
 }
 
+// Holding an arrow key (or clicking fast) steps several times a second: animating every step
+// then only adds lag, so steps closer together than this just snap into place.
+const FAST_STEP_MS = 140;
+let lastStepAt = 0;
+
 function step(dir) {
+  const now = performance.now();
+  const animate = now - lastStepAt > FAST_STEP_MS;
+  lastStepAt = now;
+  stopAutoplay();
+  if (S.peek) S.peek = null;
   if (S.retry) return goto(S.retry.queue[S.retry.pos] + (dir > 0 ? 1 : 0), false);
   const v = S.variation;
   if (v) {
-    if (dir > 0 && v.idx < v.moves.length) { v.idx++; return onNodeChange(true); }
+    if (dir > 0 && v.idx < v.moves.length) { v.idx++; return onNodeChange(animate); }
     if (dir < 0) {
       v.idx--;
       if (v.idx <= 0) return exitVariation();
@@ -508,7 +618,7 @@ function step(dir) {
     }
     return;
   }
-  goto(S.cur + dir, dir > 0);
+  goto(S.cur + dir, animate);
 }
 
 function exitVariation() {
@@ -522,17 +632,44 @@ function onNodeChange(animate) {
   if (S.variation && S.variation.idx > 0) runLive();
 }
 
+/** The position the player is moving in: the retry position or the one on the board. */
+const moveFen = () => (S.retry ? S.game.positions[S.retry.queue[S.retry.pos]] : currentFen());
+
+/**
+ * Legal destination squares for the piece on `square`. For castling, both the king's
+ * destination and the rook's square are accepted (chess.com lets you drop the king on the rook).
+ */
 function legalTargets(square) {
   if (!S.game) return [];
   if (S.retry && S.retry.status !== "trying") return [];
   try {
-    return new Chess(S.retry ? S.game.positions[S.retry.queue[S.retry.pos]] : currentFen()).moves({ square, verbose: true }).map((m) => m.to);
+    const out = new Set();
+    for (const m of new Chess(moveFen()).moves({ square, verbose: true })) {
+      out.add(m.to);
+      if (m.flags.includes("k")) out.add("h" + m.from[1]);
+      if (m.flags.includes("q")) out.add("a" + m.from[1]);
+    }
+    return [...out];
   } catch {
     return [];
   }
 }
 
+/** King dropped on its own rook means castle that way. */
+function normalizeCastle(fen, from, to) {
+  const c = new Chess(fen);
+  const piece = c.get(from);
+  const target = c.get(to);
+  if (piece && piece.type === "k" && target && target.type === "r" && target.color === piece.color) {
+    return to[0] === "h" ? "g" + from[1] : "c" + from[1];
+  }
+  return to;
+}
+
 function userMove({ from, to }) {
+  stopAutoplay();
+  S.peek = null;
+  to = normalizeCastle(moveFen(), from, to);
   if (S.retry) return retryMove(from, to);
   const fen = currentFen();
   const c = new Chess(fen);
@@ -575,8 +712,29 @@ function playLine(k, pv) {
   appendLine(pv, true);
   S.variation.idx = Math.min(1, S.variation.moves.length);
   if (!S.variation.idx) S.variation = null;
+  S.peek = null;
   switchTab("moves");
   onNodeChange(true);
+  if (S.variation) autoplay(S.variation);
+}
+
+// Plays a variation forward one move at a time, slowly enough to follow.
+// Any navigation (arrows, clicks, moving a piece) stops it.
+const AUTOPLAY_MS = 1100;
+let autoTimer = null;
+function stopAutoplay() {
+  clearTimeout(autoTimer);
+  autoTimer = null;
+}
+function autoplay(v) {
+  stopAutoplay();
+  const tick = () => {
+    if (S.variation !== v || v.idx >= v.moves.length) return stopAutoplay();
+    v.idx++;
+    onNodeChange("slow");
+    autoTimer = v.idx < v.moves.length ? setTimeout(tick, AUTOPLAY_MS) : null;
+  };
+  autoTimer = setTimeout(tick, AUTOPLAY_MS);
 }
 
 function appendLine(pv, silent) {
@@ -632,7 +790,10 @@ function reclassify() {
 
 async function startReview(game) {
   const runId = ++S.runId;
+  // Cut short any review still running in the pool.
+  if (mainEngine) mainEngine.then((pool) => pool.forEach((e) => e.stop())).catch(() => {});
   S.game = game;
+  orientForUser(game);
   S.evals = [];
   S.results = [];
   S.summary = null;
@@ -663,36 +824,73 @@ async function startReview(game) {
     return;
   }
 
-  renderProgress(0, game.positions.length, "Starting Stockfish…");
-  let engine;
+  const total = game.positions.length;
+  renderProgress(0, total, "Starting Stockfish…");
+  let engines;
   try {
-    engine = await getMainEngine();
+    engines = await getMainEngine();
   } catch (e) {
     renderProgress(0, 1, "Couldn't start the engine: " + e.message);
     return;
   }
   if (runId !== S.runId) return;
+  const isCancelled = () => runId !== S.runId;
   let lastPaint = 0;
-  const evals = await evaluateGame(game, engine, {
+  const paint = (force) => {
+    const now = performance.now();
+    if (!force && now - lastPaint < 250) return;
+    lastPaint = now;
+    reclassify();
+    renderMoveList();
+    renderReport();
+    renderGraph();
+    renderPlayers();
+    if (!S.variation && !S.retry) { renderEval(); renderCoach(); renderLines(); renderBoard(false); }
+  };
+
+  // Pass 1: a quick, shallow look at the whole game, so the review is usable in seconds.
+  const quick = S.depth > QUICK_DEPTH;
+  if (quick) {
+    const first = await evaluateGame(game, engines, {
+      depth: QUICK_DEPTH,
+      movetime: 1500,
+      isCancelled,
+      onProgress: (_i, ev, done) => {
+        if (isCancelled()) return;
+        S.evals = ev;
+        renderProgress(done, total + 1, `Quick review · ${done} / ${total} positions`);
+        paint(done === total);
+      },
+    });
+    if (!first || isCancelled()) return;
+    S.evals = first.slice();
+    S.done = true;
+    reclassify();
+    renderAll(false);
+    renderMoveList();
+    renderReport();
+    renderPlayers();
+  }
+
+  // Pass 2: the full-depth review. While it runs, deep results replace the quick ones in
+  // order, so neighbouring moves are always judged at the same depth (except at the seam).
+  let prefix = 0;
+  const label = quick ? "Refining" : "Analyzing with Stockfish 19";
+  const evals = await evaluateGame(game, engines, {
     depth: S.depth,
-    isCancelled: () => runId !== S.runId,
-    onProgress: (i, ev) => {
-      if (runId !== S.runId) return;
-      S.evals = ev;
-      renderProgress(i + 1, game.positions.length);
-      const now = performance.now();
-      if (now - lastPaint > 250 || i + 1 === game.positions.length) {
-        lastPaint = now;
-        reclassify();
-        renderMoveList();
-        renderReport();
-        renderGraph();
-        renderPlayers();
-        if (!S.variation) { renderEval(); renderCoach(); renderLines(); renderBoard(false); }
+    isCancelled,
+    onProgress: (_i, ev, done) => {
+      if (isCancelled()) return;
+      if (quick) {
+        while (prefix < total && ev[prefix]) S.evals[prefix] = ev[prefix++];
+      } else {
+        S.evals = ev;
       }
+      renderProgress(done, total + (done === total ? 0 : 1), `${label} · ${done} / ${total} positions · depth ${S.depth}`);
+      paint(done === total);
     },
   });
-  if (!evals || runId !== S.runId) return;
+  if (!evals || isCancelled()) return;
   S.evals = evals;
   if (cacheKey) cachePut(cacheKey, evals);
   finishAnalysis();
@@ -772,9 +970,9 @@ async function findUserGames() {
     list.querySelectorAll("button").forEach((b) => {
       b.onclick = () => {
         const g = gameFromArchive(games[+b.dataset.i]);
-        const me = name.toLowerCase();
-        S.flipped = games[+b.dataset.i].black.username.toLowerCase() === me;
-        board.setFlipped(S.flipped);
+        // The searched player goes at the bottom.
+        S.orientHint = games[+b.dataset.i].black.username.toLowerCase() === name.toLowerCase() ? "b" : "w";
+        S.searched = name;
         startReview(g);
       };
     });
@@ -859,7 +1057,10 @@ function renderPhases() {
     return `<td class="n" title="${a.toFixed(1)}% over ${xs.length} moves">${iconSvg(icon(a))}</td>`;
   };
   el.innerHTML = `<table class="counts phases">${["opening", "middlegame", "endgame"]
-    .map((ph) => `<tr>${cell(acc[ph].w)}<td class="mid">${ph[0].toUpperCase() + ph.slice(1)}</td>${cell(acc[ph].b)}</tr>`)
+    .map((ph) => {
+      const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
+      return `<tr>${cell(acc[ph][L])}<td class="mid">${ph[0].toUpperCase() + ph.slice(1)}</td>${cell(acc[ph][R])}</tr>`;
+    })
     .join("")}</table>`;
 }
 
@@ -982,7 +1183,8 @@ async function retryMove(from, to) {
       const eng = await getLiveEngine();
       S.liveToken++;
       eng.stop();
-      ev = evalFromEngine(await eng.analyze(c.fen(), { depth: Math.max(12, S.depth - 2), multiPV: 1 }));
+      // Capped at 1.5 s: the board is locked while this runs.
+      ev = evalFromEngine(await eng.analyze(c.fen(), { depth: Math.max(12, S.depth - 2), multiPV: 1, movetime: 1500 }));
     }
     if (S.retry !== r || r.token !== token) return;
     const loss = Math.max(0, forMover(before.wp) - forMover(ev.wp));
@@ -1002,7 +1204,7 @@ $("#navPrev").onclick = () => step(-1);
 $("#navNext").onclick = () => step(1);
 $("#navEnd").onclick = () => goto(Infinity, false);
 $("#flipBtn").onclick = () => flip();
-$("#arrowBtn").onclick = () => toggleArrow();
+$("#arrowBtn").onclick = () => toggleBest();
 $("#startReview").onclick = () => { switchTab("moves"); goto(1, true); };
 $("#loadBtn").onclick = () => showLoader();
 $("#pasteGo").onclick = () => loadText($("#pasteBox").value);
@@ -1019,18 +1221,31 @@ $("#depth").onchange = async (e) => {
   }
 };
 
+/**
+ * The user plays from the bottom and gets the left column of the report, whichever colour
+ * they had. "The user" is the logged-in chess.com account (or the player searched for); for a
+ * game they weren't in, chess.com's own board orientation decides, else White.
+ */
+function orientForUser(game) {
+  const h = game.headers || {};
+  const norm = (s) => String(s || "").toLowerCase();
+  const names = [S.searched, S.me].filter(Boolean).map(norm);
+  let color = null;
+  if (names.includes(norm(h.White))) color = "w";
+  else if (names.includes(norm(h.Black))) color = "b";
+  else color = S.orientHint || "w";
+  S.orientHint = null; // a hint applies to the game it came with only
+  S.left = color;
+  S.flipped = color === "b";
+  board.setFlipped(S.flipped);
+}
+
 function flip() {
   S.flipped = !S.flipped;
   board.setFlipped(S.flipped);
   renderEval();
   renderPlayers();
   renderKeyMoments();
-}
-function toggleArrow() {
-  if (S.retry) return;
-  S.showEngineArrow = !S.showEngineArrow;
-  localStorage.setItem("fgr:showBest", S.showEngineArrow ? "1" : "0");
-  renderBoard(false);
 }
 
 document.addEventListener("keydown", (e) => {
@@ -1044,7 +1259,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "ArrowUp" || k === "Home") goto(0, false);
   else if (k === "ArrowDown" || k === "End") goto(Infinity, false);
   else if (k === "f" || k === "F") flip();
-  else if (k === "a" || k === "A") toggleArrow();
+  else if (k === "b" || k === "B") toggleBest();
   else if (k === "n" || k === "N") jumpKey(1);
   else if (k === "p" || k === "P") jumpKey(-1);
   else if (k === "Escape" && S.variation) exitVariation();
@@ -1148,6 +1363,14 @@ if (hasChrome && chrome.storage.onChanged) {
   });
 }
 
+// ---------------------------------------------------------------- support link
+// Small and opt-in: a footer link and a line in Settings, shown only when support.js has a URL.
+if (self.SUPPORT_URL) {
+  document.querySelectorAll("a.support-link").forEach((a) => (a.href = self.SUPPORT_URL));
+  $("#supportSettings").hidden = false;
+  $("#supportFooter").hidden = false;
+}
+
 // ---------------------------------------------------------------- settings menu
 // "Review this game" prompt on chess.com after a game ends (on by default), and where
 // reviews open from chess.com (over the page by default).
@@ -1155,6 +1378,9 @@ if (hasChrome && chrome.storage.onChanged) {
   const box = $("#autoPopup");
   box.checked = (await store.get("fgr:autoPopup")) !== false;
   box.onchange = () => store.set("fgr:autoPopup", box.checked);
+  const pre = $("#preAnalyse");
+  pre.checked = (await store.get("fgr:preAnalyse")) !== false;
+  pre.onchange = () => store.set("fgr:preAnalyse", pre.checked);
   const mode = $("#openMode");
   mode.value = (await store.get("fgr:openMode")) || "overlay";
   mode.onchange = () => store.set("fgr:openMode", mode.value);
@@ -1193,6 +1419,8 @@ async function boot() {
   }
   if (!payload && params.get("pgn")) payload = { pgn: params.get("pgn") };
   if (!payload && params.get("url")) payload = { url: params.get("url") };
+  S.me = (payload && payload.me) || (await store.get("fgr:me")) || null;
+  S.orientHint = payload && payload.flipped ? "b" : null;
   if (!payload || (!payload.url && !payload.pgn)) {
     showLoader();
     return;

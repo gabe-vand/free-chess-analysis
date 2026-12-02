@@ -61,8 +61,9 @@ export class UciEngine {
     await p;
   }
 
+  /** Queued behind any search in progress, so it never interrupts one. */
   newGame() {
-    this.send("ucinewgame");
+    this.queue = this.queue.then(() => this.send("ucinewgame"));
   }
 
   stop() {

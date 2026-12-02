@@ -26,7 +26,8 @@ function parseFen(fen) {
 
 /**
  * Lightweight chessboard: squares, pieces, highlights, arrows and a move badge.
- * Interaction: drag or click-click. The host supplies legal targets and handles moves.
+ * Interaction: drag or click-click to move (the host supplies legal targets and handles
+ * moves); right-click drag to draw arrows and right-click to mark squares, as on chess.com.
  */
 export class Board {
   constructor(el, { legalTargets, onMove } = {}) {
@@ -36,15 +37,21 @@ export class Board {
     this.flipped = false;
     this.fen = null;
     this.selected = null;
+    this.drag = null;
+    this.userArrows = []; // drawn with right-click drag: [{from, to, kind}]
+    this.userMarks = []; // squares marked with right-click: [{square, kind}]
+    this.piecesKey = null; // the piece placement the piece layer currently shows
     el.classList.add("board");
     el.innerHTML = `
       <div class="b-squares"></div>
       <div class="b-hl"></div>
+      <div class="b-marks"></div>
       <div class="b-pieces"></div>
       <svg class="b-arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
       <div class="b-badge"></div>`;
     this.squaresEl = el.querySelector(".b-squares");
     this.hlEl = el.querySelector(".b-hl");
+    this.marksEl = el.querySelector(".b-marks");
     this.piecesEl = el.querySelector(".b-pieces");
     this.arrowsEl = el.querySelector(".b-arrows");
     this.badgeEl = el.querySelector(".b-badge");
@@ -104,25 +111,47 @@ export class Board {
       root.removeProperty("--sq-light");
       root.removeProperty("--sq-dark");
     }
+    this.piecesKey = null;
     if (this.state) this.render(this.state);
   }
 
   setFlipped(flipped) {
     this.flipped = flipped;
     this.drawSquares();
+    this.piecesKey = null;
     if (this.state) this.render(this.state);
   }
 
+  /** Removes the user's own arrows and marked squares. */
+  clearAnnotations() {
+    if (!this.userArrows.length && !this.userMarks.length) return;
+    this.userArrows = [];
+    this.userMarks = [];
+    this.drawAnnotations();
+  }
+
   /**
-   * state: { fen, lastMove:{from,to}, cls, arrows:[{from,to,kind}], animate:bool, interactive:bool, check:square }
+   * state: { fen, lastMove:{from,to}, castleRook, cls, arrows:[{from,to,kind}], animate:bool,
+   *          interactive:bool, check:square }
+   * Rendering the same position again (engine updates do this many times a second) keeps the
+   * selected piece, a drag in progress and the user's drawings.
    */
   render(state) {
     const prevFen = this.fen;
+    const samePosition = prevFen === state.fen;
     this.state = state;
     this.fen = state.fen;
-    this.clearSelection();
+    if (!samePosition) {
+      this.cancelDrag();
+      this.clearSelection();
+      this.userArrows = [];
+      this.userMarks = [];
+    } else if (!state.interactive) {
+      this.cancelDrag();
+      this.clearSelection();
+    }
 
-    // Highlights
+    // Highlights (the selection's highlight and dots are kept separately).
     let hl = "";
     const addHl = (sq, cls) => {
       const { x, y } = this.xy(sq);
@@ -134,50 +163,14 @@ export class Board {
       addHl(state.lastMove.to, `last ${tone}`);
     }
     if (state.check) addHl(state.check, "check");
-    this.hlEl.innerHTML = hl;
+    this.hlEl.querySelectorAll(".hl:not(.sel)").forEach((n) => n.remove());
+    this.hlEl.insertAdjacentHTML("afterbegin", hl);
 
-    // Pieces
-    const pieces = parseFen(state.fen);
-    this.piecesEl.innerHTML = "";
-    for (const p of pieces) {
-      const img = document.createElement("img");
-      img.className = "pc";
-      img.draggable = false;
-      img.src = PIECE_URL(p.color, p.type);
-      // If a remote theme image can't load (offline), fall back to the bundled pieces.
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = DEFAULT_PIECE_URL(p.color, p.type);
-      };
-      img.dataset.square = p.square;
-      img.dataset.color = p.color;
-      this.place(img, p.square);
-      this.piecesEl.appendChild(img);
-    }
+    // Pieces: rebuilt only when the placement changes or a move is animated.
+    if (state.fen.split(" ")[0] !== this.piecesKey || state.animate) this.drawPieces(state, prevFen);
+    else this.snapPieces();
 
-    // Slide the moved piece in from its origin square.
-    if (state.animate && state.lastMove && prevFen) {
-      const img = this.piecesEl.querySelector(`[data-square="${state.lastMove.to}"]`);
-      if (img) {
-        this.place(img, state.lastMove.from);
-        img.getBoundingClientRect();
-        img.classList.add("anim");
-        this.place(img, state.lastMove.to);
-        // Castling: also slide the rook.
-        if (state.castleRook) {
-          const rook = this.piecesEl.querySelector(`[data-square="${state.castleRook.to}"]`);
-          if (rook) {
-            this.place(rook, state.castleRook.from);
-            rook.getBoundingClientRect();
-            rook.classList.add("anim");
-            this.place(rook, state.castleRook.to);
-          }
-        }
-      }
-    }
-
-    // Arrows
-    this.arrowsEl.innerHTML = (state.arrows || []).map((a) => this.arrowSvg(a)).join("");
+    this.drawAnnotations();
 
     // Badge
     if (state.lastMove && state.cls) {
@@ -193,27 +186,164 @@ export class Board {
     this.el.classList.toggle("interactive", !!state.interactive);
   }
 
+  /**
+   * Brings the piece layer to state.fen by moving the existing piece images rather than
+   * rebuilding them: rebuilding 32 images on every step is what made fast stepping stutter.
+   * Pieces listed in state.slides ([[from, to], ...], defaulting to the last move and its castling
+   * rook) glide to their new square; everything else snaps, which also cuts short any slide
+   * still running from the previous step.
+   */
+  drawPieces(state, prevFen) {
+    this.piecesKey = state.fen.split(" ")[0];
+    const targets = parseFen(state.fen);
+    const code = (p) => p.color + p.type;
+    const dist = (a, b) => Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) + Math.abs(+a[1] - +b[1]);
+    let slides = [];
+    if (state.animate && prevFen) {
+      if (state.slides) slides = state.slides;
+      else if (state.lastMove) {
+        slides = [[state.lastMove.from, state.lastMove.to]];
+        if (state.castleRook) slides.push([state.castleRook.from, state.castleRook.to]);
+      }
+    }
+
+    const old = new Map([...this.piecesEl.children].map((img) => [img.dataset.square, img]));
+    const placed = new Map(); // target square -> img
+    const sliding = new Set();
+    // 1. Pieces that haven't moved stay as they are.
+    for (const t of targets) {
+      const img = old.get(t.square);
+      if (img && img.dataset.code === code(t)) {
+        placed.set(t.square, img);
+        old.delete(t.square);
+      }
+    }
+    // 2. The pieces that moved glide (a pawn that promotes changes its image on the way).
+    for (const [from, to] of slides) {
+      const t = targets.find((x) => x.square === to);
+      const img = old.get(from);
+      if (!t || !img || placed.has(to)) continue;
+      placed.set(to, img);
+      old.delete(from);
+      sliding.add(img);
+    }
+    // 3. Anything else that moved reuses the nearest image of the same piece; new ones are made.
+    for (const t of targets) {
+      if (placed.has(t.square)) continue;
+      let best = null;
+      for (const [sq, img] of old) {
+        if (img.dataset.code === code(t) && (!best || dist(sq, t.square) < dist(best, t.square))) best = sq;
+      }
+      if (best) {
+        placed.set(t.square, old.get(best));
+        old.delete(best);
+      } else {
+        placed.set(t.square, this.makePiece());
+      }
+    }
+    // 4. Captured pieces go.
+    for (const img of old.values()) img.remove();
+
+    for (const t of targets) {
+      const img = placed.get(t.square);
+      this.setPiece(img, t);
+      const slide = sliding.has(img);
+      img.classList.toggle("anim", slide);
+      img.classList.toggle("slow", slide && !!state.slow);
+      img.dataset.square = t.square;
+      this.place(img, t.square);
+      if (!img.isConnected) this.piecesEl.appendChild(img);
+    }
+  }
+
+  /**
+   * Same position: put every piece back on its own square. A piece dropped on a square the
+   * host then rejected (an illegal or refused move) would otherwise stay where it was dropped.
+   */
+  snapPieces() {
+    for (const img of this.piecesEl.children) {
+      if (this.drag && this.drag.img === img) continue; // still being dragged
+      this.place(img, img.dataset.square);
+    }
+  }
+
+  makePiece() {
+    const img = document.createElement("img");
+    img.className = "pc";
+    img.draggable = false;
+    // If a remote theme image can't load (offline), fall back to the bundled pieces.
+    img.onerror = () => {
+      const { color, type } = img.dataset;
+      if (img.src.endsWith(DEFAULT_PIECE_URL(color, type).slice(2))) return;
+      img.src = DEFAULT_PIECE_URL(color, type);
+    };
+    return img;
+  }
+
+  /** Points an image at piece p (only touching src when the piece or the theme changed). */
+  setPiece(img, p) {
+    const url = PIECE_URL(p.color, p.type);
+    img.dataset.code = p.color + p.type;
+    img.dataset.color = p.color;
+    img.dataset.type = p.type;
+    if (img.dataset.url !== url) {
+      img.dataset.url = url;
+      img.src = url;
+    }
+  }
+
+  drawAnnotations() {
+    const engine = (this.state && this.state.arrows) || [];
+    // A user arrow on the same squares as an engine arrow replaces it.
+    const mine = new Set(this.userArrows.map((a) => a.from + a.to));
+    const arrows = [...engine.filter((a) => !mine.has(a.from + a.to)), ...this.userArrows];
+    this.arrowsEl.innerHTML = arrows.map((a) => this.arrowSvg(a)).join("");
+    this.marksEl.innerHTML = this.userMarks
+      .map((m) => {
+        const { x, y } = this.xy(m.square);
+        return `<div class="mark ${m.kind}" style="transform:translate(${x * 100}%,${y * 100}%)"></div>`;
+      })
+      .join("");
+  }
+
+  /**
+   * One arrow. Knight moves bend at a right angle (long leg first, the way the knight
+   * travels); everything else is straight. The shaft is a stroked path and the head a
+   * triangle, in one group with one opacity so the overlapping parts don't darken.
+   */
   arrowSvg({ from, to, kind = "best" }) {
     const a = this.xy(from);
     const b = this.xy(to);
     const x1 = a.x + 0.5, y1 = a.y + 0.5, x2 = b.x + 0.5, y2 = b.y + 0.5;
-    const dx = x2 - x1, dy = y2 - y1;
-    const len = Math.hypot(dx, dy);
-    const ux = dx / len, uy = dy / len;
-    const head = 0.42, w = 0.16, hw = 0.38;
-    const sx = x1 + ux * 0.18, sy = y1 + uy * 0.18;
-    const ex = x2 - ux * head, ey = y2 - uy * head;
-    const px = -uy, py = ux;
-    const pts = [
-      [sx + px * w / 2, sy + py * w / 2],
-      [ex + px * w / 2, ey + py * w / 2],
-      [ex + px * hw / 2, ey + py * hw / 2],
-      [x2 - ux * 0.06, y2 - uy * 0.06],
-      [ex - px * hw / 2, ey - py * hw / 2],
-      [ex - px * w / 2, ey - py * w / 2],
-      [sx - px * w / 2, sy - py * w / 2],
+    const adx = Math.abs(x2 - x1), ady = Math.abs(y2 - y1);
+    const knight = (adx === 1 && ady === 2) || (adx === 2 && ady === 1);
+    const pts = [[x1, y1]];
+    if (knight) pts.push(ady > adx ? [x1, y2] : [x2, y1]);
+    pts.push([x2, y2]);
+    // Direction of the last leg, for the head.
+    const [px, py] = pts[pts.length - 2];
+    const len = Math.hypot(x2 - px, y2 - py);
+    const ux = (x2 - px) / len, uy = (y2 - py) / len;
+    const head = 0.42, hw = 0.42, w = 0.17;
+    const tip = [x2 - ux * 0.08, y2 - uy * 0.08];
+    const base = [tip[0] - ux * head, tip[1] - uy * head];
+    // Start a little off the centre of the origin square, along the first leg.
+    const [qx, qy] = pts[1];
+    const l0 = Math.hypot(qx - x1, qy - y1);
+    pts[0] = [x1 + ((qx - x1) / l0) * 0.2, y1 + ((qy - y1) / l0) * 0.2];
+    pts[pts.length - 1] = base;
+    const nx = -uy, ny = ux;
+    const f = (n) => n.toFixed(3);
+    const shaft = pts.map((p, i) => `${i ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join(" ");
+    const headPts = [
+      [base[0] + (nx * hw) / 2, base[1] + (ny * hw) / 2],
+      tip,
+      [base[0] - (nx * hw) / 2, base[1] - (ny * hw) / 2],
     ];
-    return `<polygon class="arrow ${kind}" points="${pts.map((p) => p.map((n) => n.toFixed(3)).join(",")).join(" ")}"/>`;
+    return (
+      `<g class="arrow ${kind}"><path d="${shaft}" stroke-width="${w}" stroke-linejoin="miter" fill="none"/>` +
+      `<polygon points="${headPts.map((p) => p.map(f).join(",")).join(" ")}"/></g>`
+    );
   }
 
   // ---- interaction ----
@@ -242,51 +372,111 @@ export class Board {
 
   tryMove(to) {
     const sel = this.selected;
-    if (!sel) return false;
-    if (!sel.targets.includes(to)) return false;
+    if (!sel || !sel.targets.includes(to)) return false;
     this.clearSelection();
     this.onMove({ from: sel.square, to });
     return true;
   }
 
+  cancelDrag() {
+    const d = this.drag;
+    if (!d) return;
+    this.drag = null;
+    d.img.classList.remove("dragging");
+    if (d.img.isConnected) this.place(d.img, d.sq);
+  }
+
+  /** Drawing colour from modifier keys: plain orange, Shift green, Ctrl red, Alt blue. */
+  static annotationKind(e) {
+    return e.shiftKey ? "green" : e.ctrlKey || e.metaKey ? "red" : e.altKey ? "blue" : "orange";
+  }
+
   bindPointer() {
-    let drag = null;
+    let rightFrom = null;
+    this.el.addEventListener("contextmenu", (e) => e.preventDefault());
+
     this.el.addEventListener("pointerdown", (e) => {
-      if (!this.state || !this.state.interactive || e.button !== 0) return;
+      if (!this.state) return;
+      // Right button: draw an arrow (drag) or mark a square (click).
+      if (e.button === 2) {
+        e.preventDefault();
+        this.cancelDrag();
+        rightFrom = this.squareAt(e.clientX, e.clientY);
+        if (rightFrom) this.el.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (e.button !== 0) return;
+      this.clearAnnotations(); // a left click clears drawings, as on chess.com
+      if (!this.state.interactive) return;
       const sq = this.squareAt(e.clientX, e.clientY);
       if (!sq) return;
-      if (this.selected && this.tryMove(sq)) return;
+      // Second click of click-click: move there if it's legal.
+      if (this.selected && this.selected.square !== sq && this.tryMove(sq)) return;
       const img = this.piecesEl.querySelector(`[data-square="${sq}"]`);
-      if (!img || !this.select(sq)) {
+      const wasSelected = !!(this.selected && this.selected.square === sq);
+      if (!img || !(wasSelected || this.select(sq))) {
         this.clearSelection();
         return;
       }
       e.preventDefault();
       this.el.setPointerCapture(e.pointerId);
-      const rect = this.el.getBoundingClientRect();
-      drag = { sq, img, rect, moved: false };
-      img.classList.add("dragging");
+      this.drag = {
+        sq, img, wasSelected, moved: false,
+        rect: this.el.getBoundingClientRect(),
+        startX: e.clientX, startY: e.clientY,
+      };
     });
+
     this.el.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      const { rect, img } = drag;
-      const size = rect.width / 8;
-      const x = e.clientX - rect.left - size / 2;
-      const y = e.clientY - rect.top - size / 2;
-      img.style.transform = `translate(${(x / size) * 100}%, ${(y / size) * 100}%)`;
-      drag.moved = true;
+      const d = this.drag;
+      if (!d) return;
+      // A few pixels of wobble during a click is still a click, not a drag.
+      if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 4) return;
+      if (!d.moved) {
+        d.moved = true;
+        d.img.classList.add("dragging");
+      }
+      const size = d.rect.width / 8;
+      const x = e.clientX - d.rect.left - size / 2;
+      const y = e.clientY - d.rect.top - size / 2;
+      d.img.style.transform = `translate(${(x / size) * 100}%, ${(y / size) * 100}%)`;
     });
-    const end = (e) => {
-      if (!drag) return;
-      const d = drag;
-      drag = null;
+
+    this.el.addEventListener("pointerup", (e) => {
+      if (e.button === 2) {
+        if (!rightFrom) return;
+        const to = this.squareAt(e.clientX, e.clientY);
+        const kind = Board.annotationKind(e);
+        if (to === rightFrom) toggle(this.userMarks, (m) => m.square === to, { square: to, kind });
+        else if (to) toggle(this.userArrows, (a) => a.from === rightFrom && a.to === to, { from: rightFrom, to, kind: "user " + kind });
+        rightFrom = null;
+        this.drawAnnotations();
+        return;
+      }
+      const d = this.drag;
+      if (!d) return;
+      this.drag = null;
       d.img.classList.remove("dragging");
-      const sq = this.squareAt(e.clientX, e.clientY);
-      if (d.moved && sq && sq !== d.sq && this.tryMove(sq)) return;
-      this.place(d.img, d.sq);
-      if (d.moved && sq !== d.sq) this.clearSelection();
-    };
-    this.el.addEventListener("pointerup", end);
-    this.el.addEventListener("pointercancel", end);
+      if (d.moved) {
+        const sq = this.squareAt(e.clientX, e.clientY);
+        if (sq && sq !== d.sq && this.tryMove(sq)) return;
+        this.place(d.img, d.sq); // dropped somewhere illegal: snap back and keep the dots
+        return;
+      }
+      if (d.wasSelected) this.clearSelection(); // clicking the selected piece again deselects it
+    });
+
+    this.el.addEventListener("pointercancel", () => {
+      rightFrom = null;
+      this.cancelDrag();
+    });
   }
+}
+
+/** Adds item, or removes it if the same one (same squares and colour) is already there. */
+function toggle(list, match, item) {
+  const i = list.findIndex(match);
+  if (i < 0) return list.push(item);
+  if (list[i].kind === item.kind) list.splice(i, 1);
+  else list[i] = item;
 }
