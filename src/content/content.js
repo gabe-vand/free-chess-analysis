@@ -106,11 +106,11 @@
   }
 
   // ---------------------------------------------------------------- UI
-  async function openReview() {
+  async function openReview(forceMode) {
     if (!alive()) return shutDown(); // the extension was reloaded: this copy can't open anything
     removePopup();
     const payload = reviewPayload();
-    const mode = await openMode();
+    const mode = forceMode || (await openMode());
     if (mode === "overlay") return showOverlay(payload);
     chrome.runtime.sendMessage({ type: "open-review", payload, mode });
   }
@@ -566,16 +566,13 @@
     }
   }
 
+  // From the toolbar popup: is there a finished game here, and "open it in a new tab".
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (msg && msg.type === "review-now") {
-      // Toolbar icon. The review page itself refuses unfinished games.
-      if (!gameRef()) return sendResponse({ handled: false });
-      if (!finishedHere) {
-        showNotice("Reviews open once the game is over.");
-        return sendResponse({ handled: true });
-      }
-      openReview();
-      sendResponse({ handled: true });
+    if (!msg) return;
+    if (msg.type === "game-status") sendResponse({ game: !!gameRef(), finished: finishedHere });
+    if (msg.type === "review-in-tab") {
+      if (gameRef() && finishedHere) openReview("newtab");
+      sendResponse({ ok: true });
     }
   });
 

@@ -1423,7 +1423,7 @@ $("#themeSel").onchange = async (e) => {
 };
 if (hasChrome && chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes["fgr:theme"]) applyTheme();
+    if (area === "local" && (changes["fgr:theme"] || changes["fgr:themeMode"])) applyTheme();
   });
 }
 

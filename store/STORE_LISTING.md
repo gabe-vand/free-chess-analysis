@@ -32,11 +32,11 @@ WHAT YOU GET
 
 HOW TO USE
 1. Open any finished game on chess.com
-2. Click "Free Review" (with the gold star) under the move list, or the toolbar icon.
+2. Click "Free Review" (with the gold star) under the move list.
    When you finish a game, a "Review this game free" prompt pops up automatically.
 3. The review opens right on top of the page (or in a tab, if you prefer). Step through with the arrow keys
 
-You can also paste a PGN, or type a username and pick from that player's recent games.
+The toolbar icon holds your settings, and can open the review in a new tab. You can also paste a PGN, or type a username and pick from that player's recent games.
 
 FAIR PLAY
 The review button and the game-over prompt only appear once a game is over. Games in progress are never analysed.

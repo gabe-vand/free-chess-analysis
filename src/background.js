@@ -29,6 +29,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "open-review") openReview(msg.payload, sender.tab, msg.mode);
   if (msg.type === "open-support") openSupport();
+  if (msg.type === "open-loader") openReview({}, null, "newtab"); // popup: paste a PGN / find games
   if (msg.type === "prepare-review") {
     // For the overlay: store the payload and hand back the key for the embedded page.
     storePayload(msg.payload).then((key) => sendResponse({ key }));
@@ -36,22 +37,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-// Toolbar button: on a chess.com game, review it the same way the page button does;
-// anywhere else, open an empty review page (paste a PGN / search a username).
-chrome.action.onClicked.addListener(async (tab) => {
-  if (tab.url && /^https:\/\/www\.chess\.com\//.test(tab.url)) {
-    try {
-      const res = await chrome.tabs.sendMessage(tab.id, { type: "review-now" });
-      if (res && res.handled) return;
-    } catch {
-      /* content script not ready: fall through */
-    }
-  }
-  openReview({}, tab, "newtab");
-});
-
-// Right-click on the toolbar icon: "Support this extension" (only when a link is configured).
-// Left-click is unchanged, so this never gets in anyone's way.
+// The toolbar icon opens popup/popup.html (settings). Right-click on it adds
+// "Support this extension" (only when a link is configured).
 chrome.runtime.onInstalled.addListener(() => {
   // Chrome doesn't put content scripts into tabs that were already open, so after an install,
   // update or reload, chess.com tabs would have no Free Review button until refreshed. Add it now.
