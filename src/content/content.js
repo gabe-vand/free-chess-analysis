@@ -114,6 +114,8 @@
     return [...document.querySelectorAll('a[class*="cc-button-primary"], button[class*="cc-button-primary"]')].filter(
       (b) =>
         !b.hasAttribute(NATIVE_ATTR) &&
+        !b.closest(`#${POP_ID}, #${BTN_ID}, [${NATIVE_ATTR}]`) && // never our own UI
+        b.parentElement &&
         (/review/i.test(b.textContent) ||
           b.parentElement.classList.contains("game-over-modal-shell-buttons") ||
           !!b.querySelector('svg[data-glyph="move-circle-best"], svg[data-glyph="circle-fill-star"]'))
@@ -158,15 +160,25 @@
     return b;
   }
 
-  /** Adds "Free Review" under each chess.com review button. Returns how many are showing. */
-  function ensureNativeButtons() {
-    let n = 0;
-    for (const cta of findReviewCtas()) {
-      const next = cta.nextElementSibling;
-      if (!(next && next.hasAttribute(NATIVE_ATTR))) cta.after(makeNativeButton(cta));
-      n++;
+  const inGameOverModal = (el) =>
+    !!el.closest('.game-over-modal-shell-buttons, [class*="game-over-modal"], .modal-game-over-component');
+
+  /**
+   * Puts exactly one "Free Review" next to one chess.com review button: the game-over modal's
+   * when it's open, otherwise the one under the move list. Returns where it went, or null.
+   */
+  function ensureNativeButton() {
+    const ctas = findReviewCtas().filter((b) => b.offsetParent !== null || inGameOverModal(b));
+    const cta = ctas.find(inGameOverModal) || ctas[0];
+    if (!cta) {
+      removeNativeButtons();
+      return null;
     }
-    return n;
+    const next = cta.nextElementSibling;
+    const mine = next && next.hasAttribute(NATIVE_ATTR) ? next : null;
+    document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n !== mine && n.remove());
+    if (!mine) cta.after(makeNativeButton(cta));
+    return inGameOverModal(cta) ? "modal" : "page";
   }
   const removeNativeButtons = () => document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n.remove());
 
@@ -234,6 +246,8 @@
     });
     placePopup(pop);
     document.body.appendChild(pop);
+    removeNativeButtons();
+    removeEl(BTN_ID);
   }
   window.addEventListener("resize", () => {
     const pop = document.getElementById(POP_ID);
@@ -264,7 +278,7 @@
       seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS);
     if (!justEnded) return;
     // chess.com's own game-over modal is already on screen with our button in it.
-    if (document.querySelector(`.game-over-modal-shell-buttons [${NATIVE_ATTR}]`)) return markPrompted(ref.id);
+    if (ensureNativeButton() === "modal") return markPrompted(ref.id);
     const pref = (await chrome.storage.local.get("fgr:autoPopup"))["fgr:autoPopup"];
     if (pref === false) return;
     markPrompted(ref.id);
@@ -282,10 +296,24 @@
     removeNativeButtons();
     closeOverlay();
   }
-  /** Keep our buttons in place (chess.com re-renders its panels often). */
+  /**
+   * Keep exactly one "Free Review" on screen (chess.com re-renders its panels often).
+   * Priority: chess.com's game-over modal > our pop-up > under chess.com's move list > pill.
+   */
   function syncButtons() {
     if (!finishedHere) return;
-    if (ensureNativeButtons() > 0) removeEl(BTN_ID);
+    const popupOpen = !!document.getElementById(POP_ID);
+    if (popupOpen) {
+      // If chess.com opens its own game-over modal, our button moves into it and the pop-up goes.
+      const modalCta = findReviewCtas().find(inGameOverModal);
+      if (!modalCta) {
+        removeNativeButtons();
+        removeEl(BTN_ID);
+        return;
+      }
+      removePopup();
+    }
+    if (ensureNativeButton()) removeEl(BTN_ID);
     else showPill();
   }
   async function update() {

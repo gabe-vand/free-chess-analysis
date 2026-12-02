@@ -288,6 +288,20 @@ body.embedded .topbar { padding-right: 60px; }
 .controls button:hover { background: #45423e; }
 .controls .sep { width: 8px; }
 .controls button.toggle.on { background: #3f5a2a; border-color: #5d8a3a; }
+.controls { border-bottom: 0; }
+.bestbar { padding: 0 14px 12px; }
+.bestbar button {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 12px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.bestbar button svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.bestbar button:hover:not(:disabled) { background: #45423e; }
+.bestbar button.on { background: #3f5a2a; border-color: #5d8a3a; }
+.bestbar button.on svg { color: #ffd65c; }
+.bestbar button:disabled { opacity: 0.55; cursor: default; }
+.bestbar .best-score { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* loader */
 .loader { padding: 22px; overflow-y: auto; height: 100%; }

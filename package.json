@@ -8,5 +8,8 @@
   "scripts": {
     "package": "node tools/package.mjs",
     "build:openings": "node tools/build-openings.mjs"
+  },
+  "devDependencies": {
+    "stockfish": "^19.0.1"
   }
 }

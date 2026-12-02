@@ -52,7 +52,7 @@ const S = {
   live: null,        // { fen, ev } live engine output for the variation
   liveToken: 0,
   flipped: false,
-  showEngineArrow: false,
+  showEngineArrow: localStorage.getItem("fgr:showBest") === "1",
   depth: 16,
   runId: 0,
   done: false,
@@ -138,8 +138,12 @@ function renderAll(animate = false) {
 
 function renderBoard(animate) {
   if (!S.game) return;
-  if (S.retry) return renderRetryBoard(animate);
+  if (S.retry) {
+    renderBestLabel(null, null);
+    return renderRetryBoard(animate);
+  }
   const fen = currentFen();
+  let shownEval = null;
   const st = { fen, interactive: true, arrows: [], check: kingInCheck(fen) };
   const v = S.variation;
   if (v && v.idx > 0) {
@@ -147,6 +151,7 @@ function renderBoard(animate) {
     st.lastMove = { from: m.from, to: m.to };
     st.castleRook = castleRook(m);
     const ev = S.live && S.live.fen === fen ? S.live.ev : null;
+    shownEval = ev;
     if (S.showEngineArrow && ev && ev.best) st.arrows.push({ from: ev.best.slice(0, 2), to: ev.best.slice(2, 4), kind: "engine" });
   } else {
     const k = v ? v.baseCur : S.cur;
@@ -164,10 +169,41 @@ function renderBoard(animate) {
       }
     }
     const ev = S.evals[k];
+    shownEval = ev;
     if (S.showEngineArrow && ev && ev.best) st.arrows.push({ from: ev.best.slice(0, 2), to: ev.best.slice(2, 4), kind: "engine" });
   }
   st.animate = animate;
   board.render(st);
+  renderBestLabel(fen, shownEval);
+}
+
+/** The "Show best move" button: names the engine's move for the position on the board. */
+function renderBestLabel(fen, ev) {
+  const btn = $("#arrowBtn");
+  if (!btn) return;
+  const retrying = !!S.retry;
+  btn.disabled = retrying;
+  btn.classList.toggle("on", S.showEngineArrow && !retrying);
+  btn.setAttribute("aria-pressed", String(S.showEngineArrow && !retrying));
+  const label = $("#bestLabel");
+  if (retrying) {
+    label.textContent = "Best move hidden while you retry";
+    return;
+  }
+  if (!S.showEngineArrow) {
+    label.textContent = "Show best move";
+    return;
+  }
+  if (fen && ev && ev.terminal) {
+    label.textContent = "Game over: no moves";
+    return;
+  }
+  if (!fen || !ev || !ev.best) {
+    label.textContent = "Best move: thinking…";
+    return;
+  }
+  const line = ev.lines && ev.lines[0];
+  label.innerHTML = `Best move: <b>${esc(uciToSan(fen, ev.best))}</b> <span class="best-score">${esc(fmtScore(line || ev))}</span>`;
 }
 
 function currentEval() {
@@ -991,8 +1027,9 @@ function flip() {
   renderKeyMoments();
 }
 function toggleArrow() {
+  if (S.retry) return;
   S.showEngineArrow = !S.showEngineArrow;
-  $("#arrowBtn").classList.toggle("on", S.showEngineArrow);
+  localStorage.setItem("fgr:showBest", S.showEngineArrow ? "1" : "0");
   renderBoard(false);
 }
 

@@ -113,7 +113,12 @@
           <button type="button" id="keyNext" title="Next key moment (N)">★ ▷</button>
           <span class="sep"></span>
           <button type="button" id="flipBtn" title="Flip board (F)">⇅</button>
-          <button type="button" id="arrowBtn" title="Show the engine's best move for this position (A)" class="toggle">➚</button>
+        </div>
+        <div class="bestbar">
+          <button type="button" id="arrowBtn" class="toggle" aria-pressed="false" title="Show the engine's best move in every position (A)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Zm-2 18h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2Z"/></svg>
+            <span id="bestLabel">Show best move</span>
+          </button>
         </div>
       </div>
     </aside>
