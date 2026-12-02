@@ -78,7 +78,7 @@ Provides free engine-based post-game reviews of finished chess.com games.
 https://github.com/gabe-vand/free-chess-analysis/blob/main/PRIVACY.md
 
 ## Assets
-- Icon: src/img/icon128.png
+- Store icon: store/store-icon-128.png (128x128: the 96x96 artwork with 16 px transparent padding, as the store guidelines ask; the extension itself uses src/img/icon*.png)
 - Screenshots (1280x800, upload in this order):
   1. store/screenshot-1-report.png: the game report
   2. store/screenshot-2-brilliant.png: a brilliant move explained
