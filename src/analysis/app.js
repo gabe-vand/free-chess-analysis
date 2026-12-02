@@ -237,6 +237,7 @@ function renderBoard(animate) {
   }
   st.animate = !!animate;
   st.slow = animate === "slow";
+  playMoveSound(st);
   board.render(st);
   renderBestButton();
 }
@@ -569,7 +570,9 @@ function renderSource() {
   if (!g) return ($("#srcInfo").textContent = "");
   const h = g.headers || {};
   const bits = [h.Date && h.Date.replace(/\./g, "-"), h.TimeControl && fmtTc(h.TimeControl), h.Termination].filter(Boolean);
-  $("#srcInfo").innerHTML = (g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">View on chess.com</a> · ` : "") + esc(bits.join(" · "));
+  // In the overlay the user is already on chess.com, so no "View on chess.com" link there.
+  const link = g.source && window.top === window ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">View on chess.com</a> · ` : "";
+  $("#srcInfo").innerHTML = link + esc(bits.join(" · "));
 }
 function fmtTc(tc) {
   const m = /^(\d+)(?:\+(\d+))?$/.exec(tc);
@@ -914,6 +917,8 @@ function showView(name) {
 
 function showLoader(err) {
   showView("loader");
+  // A review is already open: offer the way back to it.
+  $("#loaderBack").hidden = !S.game;
   const e = $("#loaderError");
   e.hidden = !err;
   e.textContent = err || "";
@@ -1088,6 +1093,49 @@ function nextRetry() {
   renderAll(false);
 }
 
+// ---------------------------------------------------------------- move sounds
+// chess.com's own move sounds, played from chess.com's servers (the same files its board uses),
+// whenever the position on the board changes: stepping through the game, playing lines, the
+// best-move comparison and moves you make. Off in Settings → "Move sounds".
+const SOUND_BASE = "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/";
+const sounds = {};
+let soundsOn = true;
+let lastSoundAt = 0;
+function sound(name) {
+  if (!soundsOn) return;
+  // Holding an arrow key would otherwise stack dozens of sounds.
+  const now = performance.now();
+  if (now - lastSoundAt < 45) return;
+  lastSoundAt = now;
+  let a = sounds[name];
+  if (!a) {
+    a = sounds[name] = new Audio(SOUND_BASE + name + ".mp3");
+    a.preload = "auto";
+  }
+  a.currentTime = 0;
+  a.play().catch(() => {}); // offline, or no click on the page yet (browser autoplay rule)
+}
+/** Picks chess.com's sound for the move that takes the board from what it shows now to st. */
+function playMoveSound(st) {
+  const prev = board.fen;
+  if (!prev || prev === st.fen || !st.lastMove) return;
+  const count = (fen) => fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length;
+  const pieceAt = (fen, sq) => {
+    try {
+      return new Chess(fen).get(sq) || null;
+    } catch {
+      return null;
+    }
+  };
+  const moved = pieceAt(st.fen, st.lastMove.to);
+  const before = pieceAt(prev, st.lastMove.from);
+  if (st.check) return sound("move-check");
+  if (st.castleRook) return sound("castle");
+  if (before && moved && before.type === "p" && moved.type !== "p") return sound("promote");
+  if (count(st.fen) < count(prev)) return sound("capture");
+  sound(moved && moved.color === S.left ? "move-self" : "move-opponent");
+}
+
 function renderRetryBoard(animate) {
   const r = S.retry;
   const i = r.queue[r.pos];
@@ -1100,6 +1148,7 @@ function renderRetryBoard(animate) {
     const prev = S.game.plies[i - 1];
     st.lastMove = { from: prev.from, to: prev.to };
   }
+  playMoveSound(st);
   board.render(st);
 }
 
@@ -1207,6 +1256,7 @@ $("#flipBtn").onclick = () => flip();
 $("#arrowBtn").onclick = () => toggleBest();
 $("#startReview").onclick = () => { switchTab("moves"); goto(1, true); };
 $("#loadBtn").onclick = () => showLoader();
+$("#loaderBack").onclick = () => showView("review");
 $("#pasteGo").onclick = () => loadText($("#pasteBox").value);
 $("#userGo").onclick = () => findUserGames();
 $("#userBox").addEventListener("keydown", (e) => e.key === "Enter" && findUserGames());
@@ -1250,6 +1300,7 @@ function flip() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !settingsPop.hidden) return setSettingsOpen(false);
+  if (e.key === "Escape" && !$("#loaderView").hidden && S.game) return showView("review");
   if (e.key === "Escape" && EMBEDDED && !S.variation && !S.retry) return closeEmbedded();
   if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!S.game || $("#reviewView").hidden) return;
@@ -1378,6 +1429,9 @@ if (self.SUPPORT_URL) {
   const box = $("#autoPopup");
   box.checked = (await store.get("fgr:autoPopup")) !== false;
   box.onchange = () => store.set("fgr:autoPopup", box.checked);
+  const snd = $("#moveSounds");
+  snd.checked = soundsOn = (await store.get("fgr:sounds")) !== false;
+  snd.onchange = () => store.set("fgr:sounds", (soundsOn = snd.checked));
   const pre = $("#preAnalyse");
   pre.checked = (await store.get("fgr:preAnalyse")) !== false;
   pre.onchange = () => store.set("fgr:preAnalyse", pre.checked);

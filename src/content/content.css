@@ -7,6 +7,9 @@
 /* ---- our row under chess.com's move list (holds a cloned chess.com button) ---- */
 .fgr-native-row { padding: 8px 16px 4px; flex: none; }
 .fgr-native-row > * { width: 100%; box-sizing: border-box; }
+/* The gold star on every Free Review button. */
+svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+.fgr-own { display: flex; align-items: center; justify-content: center; gap: 0.45em; }
 
 /* ---- last-resort floating pill (only when chess.com shows no review button) ---- */
 #fgr-review-btn {

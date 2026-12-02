@@ -52,6 +52,16 @@ chrome.action.onClicked.addListener(async (tab) => {
 // Right-click on the toolbar icon: "Support this extension" (only when a link is configured).
 // Left-click is unchanged, so this never gets in anyone's way.
 chrome.runtime.onInstalled.addListener(() => {
+  // Chrome doesn't put content scripts into tabs that were already open, so after an install,
+  // update or reload, chess.com tabs would have no Free Review button until refreshed. Add it now.
+  // (Any copy left over from the previous version notices it's disconnected and removes itself.)
+  chrome.tabs.query({ url: "https://www.chess.com/*" }, (tabs) => {
+    for (const tab of tabs) {
+      const target = { tabId: tab.id };
+      chrome.scripting.insertCSS({ target, files: ["content/content.css"] }).catch(() => {});
+      chrome.scripting.executeScript({ target, files: ["content/content.js"] }).catch(() => {});
+    }
+  });
   chrome.contextMenus.removeAll(() => {
     if (!self.SUPPORT_URL) return;
     chrome.contextMenus.create({ id: "fgr-support", title: "♥ Support this extension", contexts: ["action"] });

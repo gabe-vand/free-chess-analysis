@@ -5,6 +5,18 @@
 // Fair play: nothing appears until chess.com's own game data says the game is over.
 // Games in progress are never read or analysed.
 (() => {
+  // Only one live copy per tab. The extension also injects this script into chess.com tabs that
+  // were already open when it's installed or updated; a copy left over from a previous version
+  // can't reach the extension any more, so it doesn't count.
+  const live = (w) => {
+    try {
+      return !!(w && w.runtimeId === chrome.runtime.id && w.alive());
+    } catch {
+      return false;
+    }
+  };
+  if (live(window.__fgrContent)) return;
+
   const BTN_ID = "fgr-review-btn";
   const POP_ID = "fgr-review-pop";
   const OVERLAY_ID = "fgr-review-overlay";
@@ -47,6 +59,7 @@
 
   // ---------------------------------------------------------------- UI
   async function openReview() {
+    if (!alive()) return shutDown(); // the extension was reloaded: this copy can't open anything
     removePopup();
     const payload = reviewPayload();
     const mode = await openMode();
@@ -170,7 +183,8 @@
   // We never hard-code them: we clone chess.com's own "Game Review" button at runtime and turn
   // the copy into a secondary "Free Review" button, so it matches whatever their current design is.
   const NATIVE_ATTR = "data-fgr-native";
-  const BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M13.2 2.2 4.6 13.1c-.4.5 0 1.2.6 1.2h5.1l-1.1 7c-.1.7.8 1.1 1.2.5l8.6-10.9c.4-.5 0-1.2-.6-1.2h-5.1l1.1-7c.1-.7-.8-1.1-1.2-.5Z"/></svg>`;
+  // A gold star: catches the eye and sets "Free Review" apart from chess.com's white Game Review star.
+  const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs><path fill="url(#fgr-gold)" stroke="#b97a0f" stroke-width="0.8" stroke-linejoin="round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
   const NATIVE_TITLE = "Free Game Review extension: full Stockfish review that runs on your computer";
 
   /** chess.com's own review buttons: in the game-over modal and under the move list. */
@@ -232,37 +246,71 @@
       (el) => el.getClientRects().length > 0
     );
 
+  const MOVE_LIST = "wc-mode-swap-move-list, wc-simple-move-list, .move-list-component, .move-list";
+
   /**
-   * Puts one "Free Review" under chess.com's review button beside the move list. Never inside
-   * chess.com's game-over modal: right under their "Game Review" it reads as part of their
-   * product and invites confusion. Returns true if it's showing.
+   * Puts one "Free Review" in chess.com's sidebar. Never inside chess.com's game-over modal:
+   * right under their "Game Review" it reads as part of their product and invites confusion.
+   *  - chess.com shows a review button beside the move list: ours goes with it (a clone, so it
+   *    matches their design exactly).
+   *  - It doesn't (e.g. right after you finish a game): ours goes straight under the move list,
+   *    built from chess.com's own button classes.
+   * Returns true if it's showing.
    */
   function ensureNativeButton() {
     const cta = findReviewCtas().find((b) => !inGameOverModal(b) && b.getClientRects().length > 0);
-    if (!cta) {
-      removeNativeButtons();
-      return null;
+    let anchor, build;
+    if (cta) {
+      // chess.com's review button may sit at the end of the scrolling move list, where anything
+      // placed right under it is scrolled out of sight; then our row goes after the scrolling area.
+      const scroller = scrollParent(cta);
+      anchor = scroller || cta;
+      build = () => (scroller ? inRow(makeNativeButton(cta)) : makeNativeButton(cta));
+    } else {
+      const list = [...document.querySelectorAll(MOVE_LIST)].find((l) => l.getClientRects().length > 0 && !l.closest(`#${OVERLAY_ID}`));
+      if (!list) {
+        removeNativeButtons();
+        return null;
+      }
+      anchor = scrollParent(list) || list;
+      build = () => {
+        const b = makeOwnButton();
+        return b && inRow(b);
+      };
     }
-    // chess.com's review button sits at the end of the scrolling move list, so anything placed
-    // right under it is scrolled out of sight. Our row goes just after the scrolling area.
-    const scroller = scrollParent(cta);
-    const anchor = scroller || cta;
     const next = anchor.nextElementSibling;
     const mine = next && next.hasAttribute(NATIVE_ATTR) ? next : null;
     document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n !== mine && !(mine && mine.contains(n)) && n.remove());
     if (mine) return true;
-    const btn = makeNativeButton(cta);
-    if (scroller) {
-      const row = document.createElement("div");
-      row.className = "fgr-native-row";
-      row.setAttribute(NATIVE_ATTR, "row");
-      btn.style.marginTop = "";
-      row.append(btn);
-      scroller.after(row);
-    } else {
-      cta.after(btn);
-    }
+    const el = build();
+    if (!el) return null;
+    anchor.after(el);
     return true;
+  }
+  function inRow(btn) {
+    const row = document.createElement("div");
+    row.className = "fgr-native-row";
+    row.setAttribute(NATIVE_ATTR, "row");
+    btn.style.marginTop = "";
+    row.append(btn);
+    return row;
+  }
+  /** A chess.com-style secondary button of our own, or null if chess.com's classes can't be found. */
+  function makeOwnButton() {
+    const h = ccHash();
+    if (h == null) return null;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = ["component", "secondary", "xx-large", "full"].map((c) => `cc-button-${c}${h}`).join(" ") + " fgr-own";
+    b.setAttribute(NATIVE_ATTR, "1");
+    b.title = NATIVE_TITLE;
+    b.innerHTML = `${BOLT}<span>Free Review</span>`;
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openReview();
+    });
+    return b;
   }
   /** The nearest scrolling ancestor of el inside the sidebar, or null. */
   function scrollParent(el) {
@@ -497,22 +545,59 @@
     saveTimer = setTimeout(saveTheme, 500);
   }
   async function saveTheme() {
+    if (!alive()) return;
     const prev = (await chrome.storage.local.get("fgr:theme"))["fgr:theme"] || {};
     const next = { ...prev, ...found };
     if (JSON.stringify(next) !== JSON.stringify(prev)) chrome.storage.local.set({ "fgr:theme": next });
   }
+  let resourceObserver = null;
   try {
-    new PerformanceObserver((list) => list.getEntries().forEach((e) => noteResource(e.name))).observe({
-      type: "resource",
-      buffered: true,
-    });
+    resourceObserver = new PerformanceObserver((list) => list.getEntries().forEach((e) => noteResource(e.name)));
+    resourceObserver.observe({ type: "resource", buffered: true });
   } catch {
     /* PerformanceObserver unavailable */
   }
 
+  // ---------------------------------------------------------------- lifetime
+  // When the extension is reloaded or updated, this copy of the script keeps running in tabs
+  // that were already open, but its connection to the extension is gone: every chrome.* call
+  // then throws "Extension context invalidated". So each tick checks first, and an orphaned
+  // copy removes what it added and stops. (Refreshing the tab loads the new copy.)
+  const timers = [];
+  const alive = () => {
+    try {
+      return !!chrome.runtime.id;
+    } catch {
+      return false;
+    }
+  };
+  function shutDown() {
+    timers.forEach(clearInterval);
+    clearTimeout(saveTimer);
+    if (resourceObserver) resourceObserver.disconnect();
+    removeEl(BTN_ID);
+    removePopup();
+    removeNativeButtons();
+    closeOverlay(true);
+  }
+  /** Runs fn on a timer while the extension is connected; errors from a lost connection are swallowed. */
+  function every(ms, fn) {
+    const tick = async () => {
+      if (!alive()) return shutDown();
+      try {
+        await fn();
+      } catch (e) {
+        if (!alive()) return shutDown();
+        throw e;
+      }
+    };
+    tick();
+    timers.push(setInterval(tick, ms));
+  }
+
+  window.__fgrContent = { runtimeId: chrome.runtime.id, alive };
+
   // chess.com is a single-page app, so keep checking as the URL changes.
-  update();
-  setInterval(update, 1000);
-  captureBackground();
-  setInterval(captureBackground, 5000);
+  every(1000, update);
+  every(5000, captureBackground);
 })();
