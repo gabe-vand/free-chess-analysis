@@ -1,4 +1,6 @@
 import { terminalEval, evalFromEngine, classifyPly, gameAccuracy, averageCpLoss, estimateRating } from "./classify.js";
+import { estimateGameRating } from "./rating.js";
+import RATING_MODEL from "./rating-model.js";
 
 export const ANALYSIS_VERSION = 1;
 
@@ -65,9 +67,10 @@ export function summarize(game, evals, results) {
   if (!complete) return { counts, accuracy: null, acpl: null, rating: null };
   const accuracy = gameAccuracy(game.plies, evals, results);
   const acpl = averageCpLoss(game.plies, evals, results);
-  const rating = {
-    w: estimateRating(accuracy.w, acpl.w, acpl.moves.w),
-    b: estimateRating(accuracy.b, acpl.b, acpl.moves.b),
-  };
+  // Fitted model (tools/elo) when available; otherwise the original hand-made formula.
+  const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.cls, r.loss]) };
+  const tc = game.headers && game.headers.TimeControl;
+  const rate = (c) => (RATING_MODEL ? estimateGameRating(g, c, tc) : estimateRating(accuracy[c], acpl[c], acpl.moves[c]));
+  const rating = { w: rate("w"), b: rate("b") };
   return { counts, accuracy, acpl, rating };
 }
