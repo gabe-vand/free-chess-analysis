@@ -1,64 +1,64 @@
 # Game rating: calibration report
 
-Generated 2026-12-02 by `tools/elo/fit.mjs` from 19817 player-games: rated chess.com games, sampled evenly across rating bands and time controls, analysed by this extension at depth 16. 20% of games were held out; every number below is measured on them.
+Generated 2026-12-02 by `tools/elo/fit.mjs`: rated chess.com games sampled evenly across rating bands and time controls, analysed by this extension at depth 16. 20% of games (by game id) were held out; every number below is measured on them. Ratings are the ones going into each game (exact where the player's previous game was found, otherwise the reported post-game rating with the game's own change undone).
 
-## How the game rating works
+## What the number means
 
-One game, judged on its own, says little about a player's rating. So, like chess.com's (whose game ratings sit close to the players' real ratings), the game rating starts from the player's rating and adjusts it by how much better or worse they played than a typical player of that rating:
+Elo's model: in any one game a player performs at their rating plus some form, and the better performance wins. The game rating is the best estimate of that performance from the moves of both players. Each player's move quality is measured against what is typical for the matchup, the two players are compared (which cancels out how hard the game was), and the size of the swing is fitted so the estimates explain real results. It can never stray further from the rating than real game-to-game form does.
 
-> game rating = rating + w × (this game's score − typical score at that rating) ÷ (how fast the typical score rises with rating)
+| Time control | Test games | Form SD (from ratings) | Winner gets the higher number: ratings alone | game ratings | old formula | Results log-loss: ratings | model |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bullet | 715 | 277 | 55.3% | 80.6% | 80.5% | 0.686 | 0.439 |
+| blitz | 714 | 277 | 56.6% | 92.4% | 92.1% | 0.676 | 0.253 |
+| rapid | 712 | 277 | 61.4% | 95.5% | 95.9% | 0.661 | 0.207 |
 
-The score comes from a ridge regression on the game's features (accuracy, centipawn loss, rates of each move class, book moves, game length). The scale w is chosen so the two players' game ratings best explain the actual result under the Elo formula (a 400-point gap = 10:1 odds). If a pasted game has no ratings, the plain regression estimate is shown instead.
+Win probabilities from the model are calibrated (predicted → observed share of points for White):
 
-| Time control | Test games | w | Results explained (log-loss): ratings alone | game ratings | Winner predicted: ratings alone | game ratings |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bullet | 679 | 0.18 | 0.6800 | 0.5817 (14.5% better) | 56.8% | 70.3% |
-| blitz | 669 | 0.43 | 0.6666 | 0.4864 (27.0% better) | 59.4% | 78.6% |
-| rapid | 669 | 0.47 | 0.6434 | 0.4587 (28.7% better) | 64.4% | 81.5% |
+- bullet: 0.04 → 0.06 (n 112), 0.19 → 0.19 (n 179), 0.51 → 0.53 (n 148), 0.80 → 0.75 (n 176), 0.96 → 0.97 (n 100)
+- blitz: 0.03 → 0.02 (n 217), 0.18 → 0.16 (n 80), 0.49 → 0.45 (n 82), 0.82 → 0.79 (n 76), 0.97 → 0.97 (n 259)
+- rapid: 0.02 → 0.01 (n 227), 0.16 → 0.08 (n 75), 0.51 → 0.58 (n 65), 0.83 → 0.86 (n 82), 0.98 → 0.99 (n 263)
 
-Per rating band, the game rating stays centred on the real rating (mean adjustment near 0); the SD shows how far a single game typically moves it.
+## Game rating vs the player's rating, by rating band
 
 ### bullet
 
-| Rating band | Test player-games | Game rating − rating: mean | SD | Moves-only fallback: MAE | bias |
+| Rating | Players | Game rating − rating: mean | SD | Moves-only estimate: bias | RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| <800 | 214 | +21 | 238 | 910 | +910 |
-| 800-1199 | 245 | +46 | 258 | 569 | +563 |
-| 1200-1599 | 243 | +2 | 293 | 262 | +191 |
-| 1600-1999 | 221 | +2 | 294 | 222 | -152 |
-| 2000-2399 | 225 | -2 | 386 | 518 | -515 |
-| 2400+ | 212 | +3 | 406 | 868 | -868 |
+| <800 | 235 | +2 | 196 | +903 | 951 |
+| 800-1199 | 251 | +15 | 173 | +554 | 611 |
+| 1200-1599 | 258 | +0 | 159 | +200 | 334 |
+| 1600-1999 | 236 | -9 | 154 | -171 | 299 |
+| 2000-2399 | 220 | +6 | 141 | -504 | 566 |
+| 2400+ | 230 | -2 | 148 | -855 | 898 |
 
 ### blitz
 
-| Rating band | Test player-games | Game rating − rating: mean | SD | Moves-only fallback: MAE | bias |
+| Rating | Players | Game rating − rating: mean | SD | Moves-only estimate: bias | RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| <800 | 245 | +82 | 539 | 745 | +743 |
-| 800-1199 | 216 | +62 | 490 | 489 | +475 |
-| 1200-1599 | 208 | +23 | 513 | 291 | +125 |
-| 1600-1999 | 258 | +19 | 486 | 312 | -142 |
-| 2000-2399 | 204 | -77 | 477 | 522 | -486 |
-| 2400+ | 212 | +41 | 357 | 679 | -666 |
+| <800 | 263 | -27 | 233 | +729 | 816 |
+| 800-1199 | 235 | +6 | 199 | +456 | 545 |
+| 1200-1599 | 222 | +14 | 211 | +129 | 379 |
+| 1600-1999 | 274 | +8 | 195 | -150 | 388 |
+| 2000-2399 | 215 | +2 | 200 | -482 | 613 |
+| 2400+ | 219 | +16 | 191 | -673 | 763 |
 
 ### rapid
 
-| Rating band | Test player-games | Game rating − rating: mean | SD | Moves-only fallback: MAE | bias |
+| Rating | Players | Game rating − rating: mean | SD | Moves-only estimate: bias | RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| <800 | 230 | +70 | 501 | 668 | +659 |
-| 800-1199 | 225 | +24 | 446 | 404 | +346 |
-| 1200-1599 | 210 | -14 | 374 | 243 | +81 |
-| 1600-1999 | 231 | -19 | 356 | 305 | -182 |
-| 2000-2399 | 229 | -23 | 298 | 439 | -402 |
-| 2400+ | 215 | -7 | 307 | 579 | -546 |
+| <800 | 241 | -12 | 243 | +618 | 727 |
+| 800-1199 | 241 | +3 | 213 | +348 | 508 |
+| 1200-1599 | 221 | +2 | 186 | +97 | 329 |
+| 1600-1999 | 250 | -7 | 196 | -167 | 359 |
+| 2000-2399 | 235 | -4 | 178 | -381 | 491 |
+| 2400+ | 236 | +7 | 138 | -545 | 640 |
 
-## Moves-only fallback (no rating available)
+## Without ratings
 
-| Time control | MAE | Within ±400 | Old hand-made formula: MAE | Within ±400 |
-| --- | ---: | ---: | ---: | ---: |
-| bullet | 550 | 39% | 667 | 37% |
-| blitz | 506 | 44% | 569 | 42% |
-| rapid | 441 | 50% | 522 | 48% |
+| Time control | Moves-only RMSE | Old hand-made formula RMSE |
+| --- | ---: | ---: |
+| bullet | 654 | 806 |
+| blitz | 607 | 693 |
+| rapid | 529 | 653 |
 
-From the moves alone the estimate is pulled towards the middle (beginners come out too high, masters too low); that is why the rating-anchored version is used whenever the rating is known.
-
-Notes: the ratings in the data are chess.com's ratings after each game (a ±~8 point leak of the result). The opening book used for the features is the extension's current one, re-applied to every game.
+From the moves alone the estimate is pulled towards the middle; a single game cannot tell a 1300 from a 1700 reliably. That is why the rating-based model is used whenever both ratings are known.

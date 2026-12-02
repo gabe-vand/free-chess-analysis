@@ -222,11 +222,31 @@ function classifySpecialAndBase(ply, before, after, ctx) {
 }
 
 /**
- * Lichess-style accuracy: per-move accuracy from win% lost, then a blend of a
- * volatility-weighted mean and a harmonic mean, per colour.
+ * Accuracy formula settings. The shape is Lichess's (per-move accuracy from the win% a move gives
+ * away, then a blend of a volatility-weighted mean and a harmonic mean per colour); the numbers are
+ * fitted to chess.com's own accuracy for the same games (tools/elo/exp-acc-nm.mjs).
+ *   k            win% curve: 1 / (1 + e^(-k * centipawns))
+ *   A, B, C      per-move accuracy = A * e^(-B * win% lost) - C, plus `bonus`, capped to 0..100
+ *   topIsPerfect the engine's own move counts as losing nothing (else its eval drop counts too)
+ *   mix          weight of the volatility-weighted mean (the rest is the harmonic mean)
+ *   wmin, wmax   clamp on each window's volatility weight
  */
-export function gameAccuracy(plies, evals, results) {
-  const wps = evals.map((e) => winProb(e) * 100);
+// Fitted on 3,896 player-games with chess.com's accuracy; on 940 held-out ones the error vs chess.com
+// is 4.2 points RMSE (Lichess's original settings: 8.6). In words: a move that gives away less than
+// ~1.4% win chance counts as perfect; beyond that it drops steeply to a floor of ~21; a game's
+// accuracy is mostly the harmonic mean (a few bad moves weigh heavily), and the volatility weighting
+// didn't help (all weights 1).
+export const ACCURACY = { k: 0.0028254, A: 98.5931, B: 0.16588, C: -1.4069, bonus: 20.114, topIsPerfect: false, mix: 0.1235, wmin: 1, wmax: 1 };
+const PERFECT = new Set(["best", "great", "brilliant", "forced"]);
+
+export function gameAccuracy(plies, evals, results, o = ACCURACY) {
+  const wpOf = (e) => {
+    if (!e) return 50;
+    if (e.mate != null) return e.mate === 0 ? 100 * (e.wp ?? 0.5) : e.mate > 0 ? 100 : 0;
+    if (e.cp == null) return 100 * (e.wp ?? 0.5);
+    return 100 / (1 + Math.exp(-o.k * e.cp));
+  };
+  const wps = evals.map(wpOf);
   const n = plies.length;
   if (!n) return { w: null, b: null };
   const windowSize = Math.max(2, Math.min(8, Math.floor(wps.length / 10)));
@@ -237,23 +257,32 @@ export function gameAccuracy(plies, evals, results) {
     const m = xs.reduce((a, b) => a + b, 0) / xs.length;
     return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
   };
-  const weights = windows.map((w) => Math.min(12, Math.max(0.5, std(w))));
+  const weights = windows.map((w) => Math.min(o.wmax, Math.max(o.wmin, std(w))));
   const per = { w: [], b: [] };
-  for (let i = 0; i < n; i++) {
+  const perMove = [];
+  for (let i = 0; i < n && i < results.length; i++) {
     const color = plies[i].color;
-    const diff = results[i].loss * 100;
-    let acc = diff <= 0 ? 100 : 103.1668100711649 * Math.exp(-0.04354415386753951 * diff) - 3.166924740191411;
-    acc = Math.min(100, Math.max(0, acc + 1));
-    per[color].push({ acc, weight: weights[i] ?? 1 });
+    const cls = results[i].baseCls || results[i].cls;
+    let diff;
+    if (cls === "book" || (o.topIsPerfect && PERFECT.has(cls))) diff = 0;
+    else diff = Math.max(0, color === "w" ? wps[i] - wps[i + 1] : wps[i + 1] - wps[i]);
+    let acc = diff <= 0 ? 100 : o.A * Math.exp(-o.B * diff) - o.C;
+    acc = Math.min(100, Math.max(0, acc + o.bonus));
+    const m = { acc, weight: weights[i] ?? 1 };
+    per[color].push(m);
+    perMove.push(m);
   }
-  const summarize = (arr) => {
-    if (!arr.length) return null;
-    const wsum = arr.reduce((a, x) => a + x.weight, 0);
-    const weighted = arr.reduce((a, x) => a + x.acc * x.weight, 0) / wsum;
-    const harmonic = arr.length / arr.reduce((a, x) => a + 1 / Math.max(1, x.acc), 0);
-    return (weighted + harmonic) / 2;
-  };
-  return { w: summarize(per.w), b: summarize(per.b) };
+  // perMove (per ply: { acc, weight }) lets parts of the game (e.g. phases) be scored the same way.
+  return { w: blendAccuracy(per.w, o), b: blendAccuracy(per.b, o), perMove };
+}
+
+/** A set of per-move accuracies ({ acc, weight }) -> one accuracy, as for a whole game. */
+export function blendAccuracy(arr, o = ACCURACY) {
+  if (!arr.length) return null;
+  const wsum = arr.reduce((a, x) => a + x.weight, 0);
+  const weighted = arr.reduce((a, x) => a + x.acc * x.weight, 0) / wsum;
+  const harmonic = arr.length / arr.reduce((a, x) => a + 1 / Math.max(1, x.acc), 0);
+  return o.mix * weighted + (1 - o.mix) * harmonic;
 }
 
 /** Average centipawn loss per colour (evals clamped to ±1000, mates count as ±1000). */

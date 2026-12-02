@@ -1,12 +1,18 @@
-// Game rating: how well a player played in this game, in rating points.
+// Game rating: the level each player performed at in this game, in rating points.
 //
-// With the player's rating known: their rating, adjusted by how much better or worse they played
-// than a typical player of that rating (like chess.com's game rating, which sits close to the
-// real rating). Without it: a plain estimate from the moves alone, which is pulled towards the
-// middle (one game is weak evidence). Fitted per time control on thousands of rated chess.com
-// games analysed by this same extension (tools/elo/fit.mjs writes rating-model.js; method and
-// held-out results in tools/elo/REPORT.md). The features are computed here, and only here, so
-// training and the extension always agree.
+// Elo's model: in any one game a player performs at their rating plus some "form" (good day, bad
+// day), and the better performance wins. The game rating is the best estimate of that performance
+// from the moves of BOTH players: each player's move quality is measured against what is typical
+// for that matchup (your rating and your opponent's), and comparing the two players of the same
+// game cancels out how hard the game was. How big a swing the moves can justify is fitted so the
+// estimates explain real results, and can never exceed the game-to-game form that ratings show.
+//
+// Without ratings (e.g. a pasted PGN): a plain estimate from the moves alone, which is pulled
+// towards the middle (one game is weak evidence of someone's level).
+//
+// Fitted per time control on rated chess.com games analysed by this same extension
+// (tools/elo/fit.mjs writes rating-model.js; method and held-out results in tools/elo/REPORT.md).
+// The features are computed here, and only here, so training and the extension always agree.
 
 import MODEL from "./rating-model.js";
 
@@ -52,7 +58,7 @@ export function timeClassOf(timeControl) {
   return est < 180 ? "bullet" : est < 600 ? "blitz" : "rapid";
 }
 
-/** Predicts a rating from features with one of the fitted per-time-class models. */
+/** Moves-only regression (the no-rating fallback). */
 export function predictWith(model, features) {
   let y = model.intercept;
   model.features.forEach((name, i) => {
@@ -62,25 +68,63 @@ export function predictWith(model, features) {
 }
 
 /**
- * Game rating for one player in one game, or null.
- * @param rating  the player's rating, if known (from the game's headers)
- * Daily (correspondence) games use the rapid model.
+ * Ratings going into the game. chess.com's PGN headers carry each player's rating AFTER the game,
+ * which already contains its result (about +8 for a win); undo that with an Elo update.
  */
-export function estimateGameRating(g, color, timeControl, rating) {
-  const f = ratingFeatures(g, color);
-  if (!f || !MODEL || !MODEL.models) return null;
+export function preGameRatings(post, result, K = (MODEL && MODEL.preK) || 16) {
+  const s = { "1-0": 1, "0-1": 0, "1/2-1/2": 0.5 }[result];
+  if (s == null || !(post.w > 0) || !(post.b > 0)) return { ...post };
+  const e = 1 / (1 + 10 ** ((post.b - post.w) / 400));
+  const d = K * (s - e);
+  return { w: post.w - d, b: post.b + d };
+}
+
+/** A player's move-quality signal: features against what's typical for this matchup, weighted. */
+// The "typical" curves are only trusted over the ratings they were fitted on.
+const zOf = (r) => (Math.max(250, Math.min(2900, r)) - 1500) / 1000;
+function quality(p, f, own, opp) {
+  const z = zOf(own), o = zOf(opp);
+  const basis = [1, z, z * z, o, o * o, z * o];
+  let x = 0;
+  p.names.forEach((name, j) => {
+    const typical = p.typ[j].reduce((s, c, i) => s + c * basis[i], 0);
+    x += (p.beta[j] * (f[name] - typical)) / p.sd[j];
+  });
+  return x;
+}
+
+const round = (y) => Math.round(Math.max(100, Math.min(3300, y)) / 25) * 25;
+
+/**
+ * Game ratings for both players, or null for a player whose moves can't be judged.
+ * @param g            { accuracy, acpl, moves } as built by analyzer.summarize
+ * @param timeControl  TimeControl header
+ * @param ratings      { w, b } ratings from the headers (after the game, as chess.com reports them), or nulls
+ * @param result       Result header ("1-0", "0-1", "1/2-1/2", "*")
+ */
+export function gameRatings(g, timeControl, ratings = {}, result) {
+  const out = { w: null, b: null };
+  if (!MODEL || !MODEL.models) return out;
   const tc = timeClassOf(timeControl);
   const model = MODEL.models[tc === "daily" ? "rapid" : tc] || MODEL.models[MODEL.fallback];
-  if (!model) return null;
-  const score = predictWith(model, f);
-  let y = score;
-  if (rating > 0 && model.typical && model.w != null) {
-    // Typical score at this rating (quadratic in z), and how fast it rises with rating there.
-    const q = model.typical;
-    const z = (rating - 1500) / 1000;
-    const typical = q[0] + q[1] * z + q[2] * z * z;
-    const slope = Math.max(0.05, (q[1] + 2 * q[2] * z) / 1000);
-    y = rating + model.w * ((score - typical) / slope);
+  if (!model) return out;
+  const f = { w: ratingFeatures(g, "w"), b: ratingFeatures(g, "b") };
+  const p = model.pair;
+  if (p && ratings.w > 0 && ratings.b > 0) {
+    const pre = preGameRatings(ratings, result);
+    const x = {};
+    for (const c of ["w", "b"]) if (f[c]) x[c] = quality(p, f[c], pre[c], pre[c === "w" ? "b" : "w"]);
+    for (const c of ["w", "b"]) {
+      if (x[c] == null) continue;
+      const o = c === "w" ? "b" : "w";
+      // White's moves score a little higher in an even game (first-move edge): split it evenly.
+      const edge = c === "w" ? p.mu / 2 : -p.mu / 2;
+      const perf = x[o] != null ? p.own * (x[c] - edge) + p.opp * (x[o] + edge) : p.solo * (x[c] - edge);
+      out[c] = round(pre[c] + perf);
+    }
+    return out;
   }
-  return Math.round(Math.max(100, Math.min(3300, y)) / 25) * 25;
+  // No ratings: moves-only estimate.
+  for (const c of ["w", "b"]) if (f[c]) out[c] = round(predictWith(model, f[c]));
+  return out;
 }

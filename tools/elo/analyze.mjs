@@ -3,8 +3,8 @@
 //
 //   node tools/elo/analyze.mjs [--workers 16] [--depth 16]
 //
-// Input:  tools/elo/data/games.jsonl          (from collect.mjs)
-// Output: tools/elo/data/analyzed-d<depth>.jsonl  one line per game with raw per-move data,
+// Input:  tools/elo/data/games.jsonl          (from collect.mjs), or --in <file>
+// Output: tools/elo/data/analyzed-d<depth>.jsonl (or --out <file>)  one line per game with raw per-move data,
 //         so features/models can be changed later without re-running Stockfish.
 // Resumable, and keeps picking up new games while collect.mjs is still running.
 
@@ -24,8 +24,9 @@ const arg = (name, def) => {
 if (isMainThread) {
   const WORKERS = +arg("workers", Math.max(1, os.cpus().length - 4));
   const DEPTH = +arg("depth", 16);
-  const GAMES = path.join(DIR, "games.jsonl");
-  const OUT = path.join(DIR, `analyzed-d${DEPTH}.jsonl`);
+  // --in / --out: analyse another game list (e.g. data/extra-games.jsonl) into its own file.
+  const GAMES = arg("in") ? path.resolve(arg("in")) : path.join(DIR, "games.jsonl");
+  const OUT = arg("out") ? path.resolve(arg("out")) : path.join(DIR, `analyzed-d${DEPTH}.jsonl`);
   const COLLECT_LOG = path.join(HERE, "collect.log");
 
   const done = new Set();
@@ -45,6 +46,7 @@ if (isMainThread) {
     }
   }
   const collectionFinished = () =>
+    !!arg("in") ||
     fs.existsSync(COLLECT_LOG) && /\n(Done:|Ran out of players|No new games)/.test(fs.readFileSync(COLLECT_LOG, "utf8"));
 
   refill();

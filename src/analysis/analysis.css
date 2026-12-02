@@ -251,6 +251,7 @@ body.embedded .topbar { padding-right: 60px; }
 .counts tr.zero td.n { color: #5f5c58; }
 .acc .elo { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
 .acc .elo b { color: var(--text); font-size: 14px; }
+.acc .elo.provisional b { opacity: 0.55; transition: opacity 0.3s; }
 .phases { margin-top: 10px; border-top: 1px solid var(--line); }
 .phases td.n .cls-icon { width: 20px; height: 20px; vertical-align: middle; }
 .keymoments h3 { font-size: 14px; margin: 18px 0 8px; }

@@ -1,5 +1,5 @@
 import { terminalEval, evalFromEngine, classifyPly, gameAccuracy, averageCpLoss, estimateRating, ratingSlope } from "./classify.js";
-import { estimateGameRating } from "./rating.js";
+import { gameRatings } from "./rating.js";
 import RATING_MODEL from "./rating-model.js";
 
 export const ANALYSIS_VERSION = 1;
@@ -88,9 +88,8 @@ export function summarize(game, evals, results) {
   // The Elo model reads the fixed-curve labels (baseCls), like the data it was trained on.
   const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.baseCls || r.cls, r.loss]) };
   const h = game.headers || {};
-  const tc = h.TimeControl;
-  const own = { w: +h.WhiteElo || null, b: +h.BlackElo || null };
-  const rate = (c) => (RATING_MODEL ? estimateGameRating(g, c, tc, own[c]) : estimateRating(accuracy[c], acpl[c], acpl.moves[c]));
-  const rating = { w: rate("w"), b: rate("b") };
+  const rating = RATING_MODEL
+    ? gameRatings(g, h.TimeControl, { w: +h.WhiteElo || null, b: +h.BlackElo || null }, h.Result)
+    : { w: estimateRating(accuracy.w, acpl.w, acpl.moves.w), b: estimateRating(accuracy.b, acpl.b, acpl.moves.b) };
   return { counts, accuracy, acpl, rating };
 }

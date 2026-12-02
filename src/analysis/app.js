@@ -4,7 +4,7 @@ import { iconSvg, COLORS } from "./icons.js";
 import { createWorkerEngine } from "../core/engine.js";
 import { gameFromPgn, uciLineToSan } from "../core/game.js";
 import { evaluateGame, classifyGame, summarize, makeBook, ANALYSIS_VERSION } from "../core/analyzer.js";
-import { LABELS, CLASSES, winProb, terminalEval, evalFromEngine } from "../core/classify.js";
+import { LABELS, CLASSES, winProb, terminalEval, evalFromEngine, blendAccuracy } from "../core/classify.js";
 import { parseGameUrl, fetchGame, recentGames, gameFromArchive } from "../core/chesscom.js";
 
 const ENGINE_URL = new URL("../engine/stockfish-19-lite-single.js", import.meta.url).href;
@@ -533,6 +533,8 @@ function renderGraph() {
   };
 }
 
+const GAME_RATING_TIP =
+  "The level this player performed at in this game, in rating points: their rating, moved up or down by how their moves compare with their opponent's and with what is typical for this matchup. A single game can't move it far: day-to-day form only varies so much. Without ratings in the game, a rough estimate from the moves alone.";
 function renderReport() {
   if (!S.game) return;
   const h = S.game.headers || {};
@@ -540,7 +542,7 @@ function renderReport() {
   const rating = S.summary && S.summary.rating;
   const card = (c) => `<div class="card"><div class="name">${esc(c === "w" ? h.White || "White" : h.Black || "Black")}</div>
     <div class="num">${acc && acc[c] != null ? acc[c].toFixed(1) : "–"}</div><div class="lbl">Accuracy</div>
-    <div class="elo" title="How well this player played, in rating points: their rating, adjusted by how this game compares with a typical game at that rating. Without a rating in the game, a rough estimate from the moves alone.">
+    <div class="elo${S.refining ? " provisional" : ""}" title="${GAME_RATING_TIP}${S.refining ? " Still refining at full depth: may move by a few dozen points." : ""}">
       Game rating <b>${rating && rating[c] ? rating[c] : "–"}</b></div></div>`;
   const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
   $("#accuracy").innerHTML = card(L) + card(R);
@@ -805,6 +807,7 @@ async function startReview(game) {
   S.evals = [];
   S.results = [];
   S.summary = null;
+  S.refining = false;
   S.opening = null;
   S.cur = 0;
   S.variation = null;
@@ -884,6 +887,7 @@ async function startReview(game) {
   // order, so neighbouring moves are always judged at the same depth (except at the seam).
   let prefix = 0;
   const label = quick ? "Refining" : "Analyzing with Stockfish 19";
+  S.refining = quick;
   const evals = await evaluateGame(game, engines, {
     depth: S.depth,
     isCancelled,
@@ -906,6 +910,7 @@ async function startReview(game) {
 
 function finishAnalysis() {
   S.done = true;
+  S.refining = false;
   reclassify();
   renderProgress(1, 1);
   renderMoveList();
@@ -1043,14 +1048,10 @@ function learnQueue(color) {
 }
 
 // ---------------------------------------------------------------- phase ratings
-function moveAccuracy(loss) {
-  const diff = loss * 100;
-  const a = diff <= 0 ? 100 : 103.1668100711649 * Math.exp(-0.04354415386753951 * diff) - 3.166924740191411 + 1;
-  return Math.max(0, Math.min(100, a));
-}
+// Each phase is scored exactly like the game's accuracy, on that phase's moves only.
 function renderPhases() {
   const el = $("#phases");
-  if (!S.summary || !S.summary.accuracy) {
+  if (!S.summary || !S.summary.accuracy || !S.summary.accuracy.perMove) {
     el.innerHTML = "";
     return;
   }
@@ -1062,12 +1063,13 @@ function renderPhases() {
     for (const ch of p.fenBefore.split(" ")[0]) mat += { q: 9, r: 5, b: 3, n: 3 }[ch.toLowerCase()] || 0;
     if (mat <= 26) endgame = true;
     const phase = endgame ? "endgame" : r.cls === "book" || p.moveNumber <= 10 ? "opening" : "middlegame";
-    acc[phase][p.color].push(moveAccuracy(r.loss));
+    const m = S.summary.accuracy.perMove[i];
+    if (m) acc[phase][p.color].push(m);
   });
   const icon = (a) => (a >= 95 ? "best" : a >= 85 ? "excellent" : a >= 75 ? "good" : a >= 60 ? "inaccuracy" : a >= 45 ? "mistake" : "blunder");
   const cell = (xs) => {
     if (!xs.length) return `<td class="n">–</td>`;
-    const a = xs.reduce((s, x) => s + x, 0) / xs.length;
+    const a = blendAccuracy(xs);
     return `<td class="n" title="${a.toFixed(1)}% over ${xs.length} moves">${iconSvg(icon(a))}</td>`;
   };
   el.innerHTML = `<table class="counts phases">${["opening", "middlegame", "endgame"]

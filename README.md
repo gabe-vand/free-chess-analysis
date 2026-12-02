@@ -103,17 +103,32 @@ use a curve that stays standard up to 1200 and gets steeper up to 2600 (when the
   choice actually changes the outcome.
 - **Miss:** your opponent just made a mistake and your move gave that advantage straight back.
 
-**Accuracy** uses the Lichess method: a volatility-weighted mean blended with a harmonic mean, on
-the standard curve (so it doesn't depend on rating). chess.com's accuracy (CAPS2) is proprietary
-and usually comes out lower for strong players.
+**Accuracy** has the same shape as the Lichess method: each move is scored on a curve of how much
+win chance it gave away, then the moves are averaged (a volatility-weighted mean blended with a
+harmonic mean). The curve and the blend were refitted to match chess.com's own accuracy numbers.
+The fit used 3,900 player-games where chess.com had published them. On held-out games the typical
+error is about 4 points; the plain Lichess formula was off by 8-10 points (`tools/elo/exp-acc-nm.mjs`).
 
-**Game rating** is your rating, adjusted by how much better or worse you played than a typical
-player of your rating (chess.com's game ratings also sit close to the players' real ratings). The
-model and the size of the adjustment were fitted on 10,000 rated chess.com games analysed by this
-extension; on held-out games, the two players' game ratings predict who won about 70-82% of the
-time versus 57-64% for their ratings alone (method and numbers: `tools/elo/REPORT.md`). For a
-game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown; one game is
-weak evidence on its own, so that estimate is pulled towards the middle.
+**Game rating** answers "what level did each player play at in this game?". In Elo's model, a
+player performs at their rating plus some game-to-game form, and the better performance wins. The
+game rating estimates that performance from the moves of both players:
+
+- Each player's move quality is compared with what is typical for that matchup (their rating and
+  their opponent's).
+- Comparing the two players of the same game cancels out how hard the game was.
+- The size of the swing is fitted so that the estimates explain real results.
+- The swing can never exceed the form that ratings show. A typical game rating lands within about
+  ±160-200 of the rating.
+
+It was fitted on 10,500 rated chess.com games analysed by this extension, using each player's exact
+rating going into the game. On held-out games, the higher game rating belongs to the winner 81% /
+92% / 96% of the time in bullet / blitz / rapid. The higher pre-game rating wins only 55-61% of
+the time. There is no bias in any rating band. Method and numbers are in `tools/elo/REPORT.md`.
+
+For a game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown. One game
+is weak evidence on its own, so that estimate is pulled towards the middle. During the quick first
+pass the game rating is shown dimmed: it typically moves by about 25 once the full-depth pass
+finishes.
 
 ## Fair play
 
