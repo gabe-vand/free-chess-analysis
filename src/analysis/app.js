@@ -1417,7 +1417,30 @@ if (hasChrome && chrome.storage.onChanged) {
 // ---------------------------------------------------------------- support link
 // Small and opt-in: a footer link and a line in Settings, shown only when support.js has a URL.
 if (self.SUPPORT_URL) {
-  document.querySelectorAll("a.support-link").forEach((a) => (a.href = self.SUPPORT_URL));
+  const panel = $("#kofiPanel");
+  const btn = $("#supportBtn");
+  const setOpen = (open) => {
+    if (open && !$("#kofiFrame").src) $("#kofiFrame").src = self.SUPPORT_PANEL_URL; // load on first open only
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.hidden = false;
+  btn.onclick = () => setOpen(panel.hidden);
+  $("#kofiClose").onclick = () => setOpen(false);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
+      e.stopImmediatePropagation();
+      setOpen(false);
+    }
+  }, true);
+  document.querySelectorAll("a.support-link").forEach((a) => {
+    a.href = self.SUPPORT_PANEL_URL; // plain link as a fallback (e.g. middle-click)
+    a.onclick = (e) => {
+      e.preventDefault();
+      if (!settingsPop.hidden) setSettingsOpen(false); // clicked from inside the Settings menu
+      setOpen(true);
+    };
+  });
   $("#supportSettings").hidden = false;
   $("#supportFooter").hidden = false;
 }

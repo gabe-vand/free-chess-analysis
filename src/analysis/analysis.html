@@ -12,6 +12,7 @@
     <div class="brand"><img src="../img/icon48.png" alt="" /><span>Free Game Review</span></div>
     <div class="src" id="srcInfo"></div>
     <div class="settings">
+      <button class="btn kofi-btn" id="supportBtn" type="button" hidden aria-expanded="false" aria-controls="kofiPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h12.5a.5.5 0 0 1 .5.5V9h1a3 3 0 0 1 0 6h-1.35A6 6 0 0 1 11 19H9a6 6 0 0 1-6-6V8a1 1 0 0 1 1-1Zm13 4v1.9c0 .03 0 .07-.01.1H18a1 1 0 0 0 0-2h-1Zm-6.5 5.2 2.6-2.7a1.5 1.5 0 0 0-2.12-2.12l-.48.49-.48-.49a1.5 1.5 0 0 0-2.12 2.12l2.6 2.7Z"/></svg><span>Support me</span></button>
       <button class="btn ghost" id="loadBtn" type="button">Load game</button>
       <div class="menu">
         <button class="btn ghost" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPop">⚙ Settings</button>
@@ -136,6 +137,14 @@
       </div>
     </aside>
   </main>
+
+  <!-- Ko-fi's donation form in a floating panel, like Ko-fi's own floating-chat widget
+       (their script can't run in an extension, so the panel is built here). -->
+  <div class="kofi-panel" id="kofiPanel" hidden>
+    <div class="kofi-head"><span>Support Free Game Review</span>
+      <button type="button" class="kofi-x" id="kofiClose" aria-label="Close">&times;</button></div>
+    <iframe id="kofiFrame" title="Support on Ko-fi" allow="payment"></iframe>
+  </div>
 
   <footer class="credits">
     Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPLv3) ·
