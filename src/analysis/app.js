@@ -928,7 +928,7 @@ function showLoader(err) {
 async function loadFromPayload(payload) {
   const ref = payload.url ? parseGameUrl(payload.url) : null;
   if (payload.pgn) return gameFromPgn(payload.pgn);
-  if (ref) return fetchGame(ref);
+  if (ref) return fetchGame(ref, { players: [payload.me, ...(payload.players || []), S.me] });
   throw new Error("Open a finished game on chess.com (its URL has /game/…), or paste the game's PGN.");
 }
 
@@ -941,7 +941,7 @@ async function loadText(text) {
     if (/^https?:\/\//.test(text)) {
       const ref = parseGameUrl(text);
       if (!ref) throw new Error("That doesn't look like a chess.com game link.");
-      game = await fetchGame(ref);
+      game = await fetchGame(ref, { players: [S.me] });
     } else {
       game = gameFromPgn(text);
       if (!game.plies.length) throw new Error("Couldn't read any moves from that PGN.");
