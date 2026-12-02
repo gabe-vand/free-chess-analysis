@@ -109,8 +109,8 @@ and usually comes out lower for strong players.
 
 **Game rating** is your rating, adjusted by how much better or worse you played than a typical
 player of your rating (chess.com's game ratings also sit close to the players' real ratings). The
-model and the size of the adjustment were fitted on ~10,000 rated chess.com games analysed by this
-extension; on held-out games, the two players' game ratings predict who won about 71-81% of the
+model and the size of the adjustment were fitted on 10,000 rated chess.com games analysed by this
+extension; on held-out games, the two players' game ratings predict who won about 70-82% of the
 time versus 57-64% for their ratings alone (method and numbers: `tools/elo/REPORT.md`). For a
 game without ratings (e.g. a pasted PGN), an estimate from the moves alone is shown; one game is
 weak evidence on its own, so that estimate is pulled towards the middle.
