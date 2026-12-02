@@ -29,6 +29,10 @@ a { color: #9cc7ff; }
 .topbar {
   display: flex; align-items: center; gap: 18px;
   padding: 10px 20px; border-bottom: 1px solid var(--line);
+  /* Its own layer above the page: with a background image the top bar and the panels get
+     backdrop-filter, which makes each a stacking context, and the later panel would otherwise
+     paint over the Settings menu. */
+  position: relative; z-index: 30;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
 .brand img { width: 26px; height: 26px; }
