@@ -39,6 +39,9 @@
           <label class="check" title="Show a 'Review this game' prompt on chess.com when a game ends">
             <input type="checkbox" id="autoPopup" /> Prompt me after games
           </label>
+          <label class="check" title="chess.com's move, capture, castle and check sounds while you step through the game">
+            <input type="checkbox" id="moveSounds" /> Move sounds
+          </label>
           <label class="check" title="When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed.">
             <input type="checkbox" id="preAnalyse" /> Start reviewing as soon as a game ends
           </label>
@@ -61,6 +64,7 @@
     <aside class="panel">
       <!-- Empty state / loader -->
       <div id="loaderView" class="loader" hidden>
+        <button class="btn ghost back" id="loaderBack" type="button" hidden>← Back to the review</button>
         <h1>Review any chess.com game for free</h1>
         <p class="muted">Stockfish 19 runs right here in your browser. Nothing is uploaded.</p>
         <div class="field">
@@ -93,12 +97,17 @@
         </nav>
 
         <div class="tab" id="tab-report">
-          <div class="acc" id="accuracy"></div>
-          <table class="counts" id="counts"></table>
-          <div id="phases"></div>
-          <div class="opening" id="openingName"></div>
-          <button class="btn primary wide" id="startReview" type="button">Start review →</button>
-          <div class="keymoments" id="keyMoments"></div>
+          <div class="tab-scroll">
+            <div class="acc" id="accuracy"></div>
+            <table class="counts" id="counts"></table>
+            <div id="phases"></div>
+            <div class="opening" id="openingName"></div>
+            <div class="keymoments" id="keyMoments"></div>
+          </div>
+          <!-- Always visible, however tall the report is. -->
+          <div class="tab-foot">
+            <button class="btn primary wide" id="startReview" type="button">Start review →</button>
+          </div>
         </div>
 
         <div class="tab" id="tab-moves" hidden>
