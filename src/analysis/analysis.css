@@ -11,7 +11,7 @@
   --sq-light: #e4e8ea;
   --sq-dark: #7f95a5;
   --radius: 10px;
-  --board: min(calc(100vh - 170px), calc(100vw - 520px), 820px);
+  --board: min(calc(100vh - 194px), calc(100vw - 520px), 820px); /* 194 = top bar, padding, the two player rows and the credits line */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }

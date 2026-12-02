@@ -576,7 +576,9 @@ function renderSource() {
   const g = S.game;
   if (!g) return ($("#srcInfo").textContent = "");
   const h = g.headers || {};
-  const bits = [h.Date && h.Date.replace(/\./g, "-"), h.TimeControl && fmtTc(h.TimeControl), h.Termination].filter(Boolean);
+  // PGN dates can be partly unknown ("1858.??.??"): show only the known part.
+  const date = h.Date && h.Date.replace(/(\.\?\?)+$/, "").replace(/\./g, "-");
+  const bits = [date && !date.includes("?") && date, h.TimeControl && fmtTc(h.TimeControl), h.Termination].filter(Boolean);
   // In the overlay the user is already on chess.com, so no "View on chess.com" link there.
   const link = g.source && window.top === window ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">View on chess.com</a> · ` : "";
   $("#srcInfo").innerHTML = link + esc(bits.join(" · "));
