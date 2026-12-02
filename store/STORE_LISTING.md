@@ -17,14 +17,17 @@ Stockfish 19 runs right inside your browser, so there are no servers, no account
 
 WHAT YOU GET
 • Every move classified: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss and Blunder
-• Accuracy for both players, an estimated game rating, and opening, middlegame and endgame ratings
+• Accuracy for both players, calibrated to read like chess.com's
+• Game rating: the level each player actually played at in this game
+• Opening, middlegame and endgame ratings
 • Eval bar, a clickable evaluation graph, engine lines and best-move arrows
 • "Show best move" plays the engine's choice in place of yours; best lines play out move by move
 • Draw your own arrows and highlights with right-click
 • Key moments: jump straight to the turning points of the game
 • Learn from your mistakes: replay your misses, mistakes and blunders and find the better move, with hints
 • Explore any position: drag pieces to try your own ideas while the engine analyses them live
-• Opening names for 3,400+ lines
+• Opening names for 3,400+ lines and an opening book of 11,000+ master positions
+• A quick review in seconds, refined to full depth in the background
 • Your board, your look: the review board uses the same board and piece theme as your chess.com account
 
 HOW TO USE
@@ -50,6 +53,10 @@ Provides free engine-based post-game reviews of finished chess.com games.
 
 - **storage:** Saves finished analyses so a reopened game loads instantly, and remembers the
   user's engine depth and board-theme settings. All data stays on the device.
+- **scripting:** When the extension is installed or updated, adds the "Free Review" button to
+  chess.com tabs that are already open, so they don't need to be reloaded. Only chess.com tabs.
+- **contextMenus:** Adds one item, "Support this extension", to the right-click menu of the
+  extension's toolbar icon.
 - **Host permission https://www.chess.com/\*:** Adds the "Free Review" button to chess.com game
   pages, shows the review over the page, checks that a game has finished, downloads the finished game's moves for analysis, and
   detects the user's board/piece theme.
@@ -57,6 +64,10 @@ Provides free engine-based post-game reviews of finished chess.com games.
   user searches by username.
 - **Remote code:** None. All code, including the WebAssembly engine, is bundled in the package.
   'wasm-unsafe-eval' in the CSP is required only to run the bundled Stockfish WebAssembly.
+
+## Other links in the extension
+- An optional "Support me" button and footer link open the developer's Ko-fi page
+  (https://ko-fi.com) in a pop-up window, only when clicked. Nothing is sent to it by the extension.
 
 ## Data usage disclosures
 - Collects user data: **No** (tick none of the data categories)
@@ -68,4 +79,10 @@ https://github.com/gabe-vand/free-chess-analysis/blob/main/PRIVACY.md
 
 ## Assets
 - Icon: src/img/icon128.png
-- Screenshots (1280x800): store/screenshot-*.png
+- Screenshots (1280x800, upload in this order):
+  1. store/screenshot-1-report.png: the game report
+  2. store/screenshot-2-brilliant.png: a brilliant move explained
+  3. store/screenshot-3-best-move.png: "Show best move" on an inaccuracy
+  4. store/screenshot-4-learn.png: learn from your mistakes
+  All show Morphy's Opera Game (1858, public domain); no chess.com page or user appears in them.
+- Small promo tile (440x280): optional; not provided.

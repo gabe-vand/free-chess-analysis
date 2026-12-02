@@ -63,7 +63,7 @@ square to mark it. Hold Shift, Ctrl or Alt for green, red or blue. Left-click cl
 
 - **Move classifications:** Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake,
   Miss, Blunder, Forced (see below)
-- **Accuracy** per player, **estimated game rating**, and **phase ratings** (opening / middlegame / endgame)
+- **Accuracy** per player, **game rating** (the level each player played at), and **phase ratings** (opening / middlegame / endgame)
 - **Eval bar**, clickable **eval graph**, engine lines, best-move arrows, coach-style explanations
 - **Show best move:** plays the engine's choice on the board in place of the move you made, so you
   can compare; **Show best line** plays the whole line move by move
@@ -144,14 +144,33 @@ The extension never analyses a game that's still being played:
 
 ## Releasing to the Chrome Web Store
 
-1. Bump `"version"` in `src/manifest.json` (and `package.json`)
-2. `npm run package` → `dist/free-chess-review-<version>.zip`
-3. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
-   (one-time US$5 registration)
-4. Copy the listing text, permission justifications and privacy answers from
-   [store/STORE_LISTING.md](store/STORE_LISTING.md), and upload `store/screenshot-*.png`
-5. Publish this repo (or at least `PRIVACY.md`) publicly and use its URL as the privacy-policy link.
-   A public repo also satisfies the GPL's source-availability requirement.
+First release:
+
+1. `npm run package` → `dist/free-chess-review-<version>.zip`. The script checks that the
+   manifest's files exist and the description fits the store's 132 characters. It also adds
+   `LICENSE` and `THIRD_PARTY_NOTICES.md` to the zip.
+2. Smoke-test the zip: unzip it somewhere, **Load unpacked** that folder (with the development
+   copy disabled), open a finished chess.com game, click **Free Review**, and let the review
+   finish.
+3. Register at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
+   (one-time US$5 fee; account verification can take a little while).
+4. **Items → New item** → upload the zip.
+5. Fill in each tab from [store/STORE_LISTING.md](store/STORE_LISTING.md):
+   - **Store listing:** description, category, language, the 128 px icon
+     (`src/img/icon128.png`) and the four screenshots in `store/`, in order.
+   - **Privacy practices:** single purpose, one justification per permission, "No" to remote
+     code, no data collected, the three certifications, and the privacy-policy URL.
+   - **Distribution:** Public (or Unlisted to try it first), all regions, free.
+6. **Submit for review.** Review usually takes a few days. Host permissions can make it a bit
+   longer. If it's rejected, the email names the policy and the fix.
+7. Once it's live, add the store link to this README.
+
+Updates: bump `"version"` in `src/manifest.json` (and `package.json`), run `npm run package`,
+then upload the new zip under **Package** on the item's page and submit. Users update
+automatically.
+
+The repo must stay public. It hosts the privacy policy, and a public repo satisfies the GPL's
+source-availability requirement.
 
 ## Project layout
 
@@ -161,13 +180,18 @@ src/                     ← load this folder as the extension
   background.js          opens the review tab
   content/               "Free Review" button + theme detection on chess.com
   analysis/              review page UI (board, graph, coach, retry mode)
-  core/                  engine wrapper, classifier, accuracy, chess.com loaders, TCN decoder
+  core/                  engine wrapper, classifier, accuracy, game rating (rating.js + the fitted
+                         rating-model.js), opening book, chess.com loaders, TCN decoder
   engine/                Stockfish 19 lite (WASM, single-threaded)
-  data/openings.json     opening book index (built by tools/build-openings.mjs)
+  data/openings.json     opening names (built by tools/build-openings.mjs)
+  data/book.txt          opening-book positions (built by tools/book)
   lib/chess.js           chess.js 1.4
 tools/
   package.mjs            builds the Web Store zip into dist/
   build-openings.mjs     rebuilds data/openings.json from tools/openings-src/*.tsv
+  book/                  builds data/book.txt from the Lichess game database
+  elo/                   data collection and fitting for the game rating and accuracy (see elo/REPORT.md)
+  compare-pool.mjs       checks the parallel engine pool against a single engine
   test-analyze.mjs       runs the full pipeline in Node:
                          node tools/test-analyze.mjs <dir containing node_modules/stockfish> [game.pgn] [depth]
 ```
@@ -182,6 +206,7 @@ This project is licensed under GPLv3 (`LICENSE`); see
 - chess.js (BSD-2-Clause)
 - cburnett piece set (CC BY-SA 3.0), used for the "Classic" board
 - lichess-org/chess-openings (CC0)
+- Lichess game database (CC0), for the opening-book positions
 
 Not affiliated with chess.com. Board-theme images are loaded from chess.com's own image server
 and only for the theme your account already uses.

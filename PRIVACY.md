@@ -1,6 +1,6 @@
 # Privacy Policy — Free Chess Review (Stockfish)
 
-_Last updated: 1 December 2026_
+_Last updated: 2 December 2026_
 
 Free Chess Review does not collect, sell, or share any personal data. It has no analytics, no
 tracking, and no servers of its own.
@@ -25,6 +25,9 @@ tracking, and no servers of its own.
   leave your computer, and removing the extension deletes them.
 - The only network requests go to www.chess.com, api.chess.com and images.chesscomfiles.com,
   which are the sources of the data above.
+- If you click "Support me" (or the support link), the developer's Ko-fi page (ko-fi.com) opens in
+  a pop-up window. The extension sends nothing to it; anything you enter there is between you and
+  Ko-fi.
 
 ## Contact
 
