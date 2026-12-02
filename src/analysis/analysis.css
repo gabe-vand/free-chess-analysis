@@ -136,12 +136,27 @@ body.embedded .topbar { padding-right: 60px; }
 }
 .dot.capture::after { inset: 4%; background: transparent; border: calc(var(--board) / 110) solid rgba(20, 30, 20, 0.28); }
 .pc { will-change: transform; pointer-events: none; z-index: 1; }
-.pc.anim { transition: transform 0.16s ease-out; }
+.pc.anim { transition: transform 0.16s ease-out; z-index: 2; }
+.pc.anim.slow { transition-duration: 0.38s; transition-timing-function: ease-in-out; }
 .pc.dragging { z-index: 5; transform-origin: center; filter: drop-shadow(0 6px 8px #0006); }
 .board.interactive { cursor: pointer; }
 .b-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
-.arrow.best { fill: rgba(108, 184, 74, 0.82); }
-.arrow.engine { fill: rgba(90, 143, 216, 0.78); }
+.arrow { opacity: 0.82; }
+.arrow path { stroke: currentColor; }
+.arrow polygon { fill: currentColor; }
+.arrow.best { color: rgb(108, 184, 74); }
+.arrow.engine { color: rgb(90, 143, 216); }
+/* the user's own arrows and marked squares (right-click), colours as on chess.com */
+.arrow.user.orange { color: rgb(255, 170, 0); }
+.arrow.user.green { color: rgb(159, 207, 63); }
+.arrow.user.red { color: rgb(248, 85, 63); }
+.arrow.user.blue { color: rgb(72, 193, 249); }
+.b-marks { position: absolute; inset: 0; pointer-events: none; }
+.mark { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; opacity: 0.8; }
+.mark.orange { background: rgb(235, 97, 80); }
+.mark.green { background: rgb(172, 206, 89); }
+.mark.red { background: rgb(219, 53, 53); }
+.mark.blue { background: rgb(82, 176, 220); }
 .b-badge {
   position: absolute; z-index: 4; width: 5.2%; height: 5.2%;
   transform: translate(-108%, 8%); filter: drop-shadow(0 2px 3px #0008); pointer-events: none;
@@ -328,6 +343,11 @@ body.embedded .topbar { padding-right: 60px; }
 
 .credits { text-align: center; color: #646a73; font-size: 11.5px; padding: 6px 0 10px; }
 .credits a { color: #7f8a99; }
+.credits .support-link:hover, .settings-pop .support-link:hover { color: #e57373; }
+.settings-pop .support-link {
+  display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 12.5px; text-decoration: none;
+}
 
 @media (max-width: 980px) {
   :root { --board: min(calc(100vw - 70px), 640px); }

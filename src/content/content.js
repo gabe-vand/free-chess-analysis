@@ -48,37 +48,101 @@
   // ---------------------------------------------------------------- UI
   async function openReview() {
     removePopup();
-    const payload = { url: location.href };
-    const mode = (await chrome.storage.local.get("fgr:openMode"))["fgr:openMode"] || "overlay";
+    const payload = reviewPayload();
+    const mode = await openMode();
     if (mode === "overlay") return showOverlay(payload);
     chrome.runtime.sendMessage({ type: "open-review", payload, mode });
   }
+  const openMode = async () => (await chrome.storage.local.get("fgr:openMode"))["fgr:openMode"] || "overlay";
+
+  /**
+   * The logged-in chess.com username, from the "Profile" link in chess.com's left sidebar, or
+   * null when signed out. Used only to put the user's side at the bottom of the review; it's
+   * stored locally (chrome.storage.local) and never sent anywhere.
+   */
+  function myUsername() {
+    const a = document.querySelector('a.sidebar-link[href*="/member/"]');
+    const m = a && /\/member\/([^/?#]+)/.exec(a.getAttribute("href") || "");
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  /** What the review page needs: the game, who the user is, and how chess.com orients the board. */
+  function reviewPayload() {
+    const me = myUsername();
+    if (me) chrome.storage.local.set({ "fgr:me": me });
+    const board = document.querySelector("wc-chess-board, chess-board");
+    return { url: location.href, me, flipped: !!(board && board.classList.contains("flipped")) };
+  }
 
   // ---- review overlay: the extension's review page in a frame over chess.com
+  // When a game has just ended, the overlay is created hidden straight away so Stockfish starts
+  // on the (finished) game before the user even clicks; "Free Review" then just reveals it.
+  // Closing hides it, so reopening is instant; leaving the game page removes it.
   let savedOverflow = null;
+  let overlayFor = null; // game id the overlay belongs to
   async function showOverlay(payload) {
-    if (document.getElementById(OVERLAY_ID)) return;
+    const existing = document.getElementById(OVERLAY_ID);
+    if (existing && overlayFor === (gameRef() || {}).id) return revealOverlay(existing);
+    if (existing) existing.remove();
+    const wrap = await buildOverlay(payload);
+    if (wrap) revealOverlay(wrap);
+  }
+  async function preloadOverlay() {
+    const ref = gameRef();
+    if (!ref || document.getElementById(OVERLAY_ID)) return;
+    if ((await openMode()) !== "overlay") return;
+    if ((await chrome.storage.local.get("fgr:preAnalyse"))["fgr:preAnalyse"] === false) return;
+    const wrap = await buildOverlay(reviewPayload());
+    if (wrap && (gameRef() || {}).id !== ref.id) closeOverlay(true); // navigated away meanwhile
+  }
+  function revealOverlay(wrap) {
+    if (!wrap.classList.contains("fgr-hidden")) return;
+    wrap.classList.remove("fgr-hidden");
+    wrap.removeAttribute("aria-hidden");
+    savedOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    wrap.querySelector("iframe").focus();
+  }
+  /** Creates the overlay, hidden. */
+  async function buildOverlay(payload) {
+    const ref = gameRef();
     const { key } = await chrome.runtime.sendMessage({ type: "prepare-review", payload });
+    if (document.getElementById(OVERLAY_ID)) return null; // another call got there first
+    overlayFor = ref && ref.id;
     const wrap = document.createElement("div");
     wrap.id = OVERLAY_ID;
+    wrap.className = "fgr-hidden";
+    wrap.setAttribute("aria-hidden", "true");
     wrap.innerHTML = `<div class="fgr-ov-frame">
         <iframe title="Free Game Review" allow="clipboard-write"></iframe>
         <button type="button" class="fgr-ov-close" title="Close review (Esc)" aria-label="Close review">&times;</button>
       </div>`;
     const iframe = wrap.querySelector("iframe");
     iframe.src = chrome.runtime.getURL("analysis/analysis.html") + "#" + key;
-    iframe.addEventListener("load", () => iframe.focus());
-    wrap.querySelector(".fgr-ov-close").addEventListener("click", closeOverlay);
+    iframe.addEventListener("load", () => {
+      if (!wrap.classList.contains("fgr-hidden")) iframe.focus();
+    });
+    wrap.querySelector(".fgr-ov-close").addEventListener("click", () => closeOverlay());
     wrap.addEventListener("mousedown", (e) => { if (e.target === wrap) closeOverlay(); }); // click the backdrop
-    savedOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
     document.body.appendChild(wrap);
+    return wrap;
   }
-  function closeOverlay() {
+  const overlayOpen = () => {
+    const el = document.getElementById(OVERLAY_ID);
+    return !!(el && !el.classList.contains("fgr-hidden"));
+  };
+  /** Hides the review (it keeps its place and its analysis). destroy === true removes it. */
+  function closeOverlay(destroy) {
     const el = document.getElementById(OVERLAY_ID);
     if (!el) return;
-    el.remove();
-    document.documentElement.style.overflow = savedOverflow || "";
+    if (!el.classList.contains("fgr-hidden")) document.documentElement.style.overflow = savedOverflow || "";
+    if (destroy === true) {
+      el.remove();
+      overlayFor = null;
+    } else {
+      el.classList.add("fgr-hidden");
+      el.setAttribute("aria-hidden", "true");
+      window.focus();
+    }
   }
   // The review page asks to close itself (its Esc key / close button).
   window.addEventListener("message", (e) => {
@@ -87,7 +151,7 @@
   document.addEventListener(
     "keydown",
     (e) => {
-      if (e.key === "Escape" && document.getElementById(OVERLAY_ID)) {
+      if (e.key === "Escape" && overlayOpen()) {
         e.stopPropagation();
         closeOverlay();
       }
@@ -163,22 +227,50 @@
   const inGameOverModal = (el) =>
     !!el.closest('.game-over-modal-shell-buttons, [class*="game-over-modal"], .modal-game-over-component');
 
+  const gameOverModalOpen = () =>
+    [...document.querySelectorAll('.game-over-modal-shell-buttons, [class*="game-over-modal"]')].some(
+      (el) => el.getClientRects().length > 0
+    );
+
   /**
-   * Puts exactly one "Free Review" next to one chess.com review button: the game-over modal's
-   * when it's open, otherwise the one under the move list. Returns where it went, or null.
+   * Puts one "Free Review" under chess.com's review button beside the move list. Never inside
+   * chess.com's game-over modal: right under their "Game Review" it reads as part of their
+   * product and invites confusion. Returns true if it's showing.
    */
   function ensureNativeButton() {
-    const ctas = findReviewCtas().filter((b) => b.offsetParent !== null || inGameOverModal(b));
-    const cta = ctas.find(inGameOverModal) || ctas[0];
+    const cta = findReviewCtas().find((b) => !inGameOverModal(b) && b.getClientRects().length > 0);
     if (!cta) {
       removeNativeButtons();
       return null;
     }
-    const next = cta.nextElementSibling;
+    // chess.com's review button sits at the end of the scrolling move list, so anything placed
+    // right under it is scrolled out of sight. Our row goes just after the scrolling area.
+    const scroller = scrollParent(cta);
+    const anchor = scroller || cta;
+    const next = anchor.nextElementSibling;
     const mine = next && next.hasAttribute(NATIVE_ATTR) ? next : null;
-    document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n !== mine && n.remove());
-    if (!mine) cta.after(makeNativeButton(cta));
-    return inGameOverModal(cta) ? "modal" : "page";
+    document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n !== mine && !(mine && mine.contains(n)) && n.remove());
+    if (mine) return true;
+    const btn = makeNativeButton(cta);
+    if (scroller) {
+      const row = document.createElement("div");
+      row.className = "fgr-native-row";
+      row.setAttribute(NATIVE_ATTR, "row");
+      btn.style.marginTop = "";
+      row.append(btn);
+      scroller.after(row);
+    } else {
+      cta.after(btn);
+    }
+    return true;
+  }
+  /** The nearest scrolling ancestor of el inside the sidebar, or null. */
+  function scrollParent(el) {
+    for (let p = el.parentElement, k = 0; p && k < 5; p = p.parentElement, k++) {
+      const oy = getComputedStyle(p).overflowY;
+      if ((oy === "auto" || oy === "scroll") && p.parentElement) return p;
+    }
+    return null;
   }
   const removeNativeButtons = () => document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n.remove());
 
@@ -277,8 +369,8 @@
     const justEnded =
       seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS);
     if (!justEnded) return;
-    // chess.com's own game-over modal is already on screen with our button in it.
-    if (ensureNativeButton() === "modal") return markPrompted(ref.id);
+    // chess.com's own game-over modal is up: our button sits beside the move list instead.
+    if (gameOverModalOpen()) return markPrompted(ref.id);
     const pref = (await chrome.storage.local.get("fgr:autoPopup"))["fgr:autoPopup"];
     if (pref === false) return;
     markPrompted(ref.id);
@@ -286,7 +378,7 @@
   }
 
   // ---------------------------------------------------------------- main loop
-  let lastUrl = null;
+  let lastGame = null; // id of the game page we're on (chess.com rewrites the URL as you browse moves)
   let lastCheck = 0;
   let checking = false;
   let finishedHere = false; // the current game is confirmed finished
@@ -294,19 +386,18 @@
     removeEl(BTN_ID);
     removePopup();
     removeNativeButtons();
-    closeOverlay();
+    closeOverlay(true);
   }
   /**
    * Keep exactly one "Free Review" on screen (chess.com re-renders its panels often).
-   * Priority: chess.com's game-over modal > our pop-up > under chess.com's move list > pill.
+   * Our pop-up when chess.com shows no game-over modal of its own; otherwise the row under
+   * chess.com's move list; the floating pill only if chess.com shows no review button at all.
    */
   function syncButtons() {
     if (!finishedHere) return;
-    const popupOpen = !!document.getElementById(POP_ID);
-    if (popupOpen) {
-      // If chess.com opens its own game-over modal, our button moves into it and the pop-up goes.
-      const modalCta = findReviewCtas().find(inGameOverModal);
-      if (!modalCta) {
+    if (document.getElementById(POP_ID)) {
+      // Our pop-up only stands in for chess.com's modal; if theirs appears, ours goes.
+      if (!gameOverModalOpen()) {
         removeNativeButtons();
         removeEl(BTN_ID);
         return;
@@ -319,20 +410,23 @@
   async function update() {
     const ref = gameRef();
     if (!ref) {
-      lastUrl = location.href;
-      finishedHere = false;
-      clearUi();
+      if (lastGame !== null) {
+        lastGame = null;
+        finishedHere = false;
+        clearUi();
+      }
       return;
     }
-    const urlChanged = location.href !== lastUrl;
-    if (urlChanged) {
+    if (ref.id !== lastGame) {
+      // A different game (not just a different move or tab of the same one).
+      lastGame = ref.id;
       finishedHere = false;
+      lastCheck = 0;
       clearUi();
     }
     syncButtons();
-    const due = urlChanged || (!finishedHere && Date.now() - lastCheck > POLL_MS);
+    const due = !finishedHere && Date.now() - lastCheck > POLL_MS;
     if (!due || checking) return;
-    lastUrl = location.href;
     lastCheck = Date.now();
     checking = true;
     try {
@@ -345,6 +439,8 @@
       }
       finishedHere = true;
       syncButtons();
+      // Only games that ended while (or just before) the user was here get a head start.
+      if (seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS)) preloadOverlay();
       await maybePrompt(ref, status);
     } finally {
       checking = false;

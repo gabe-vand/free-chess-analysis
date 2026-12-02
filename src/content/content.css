@@ -4,6 +4,10 @@
  * cover only the fallbacks, styled to match chess.com's dark and light modes.
  */
 
+/* ---- our row under chess.com's move list (holds a cloned chess.com button) ---- */
+.fgr-native-row { padding: 8px 16px 4px; flex: none; }
+.fgr-native-row > * { width: 100%; box-sizing: border-box; }
+
 /* ---- last-resort floating pill (only when chess.com shows no review button) ---- */
 #fgr-review-btn {
   position: fixed;
@@ -119,6 +123,9 @@ html:not(.dark-mode) #fgr-review-pop .fgr-x:hover { color: #312e2b; }
 html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-shadow: 0 4px 0 #d4d2cf, 0 10px 24px rgba(0, 0, 0, 0.2); }
 
 /* ---- review overlay (the review page framed over chess.com) ---- */
+/* Preloaded or closed: kept alive (its analysis keeps running) but invisible and inert. */
+#fgr-review-overlay.fgr-hidden { visibility: hidden; pointer-events: none; animation: none; }
+#fgr-review-overlay.fgr-hidden .fgr-ov-frame { animation: none; }
 #fgr-review-overlay {
   position: fixed;
   inset: 0;

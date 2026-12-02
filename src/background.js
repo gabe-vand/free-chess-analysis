@@ -1,3 +1,5 @@
+importScripts("support.js");
+
 // Opens reviews. The payload (the chess.com game URL) is handed to the review page through
 // chrome.storage.session so nothing needs to go in the URL.
 //
@@ -45,4 +47,16 @@ chrome.action.onClicked.addListener(async (tab) => {
     }
   }
   openReview({}, tab, "newtab");
+});
+
+// Right-click on the toolbar icon: "Support this extension" (only when a link is configured).
+// Left-click is unchanged, so this never gets in anyone's way.
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    if (!self.SUPPORT_URL) return;
+    chrome.contextMenus.create({ id: "fgr-support", title: "♥ Support this extension", contexts: ["action"] });
+  });
+});
+chrome.contextMenus.onClicked.addListener((info) => {
+  if (info.menuItemId === "fgr-support" && self.SUPPORT_URL) chrome.tabs.create({ url: self.SUPPORT_URL });
 });

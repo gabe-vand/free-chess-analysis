@@ -18,22 +18,28 @@ chess.com tabs.
 
 ## Use
 
-- Open any finished game on chess.com and click the green **Free Review** button
-  (bottom-right), or click the extension's toolbar icon. The button only appears once the game
-  is over (see Fair play).
-- After a game, a **Free Review** button appears right under chess.com's own Game Review
-  button, in the game-over window and in the sidebar, styled with chess.com's own button classes.
+- Open any finished game on chess.com and click **Free Review** in the sidebar, just above the
+  move controls, or click the extension's toolbar icon. The button only appears once the game is
+  over (see Fair play). It's styled with chess.com's own button classes but kept out of
+  chess.com's game-over window, so it isn't mistaken for their Game Review.
+  If chess.com shows no review button at all, a small floating button appears bottom-right.
 - By default the review opens **over the chess.com page**, in the same tab. Close it with × or
   Esc and you're back on the game. In **⚙ Settings → Open reviews** you can switch to "In the same
   tab" (Back returns to chess.com) or "In a new tab".
-- When a game you're playing or watching ends, a **Game over → Review this game free** prompt pops
-  up automatically. Turn it off with "Don't show after games" on the prompt, or the
-  **Prompt me after games** option in ⚙ Settings.
+- When a game you're playing or watching ends and chess.com doesn't show its own game-over
+  window, a **Game over → Free Review** prompt appears. Turn it off with "Don't show after games"
+  on the prompt, or the **Prompt me after games** option in ⚙ Settings.
+- When a game you played or watched ends, the review **starts in the background straight away**
+  (overlay mode), so it's usually ready by the time you click. Only finished games are ever
+  analysed; leaving the game page stops it. Turn it off with **Start reviewing as soon as a game
+  ends** in ⚙ Settings.
 - Or open the review page with no game and paste a chess.com link or PGN, or type a
   username to pick from their recent games.
 
-The first review of a game takes ~20–60 s depending on game length and depth.
-Results are cached, so reopening a game is instant.
+Reviews run on several CPU cores at once. A quick shallow pass makes the whole review usable within
+a few seconds, then it's refined to the chosen depth (typically 10–30 s in total); a few
+classifications can change as the deeper results come in. Results are cached, so reopening a game is
+instant.
 
 ### Keyboard
 
@@ -43,11 +49,15 @@ Results are cached, so reopening a game is instant.
 | Home / End (↑ / ↓) | start / end |
 | N / P | next / previous key moment |
 | F | flip board |
-| A | toggle engine best-move arrow |
+| B | show the best move instead of the one played (and back) |
 | Esc | leave an explored line |
 | Mouse wheel on board | step through moves |
 
 Drag or click pieces at any point to explore your own lines; a second engine analyses them live.
+Drop the king on its own rook to castle.
+
+**Drawing:** right-click and drag to draw an arrow (knight moves bend into an L), right-click a
+square to mark it. Hold Shift, Ctrl or Alt for green, red or blue. Left-click clears them.
 
 ## Features
 
@@ -55,6 +65,8 @@ Drag or click pieces at any point to explore your own lines; a second engine ana
   Miss, Blunder, Forced (see below)
 - **Accuracy** per player, **estimated game rating**, and **phase ratings** (opening / middlegame / endgame)
 - **Eval bar**, clickable **eval graph**, engine lines, best-move arrows, coach-style explanations
+- **Show best move:** plays the engine's choice on the board in place of the move you made, so you
+  can compare; **Show best line** plays the whole line move by move
 - **Key moments** list plus next/previous key-moment buttons
 - **Learn from mistakes / Retry:** replay your misses, mistakes and blunders and try to find the
   better move, with a hint and a reveal-answer option

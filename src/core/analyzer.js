@@ -13,22 +13,41 @@ export function makeBook(openings) {
   };
 }
 
-/** Evaluate every position of the game, calling onProgress as each one completes. */
-export async function evaluateGame(game, engine, { depth = 16, movetime = 4000, onProgress, isCancelled } = {}) {
-  engine.newGame();
-  const evals = [];
-  for (let i = 0; i < game.positions.length; i++) {
-    if (isCancelled && isCancelled()) return null;
+/**
+ * Evaluate every position of the game, with one engine or several in parallel.
+ *
+ * Each engine takes one contiguous stretch of the game and goes through it in order. Stockfish's
+ * result at a fixed depth depends on its hash table (what it searched just before), so handing
+ * out positions first-come-first-served would make the review depend on timing; fixed stretches
+ * keep it deterministic: the same game and pool size always give the same review.
+ *
+ * onProgress(i, evals, done) fires as each position completes (not necessarily in order).
+ */
+export async function evaluateGame(game, engines, { depth = 16, movetime = 4000, onProgress, isCancelled } = {}) {
+  const pool = Array.isArray(engines) ? engines : [engines];
+  const n = game.positions.length;
+  const evals = new Array(n);
+  let done = 0;
+  const cancelled = () => !!(isCancelled && isCancelled());
+  const search = async (engine, i) => {
     const fen = game.positions[i];
-    let ev = terminalEval(fen);
-    if (!ev) {
-      const res = await engine.analyze(fen, { depth, multiPV: 2, movetime });
-      ev = evalFromEngine(res);
+    return terminalEval(fen) || evalFromEngine(await engine.analyze(fen, { depth, multiPV: 2, movetime }));
+  };
+  const k = Math.max(1, Math.min(pool.length, Math.floor(n / 4)));
+  const bounds = Array.from({ length: k + 1 }, (_, j) => Math.round((j * n) / k));
+  async function work(engine, from, to) {
+    engine.newGame();
+    for (let i = from; i < to; i++) {
+      if (cancelled()) return;
+      const ev = await search(engine, i);
+      if (cancelled()) return;
+      evals[i] = ev;
+      done++;
+      onProgress && onProgress(i, evals, done);
     }
-    evals[i] = ev;
-    onProgress && onProgress(i, evals);
   }
-  return evals;
+  await Promise.all(pool.slice(0, k).map((e, j) => work(e, bounds[j], bounds[j + 1])));
+  return cancelled() ? null : evals;
 }
 
 /** Classify every ply for which evals are available. Pure. */
@@ -63,7 +82,8 @@ export function summarize(game, evals, results) {
     const c = game.plies[i].color;
     counts[c][r.cls] = (counts[c][r.cls] || 0) + 1;
   });
-  const complete = evals.length === game.positions.length && evals.every(Boolean);
+  // (A plain every() would skip the holes a parallel run leaves while it's in progress.)
+  const complete = game.positions.every((_, i) => !!evals[i]);
   if (!complete) return { counts, accuracy: null, acpl: null, rating: null };
   const accuracy = gameAccuracy(game.plies, evals, results);
   const acpl = averageCpLoss(game.plies, evals, results);
