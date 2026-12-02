@@ -10,6 +10,15 @@
 /* The gold star on every Free Review button. */
 svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
 .fgr-own { display: flex; align-items: center; justify-content: center; gap: 0.45em; }
+/* Our own button sits straight on the page background (which can be a photo), so it gets a
+   clean gold edge and a soft shadow to stand apart. Outline + filter leave chess.com's own
+   button shading and hover effects untouched. */
+.fgr-own {
+  outline: 1.5px solid rgba(255, 205, 90, 0.6);
+  outline-offset: -1.5px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+.fgr-own:hover { outline-color: rgba(255, 214, 110, 0.9); }
 
 /* ---- "Free Review" entrance: plays every time the button appears ----
    The button springs in, the gold star spins in, and a gold shine sweeps across once;

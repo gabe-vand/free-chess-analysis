@@ -171,7 +171,7 @@ body.embedded .topbar { padding-right: 60px; }
 .arrow { opacity: 0.82; }
 .arrow path { stroke: currentColor; }
 .arrow polygon { fill: currentColor; }
-.arrow.best { color: rgb(108, 184, 74); }
+.arrow.best { color: rgb(47, 174, 120); }
 .arrow.engine { color: rgb(90, 143, 216); }
 /* the user's own arrows and marked squares (right-click), colours as on chess.com */
 .arrow.user.orange { color: rgb(255, 170, 0); }
@@ -191,15 +191,16 @@ body.embedded .topbar { padding-right: 60px; }
 .b-badge svg { width: 100%; height: 100%; display: block; }
 
 /* last-move tint per classification */
-.hl.last.cls-brilliant { background: rgba(33, 184, 166, 0.5); }
-.hl.last.cls-great { background: rgba(90, 143, 216, 0.5); }
-.hl.last.cls-best, .hl.last.cls-excellent { background: rgba(108, 184, 74, 0.45); }
-.hl.last.cls-good { background: rgba(144, 163, 122, 0.5); }
-.hl.last.cls-book { background: rgba(179, 139, 99, 0.5); }
-.hl.last.cls-inaccuracy { background: rgba(233, 192, 58, 0.5); }
-.hl.last.cls-mistake { background: rgba(238, 138, 44, 0.5); }
-.hl.last.cls-miss { background: rgba(236, 106, 91, 0.5); }
-.hl.last.cls-blunder { background: rgba(216, 65, 59, 0.55); }
+.hl.last.cls-brilliant { background: rgba(27, 163, 214, 0.5); }
+.hl.last.cls-great { background: rgba(139, 124, 240, 0.5); }
+.hl.last.cls-best { background: rgba(47, 174, 120, 0.45); }
+.hl.last.cls-excellent { background: rgba(103, 194, 154, 0.45); }
+.hl.last.cls-good { background: rgba(143, 167, 155, 0.5); }
+.hl.last.cls-book { background: rgba(154, 123, 99, 0.5); }
+.hl.last.cls-inaccuracy { background: rgba(227, 179, 65, 0.5); }
+.hl.last.cls-mistake { background: rgba(229, 122, 53, 0.5); }
+.hl.last.cls-miss { background: rgba(217, 96, 143, 0.5); }
+.hl.last.cls-blunder { background: rgba(201, 52, 63, 0.55); }
 .hl.last.cls-forced { background: rgba(138, 143, 152, 0.45); }
 
 /* ---------- side panel ---------- */
@@ -310,12 +311,12 @@ body.embedded .topbar { padding-right: 60px; }
 .mv.cur { background: #4b4844; }
 .mv .cls-icon { width: 16px; height: 16px; flex-shrink: 0; }
 .mv .noicon { width: 16px; }
-.mv.c-brilliant { color: #4fd6c5; }
-.mv.c-great { color: #86b2ef; }
-.mv.c-inaccuracy { color: #f0cf5f; }
-.mv.c-mistake { color: #f4a359; }
-.mv.c-miss { color: #f28b7e; }
-.mv.c-blunder { color: #f06a64; }
+.mv.c-brilliant { color: #5cc6ec; }
+.mv.c-great { color: #b0a6f6; }
+.mv.c-inaccuracy { color: #efca6e; }
+.mv.c-mistake { color: #f1a06b; }
+.mv.c-miss { color: #ea8fb3; }
+.mv.c-blunder { color: #e8666e; }
 
 .variation {
   background: #2b2925; border: 1px solid #45423e; border-radius: 8px; padding: 8px 10px;
@@ -352,7 +353,16 @@ body.embedded .topbar { padding-right: 60px; }
 /* loader */
 .loader { padding: 22px; overflow-y: auto; height: 100%; }
 .loader h1 { font-size: 20px; margin: 0 0 4px; }
-.loader .back { margin: -6px 0 14px -8px; }
+/* "Back to the review": the obvious way out of Load game when a review is open. */
+.loader .back {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; margin: 0 0 20px; padding: 12px 14px 13px; font-size: 15px;
+  box-shadow: 0 3px 0 #22211f, inset 0 0 0 1.5px rgba(129, 182, 76, 0.7);
+}
+.loader .back:hover { box-shadow: 0 3px 0 #22211f, inset 0 0 0 1.5px var(--accent); }
+.loader .back .arrow { color: var(--accent); font-size: 18px; line-height: 1; }
+.loader .back .game { color: var(--muted); font-weight: 600; }
+.loader .back .game:not(:empty)::before { content: " · "; }
 .field { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
 .field label { font-weight: 600; }
 .field textarea, .field input {

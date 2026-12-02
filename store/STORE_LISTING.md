@@ -1,7 +1,7 @@
 # Chrome Web Store listing — copy and paste
 
 ## Name
-Free Game Review (Stockfish)
+Free Chess Review (Stockfish)
 
 ## Summary (max 132 characters)
 Free full-game reviews for your finished chess.com games, powered by Stockfish 19 running locally in your browser.
@@ -29,7 +29,7 @@ WHAT YOU GET
 
 HOW TO USE
 1. Open any finished game on chess.com
-2. Click the green "Free Review" button in the bottom-right corner (or the toolbar icon).
+2. Click "Free Review" (with the gold star) under the move list, or the toolbar icon.
    When you finish a game, a "Review this game free" prompt pops up automatically.
 3. The review opens right on top of the page (or in a tab, if you prefer). Step through with the arrow keys
 

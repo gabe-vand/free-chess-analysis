@@ -1,15 +1,15 @@
-// Classification badges: our own simple round icons.
+// Classification badges: our own simple round icons, in our own colour scheme.
 export const COLORS = {
-  brilliant: "#21b8a6",
-  great: "#5a8fd8",
-  best: "#6cb84a",
-  excellent: "#8cc152",
-  good: "#90a37a",
-  book: "#b38b63",
-  inaccuracy: "#e9c03a",
-  mistake: "#ee8a2c",
-  miss: "#ec6a5b",
-  blunder: "#d8413b",
+  brilliant: "#1ba3d6",
+  great: "#8b7cf0",
+  best: "#2fae78",
+  excellent: "#67c29a",
+  good: "#8fa79b",
+  book: "#9a7b63",
+  inaccuracy: "#e3b341",
+  mistake: "#e57a35",
+  miss: "#d9608f",
+  blunder: "#c9343f",
   forced: "#8a8f98",
 };
 

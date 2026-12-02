@@ -919,6 +919,10 @@ function showLoader(err) {
   showView("loader");
   // A review is already open: offer the way back to it.
   $("#loaderBack").hidden = !S.game;
+  if (S.game) {
+    const h = S.game.headers || {};
+    $("#loaderBackGame").textContent = h.White && h.Black ? `${h.White} vs ${h.Black}` : "";
+  }
   const e = $("#loaderError");
   e.hidden = !err;
   e.textContent = err || "";

@@ -1,4 +1,4 @@
-// Builds the Chrome Web Store upload: dist/free-game-review-<version>.zip
+// Builds the Chrome Web Store upload: dist/free-chess-review-<version>.zip
 // Usage: node tools/package.mjs   (or: npm run package)
 import fs from "fs";
 import path from "path";
@@ -28,7 +28,7 @@ if (manifest.description.length > 132) {
 }
 
 fs.mkdirSync(dist, { recursive: true });
-const out = path.join(dist, `free-game-review-${manifest.version}.zip`);
+const out = path.join(dist, `free-chess-review-${manifest.version}.zip`);
 fs.rmSync(out, { force: true });
 // Top-level names (not ".") so entries are stored as "manifest.json", not "./manifest.json".
 const entries = fs.readdirSync(src);
