@@ -12,9 +12,11 @@ const manifest = JSON.parse(fs.readFileSync(path.join(src, "manifest.json"), "ut
 
 // Sanity checks: every file the manifest/pages reference must exist.
 const required = [
-  "background.js", "content/content.js", "content/content.css",
+  "background.js", "content/content.js", "content/content.css", "content/lichess.js", "core/lichess.js",
   "analysis/analysis.html", "analysis/app.js", "engine/stockfish-19-lite-single.js",
   "engine/stockfish-19-lite-single.wasm", "engine/COPYING-stockfish.txt", "data/openings.json",
+  "data/sample-opera-game.pgn", "welcome/welcome.html", "welcome/welcome.css", "welcome/welcome.js",
+  "i18n.js", "_locales/en/messages.json",
   ...Object.values(manifest.icons),
 ];
 const missing = required.filter((f) => !fs.existsSync(path.join(src, f)));
@@ -22,8 +24,28 @@ if (missing.length) {
   console.error("Missing files:", missing.join(", "));
   process.exit(1);
 }
-if (manifest.description.length > 132) {
-  console.error(`manifest description is ${manifest.description.length} chars (store max 132)`);
+// The description is "__MSG_extDescription__": check it in every language (store max 132).
+const localesDir = path.join(src, "_locales");
+const locales = fs.existsSync(localesDir) ? fs.readdirSync(localesDir) : [];
+const msgKey = (v) => (/^__MSG_(\w+)__$/.exec(v || "") || [])[1];
+for (const loc of msgKey(manifest.description) ? locales : [null]) {
+  let desc = manifest.description;
+  if (loc) {
+    const file = path.join(localesDir, loc, "messages.json");
+    const entry = fs.existsSync(file) && JSON.parse(fs.readFileSync(file, "utf8"))[msgKey(desc)];
+    if (!entry) {
+      console.error(`${loc}: no "${msgKey(desc)}" message for the manifest description`);
+      process.exit(1);
+    }
+    desc = entry.message;
+  }
+  if ([...desc].length > 132) {
+    console.error(`manifest description${loc ? ` (${loc})` : ""} is ${[...desc].length} chars (store max 132)`);
+    process.exit(1);
+  }
+}
+if (msgKey(manifest.description) && !locales.includes(manifest.default_locale)) {
+  console.error(`default_locale "${manifest.default_locale}" has no _locales folder`);
   process.exit(1);
 }
 

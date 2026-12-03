@@ -12,41 +12,40 @@
     <div class="brand"><img src="../img/icon48.png" alt="" /><span>Free Chess Review</span></div>
     <div class="src" id="srcInfo"></div>
     <div class="settings">
-      <button class="btn kofi-btn" id="supportBtn" type="button" hidden aria-expanded="false" aria-controls="kofiPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h12.5a.5.5 0 0 1 .5.5V9h1a3 3 0 0 1 0 6h-1.35A6 6 0 0 1 11 19H9a6 6 0 0 1-6-6V8a1 1 0 0 1 1-1Zm13 4v1.9c0 .03 0 .07-.01.1H18a1 1 0 0 0 0-2h-1Zm-6.5 5.2 2.6-2.7a1.5 1.5 0 0 0-2.12-2.12l-.48.49-.48-.49a1.5 1.5 0 0 0-2.12 2.12l2.6 2.7Z"/></svg><span>Support me</span></button>
-      <button class="btn ghost" id="loadBtn" type="button">Load game</button>
+      <button class="btn kofi-btn" id="supportBtn" type="button" hidden aria-expanded="false" aria-controls="kofiPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h12.5a.5.5 0 0 1 .5.5V9h1a3 3 0 0 1 0 6h-1.35A6 6 0 0 1 11 19H9a6 6 0 0 1-6-6V8a1 1 0 0 1 1-1Zm13 4v1.9c0 .03 0 .07-.01.1H18a1 1 0 0 0 0-2h-1Zm-6.5 5.2 2.6-2.7a1.5 1.5 0 0 0-2.12-2.12l-.48.49-.48-.49a1.5 1.5 0 0 0-2.12 2.12l2.6 2.7Z"/></svg><span data-i18n="supportMe">Support me</span></button>
+      <button class="btn ghost" id="loadBtn" type="button" data-i18n="loadGame">Load game</button>
       <div class="menu">
-        <button class="btn ghost" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPop">⚙ Settings</button>
+        <button class="btn ghost" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPop" data-i18n="settings">⚙ Settings</button>
         <div class="settings-pop" id="settingsPop" hidden>
-          <label>Engine depth
+          <label><span data-i18n="settingDepth">Engine depth</span>
             <select id="depth">
-              <option value="12">12 · fast</option>
-              <option value="16">16 · standard</option>
-              <option value="20">20 · deep</option>
+              <option value="12" data-i18n="depthFast">12 · fast</option>
+              <option value="16" data-i18n="depthStandard">16 · standard</option>
+              <option value="20" data-i18n="depthDeep">20 · deep</option>
             </select>
           </label>
-          <label>Look
+          <label><span data-i18n="settingLook">Look</span>
             <select id="themeSel">
-              <option value="chesscom">My chess.com theme</option>
-              <option value="classic">Classic</option>
+              <option value="chesscom" data-i18n="lookChesscom">My chess.com theme</option>
+              <option value="classic" data-i18n="lookClassic">Classic</option>
             </select>
           </label>
-          <label>Open reviews
+          <label><span data-i18n="settingOpen">Open reviews</span>
             <select id="openMode">
-              <option value="overlay">Over the chess.com page</option>
-              <option value="sametab">In the same tab</option>
-              <option value="newtab">In a new tab</option>
+              <option value="overlay" data-i18n="openOverlay">Over the game page</option>
+              <option value="newtab" data-i18n="openNewTab">In a new tab</option>
             </select>
           </label>
-          <label class="check" title="Show a 'Review this game' prompt on chess.com when a game ends">
-            <input type="checkbox" id="autoPopup" /> Prompt me after games
+          <label class="check" title="Show a 'Review this game' prompt on chess.com or Lichess when a game ends" data-i18n-title="tipPrompt">
+            <input type="checkbox" id="autoPopup" /> <span data-i18n="settingPrompt">Prompt me after games</span>
           </label>
-          <label class="check" title="chess.com's move, capture, castle and check sounds while you step through the game">
-            <input type="checkbox" id="moveSounds" /> Move sounds
+          <label class="check" title="chess.com's move, capture, castle and check sounds while you step through the game" data-i18n-title="tipSounds">
+            <input type="checkbox" id="moveSounds" /> <span data-i18n="settingSounds">Move sounds</span>
           </label>
-          <label class="check" title="When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed.">
-            <input type="checkbox" id="preAnalyse" /> Start reviewing as soon as a game ends
+          <label class="check" title="When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed." data-i18n-title="tipPreAnalyse">
+            <input type="checkbox" id="preAnalyse" /> <span data-i18n="settingPreAnalyse">Start reviewing as soon as a game ends</span>
           </label>
-          <a class="support-link" id="supportSettings" target="_blank" rel="noopener" hidden>♥ Support this extension</a>
+          <a class="support-link" id="supportSettings" target="_blank" rel="noopener" hidden data-i18n="supportExtension">♥ Support this extension</a>
         </div>
       </div>
     </div>
@@ -65,20 +64,22 @@
     <aside class="panel">
       <!-- Empty state / loader -->
       <div id="loaderView" class="loader" hidden>
-        <button class="btn back" id="loaderBack" type="button" hidden><span class="arrow">←</span><span>Back to the review<span class="game" id="loaderBackGame"></span></span></button>
-        <h1>Review any chess.com game for free</h1>
-        <p class="muted">Stockfish 19 runs right here in your browser. Nothing is uploaded.</p>
+        <button class="btn back" id="loaderBack" type="button" hidden><span class="arrow">←</span><span><span data-i18n="loaderBack">Back to the review</span><span class="game" id="loaderBackGame"></span></span></button>
+        <h1 data-i18n="loaderTitle">Review any chess.com or Lichess game for free</h1>
+        <p class="muted" data-i18n="loaderSub">Stockfish 19 runs right here in your browser. Nothing is uploaded.</p>
+        <p class="sample-line"><a href="#" id="sampleGame" data-i18n="sampleTry">Try a famous game</a> <span class="muted" data-i18n="sampleDesc">· Morphy's Opera Game, Paris 1858</span></p>
         <div class="field">
-          <label for="pasteBox">chess.com game link or PGN</label>
-          <textarea id="pasteBox" rows="5" placeholder="https://www.chess.com/game/live/123456789&#10;— or paste a PGN —"></textarea>
-          <button class="btn primary" id="pasteGo" type="button">Analyze</button>
+          <label for="pasteBox" data-i18n="pasteLabel">chess.com or Lichess game link, or PGN</label>
+          <textarea id="pasteBox" rows="5" placeholder="https://www.chess.com/game/live/123456789&#10;https://lichess.org/abcd1234&#10;— or paste a PGN —" data-i18n-placeholder="pastePlaceholder"></textarea>
+          <button class="btn primary" id="pasteGo" type="button" data-i18n="analyze">Analyze</button>
         </div>
-        <div class="or"><span>or</span></div>
+        <div class="or"><span data-i18n="or">or</span></div>
         <div class="field">
-          <label for="userBox">Pick from a player's recent games</label>
+          <label for="userBox" data-i18n="pickLabel">Pick from a player's recent games</label>
           <div class="inline">
+            <select id="userSite" aria-label="Site to search" data-i18n-aria-label="siteSearch"><option value="chesscom">chess.com</option><option value="lichess">Lichess</option></select>
             <input id="userBox" type="text" placeholder="chess.com username" autocomplete="off" />
-            <button class="btn" id="userGo" type="button">Find games</button>
+            <button class="btn" id="userGo" type="button" data-i18n="findGames">Find games</button>
           </div>
           <ul class="recent" id="recentList"></ul>
         </div>
@@ -91,10 +92,16 @@
           <div class="bar"><i></i></div>
           <span class="ptext"></span>
         </div>
-        <div class="graph" id="graph" title="Click to jump to a move"></div>
+        <div class="rate-bar" id="rateBar" role="status" hidden>
+          <span class="rate-star" aria-hidden="true">★</span>
+          <span class="rate-text" data-i18n="rateText">Enjoying Free Chess Review? A rating helps other players find it.</span>
+          <button class="btn primary" id="rateYes" type="button" data-i18n="rateYes">Rate it</button>
+          <button class="btn ghost" id="rateNo" type="button" data-i18n="notNow">Not now</button>
+        </div>
+        <div class="graph" id="graph" title="Click to jump to a move" data-i18n-title="graphTitle"></div>
         <nav class="tabs">
-          <button type="button" data-tab="report" class="active">Report</button>
-          <button type="button" data-tab="moves">Moves</button>
+          <button type="button" data-tab="report" class="active" data-i18n="tabReport">Report</button>
+          <button type="button" data-tab="moves" data-i18n="tabMoves">Moves</button>
         </nav>
 
         <div class="tab" id="tab-report">
@@ -107,7 +114,7 @@
           </div>
           <!-- Always visible, however tall the report is. -->
           <div class="tab-foot">
-            <button class="btn primary wide" id="startReview" type="button">Start review →</button>
+            <button class="btn primary wide" id="startReview" type="button" data-i18n="startReview">Start review →</button>
           </div>
         </div>
 
@@ -118,18 +125,18 @@
         </div>
 
         <div class="controls">
-          <button type="button" id="navStart" title="Start (Home)">⏮</button>
-          <button type="button" id="navPrev" title="Previous (←)">◀</button>
-          <button type="button" id="navNext" title="Next (→)">▶</button>
-          <button type="button" id="navEnd" title="End (End)">⏭</button>
+          <button type="button" id="navStart" title="Start (Home)" data-i18n-title="navStart">⏮</button>
+          <button type="button" id="navPrev" title="Previous (←)" data-i18n-title="navPrev">◀</button>
+          <button type="button" id="navNext" title="Next (→)" data-i18n-title="navNext">▶</button>
+          <button type="button" id="navEnd" title="End (End)" data-i18n-title="navEnd">⏭</button>
           <span class="sep"></span>
-          <button type="button" id="keyPrev" title="Previous key moment (P)">◁ ★</button>
-          <button type="button" id="keyNext" title="Next key moment (N)">★ ▷</button>
+          <button type="button" id="keyPrev" title="Previous key moment (P)" data-i18n-title="keyPrev">◁ ★</button>
+          <button type="button" id="keyNext" title="Next key moment (N)" data-i18n-title="keyNext">★ ▷</button>
           <span class="sep"></span>
-          <button type="button" id="flipBtn" title="Flip board (F)">⇅</button>
+          <button type="button" id="flipBtn" title="Flip board (F)" data-i18n-title="flipBoard">⇅</button>
         </div>
         <div class="bestbar">
-          <button type="button" id="arrowBtn" class="toggle" aria-pressed="false" title="Show the engine's best move for this turn in place of the move played (B)">
+          <button type="button" id="arrowBtn" class="toggle" aria-pressed="false" title="Show the engine's best move for this turn in place of the move played (B)" data-i18n-title="bestTitle">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Zm-2 18h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2Z"/></svg>
             <span id="bestLabel">Show best move</span>
           </button>
@@ -141,15 +148,15 @@
   <!-- Ko-fi's donation form in a floating panel, like Ko-fi's own floating-chat widget
        (their script can't run in an extension, so the panel is built here). -->
   <div class="kofi-panel" id="kofiPanel" hidden>
-    <div class="kofi-head"><span>Support Free Chess Review</span>
-      <button type="button" class="kofi-x" id="kofiClose" aria-label="Close">&times;</button></div>
-    <iframe id="kofiFrame" title="Support on Ko-fi" allow="payment"></iframe>
+    <div class="kofi-head"><span data-i18n="kofiHead">Support Free Chess Review</span>
+      <button type="button" class="kofi-x" id="kofiClose" aria-label="Close" data-i18n-aria-label="close">&times;</button></div>
+    <iframe id="kofiFrame" title="Support on Ko-fi" allow="payment" data-i18n-title="kofiFrame"></iframe>
   </div>
 
   <footer class="credits">
-    Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPLv3) ·
-    Pieces: cburnett (CC BY-SA 3.0) · Openings: lichess-org/chess-openings (CC0) ·
-    Not affiliated with chess.com.<span id="supportFooter" hidden> · <a class="support-link" target="_blank" rel="noopener">♥ Support</a></span>
+    <span data-i18n="creditEngine">Engine:</span> <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPLv3) ·
+    <span data-i18n="creditPieces">Pieces:</span> cburnett (CC BY-SA 3.0) · <span data-i18n="creditOpenings">Openings:</span> lichess-org/chess-openings (CC0) ·
+    <span data-i18n="notAffiliated">Not affiliated with chess.com.</span><span id="supportFooter" hidden> · <a class="support-link" target="_blank" rel="noopener" data-i18n="support">♥ Support</a></span>
   </footer>
 
   <script src="../support.js"></script>

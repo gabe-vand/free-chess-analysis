@@ -1,0 +1,885 @@
+{
+  "langCode": {
+    "message": "pt-BR"
+  },
+  "extName": {
+    "message": "Free Chess Review: análise de partidas ilimitada com Stockfish"
+  },
+  "extShortName": {
+    "message": "Free Chess Review"
+  },
+  "extDescription": {
+    "message": "Análises grátis e ilimitadas de partidas do chess.com. Stockfish 19 no seu navegador: precisão, rating da partida e cada lance."
+  },
+  "actionTitle": {
+    "message": "Configurações do Free Chess Review"
+  },
+  "supportExtension": {
+    "message": "♥ Apoie esta extensão"
+  },
+  "support": {
+    "message": "♥ Apoiar"
+  },
+  "supportMe": {
+    "message": "Me apoie"
+  },
+  "btnFreeReview": {
+    "message": "Análise grátis"
+  },
+  "popupOpenTab": {
+    "message": "Abrir esta análise em uma nova aba"
+  },
+  "popupHint": {
+    "message": "Abra uma partida terminada no chess.com ou no Lichess e clique em <b>Análise grátis</b>, abaixo dos lances."
+  },
+  "popupGameNotOver": {
+    "message": "A análise abre quando a partida terminar."
+  },
+  "popupLoadOther": {
+    "message": "Cole um PGN ou encontre as partidas de um jogador"
+  },
+  "settingDepth": {
+    "message": "Profundidade do motor"
+  },
+  "depthFast": {
+    "message": "12 · rápida"
+  },
+  "depthStandard": {
+    "message": "16 · padrão"
+  },
+  "depthDeep": {
+    "message": "20 · profunda"
+  },
+  "settingLook": {
+    "message": "Aparência"
+  },
+  "lookBothSites": {
+    "message": "Meu tema do chess.com / Lichess"
+  },
+  "lookClassic": {
+    "message": "Clássico"
+  },
+  "lookChesscom": {
+    "message": "Meu tema do chess.com"
+  },
+  "lookChesscomVisit": {
+    "message": "Meu tema do chess.com (visite o chess.com antes)"
+  },
+  "lookLichess": {
+    "message": "Meu tema do Lichess"
+  },
+  "lookLichessVisit": {
+    "message": "Meu tema do Lichess (visite o lichess.org antes)"
+  },
+  "settingOpen": {
+    "message": "Abrir as análises"
+  },
+  "openOverlay": {
+    "message": "Sobre a página da partida"
+  },
+  "openNewTab": {
+    "message": "Em uma nova aba"
+  },
+  "settingPrompt": {
+    "message": "Me avisar depois das partidas"
+  },
+  "settingSounds": {
+    "message": "Sons dos lances"
+  },
+  "settingPreAnalyse": {
+    "message": "Começar a análise assim que a partida terminar"
+  },
+  "tipPrompt": {
+    "message": "Mostrar um aviso para analisar a partida no chess.com ou no Lichess quando ela terminar"
+  },
+  "tipSounds": {
+    "message": "Os sons do chess.com para lances, capturas, roques e xeques enquanto você percorre a partida"
+  },
+  "tipPreAnalyse": {
+    "message": "Quando uma partida que você jogou ou assistiu termina, a análise começa em segundo plano e fica pronta quando você abrir. Só partidas terminadas são analisadas."
+  },
+  "welcomeTitle": {
+    "message": "Boas-vindas ao Free Chess Review"
+  },
+  "welcomeThanks": {
+    "message": "Obrigado por instalar"
+  },
+  "welcomeReady": {
+    "message": "O Free Chess Review está pronto"
+  },
+  "welcomeLead": {
+    "message": "Análises de partidas ilimitadas com o Stockfish 19, rodando aqui mesmo no seu navegador. Sem conta, sem limite diário, nada é enviado. Funciona no chess.com e no Lichess."
+  },
+  "step1Title": {
+    "message": "Termine uma partida"
+  },
+  "step1Text": {
+    "message": "Jogue no chess.com ou no Lichess, ou abra qualquer partida que já terminou."
+  },
+  "step2Title": {
+    "message": "Clique em <span class=\"gold\">★</span> Análise grátis"
+  },
+  "step2Text": {
+    "message": "Ele fica abaixo da lista de lances. A análise abre por cima da própria página."
+  },
+  "step3Title": {
+    "message": "Percorra lance a lance"
+  },
+  "step3Text": {
+    "message": "Use ← e → para percorrer cada lance, de Brilhante a Erro grave, com o melhor lance indicado."
+  },
+  "ctaSample": {
+    "message": "Experimente agora com uma partida famosa"
+  },
+  "ctaOpenChess": {
+    "message": "Abrir o chess.com"
+  },
+  "ctaNote": {
+    "message": "A partida de exemplo é a Partida da Ópera de Morphy (Paris, 1858), uma das mais famosas da história."
+  },
+  "welcomeFairPlay": {
+    "message": "<strong>Fair play:</strong> o botão Análise grátis só aparece em partidas terminadas. Partidas em andamento nunca são analisadas."
+  },
+  "welcomeFoot": {
+    "message": "As configurações ficam no ícone da barra de ferramentas. Você também pode colar um PGN na página de análise (Carregar partida). Grátis e de código aberto (GPLv3). Sem vínculo com o chess.com ou o Lichess."
+  },
+  "loadGame": {
+    "message": "Carregar partida"
+  },
+  "settings": {
+    "message": "⚙ Configurações"
+  },
+  "loaderBack": {
+    "message": "Voltar à análise"
+  },
+  "loaderTitle": {
+    "message": "Analise de graça qualquer partida do chess.com ou do Lichess"
+  },
+  "loaderSub": {
+    "message": "O Stockfish 19 roda aqui mesmo no seu navegador. Nada é enviado."
+  },
+  "sampleTry": {
+    "message": "Experimente uma partida famosa"
+  },
+  "sampleDesc": {
+    "message": "· Partida da Ópera de Morphy, Paris 1858"
+  },
+  "pasteLabel": {
+    "message": "Link de uma partida do chess.com ou do Lichess, ou PGN"
+  },
+  "pastePlaceholder": {
+    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— ou cole um PGN —"
+  },
+  "analyze": {
+    "message": "Analisar"
+  },
+  "or": {
+    "message": "ou"
+  },
+  "pickLabel": {
+    "message": "Escolha entre as partidas recentes de um jogador"
+  },
+  "siteSearch": {
+    "message": "Site onde buscar"
+  },
+  "userChesscom": {
+    "message": "usuário do chess.com"
+  },
+  "userLichess": {
+    "message": "usuário do Lichess"
+  },
+  "findGames": {
+    "message": "Buscar partidas"
+  },
+  "rateText": {
+    "message": "Está gostando do Free Chess Review? Uma avaliação ajuda outros jogadores a encontrá-lo."
+  },
+  "rateYes": {
+    "message": "Avaliar"
+  },
+  "notNow": {
+    "message": "Agora não"
+  },
+  "graphTitle": {
+    "message": "Clique para ir a um lance"
+  },
+  "tabReport": {
+    "message": "Relatório"
+  },
+  "tabMoves": {
+    "message": "Lances"
+  },
+  "startReview": {
+    "message": "Começar a análise →"
+  },
+  "navStart": {
+    "message": "Início (Home)"
+  },
+  "navPrev": {
+    "message": "Anterior (←)"
+  },
+  "navNext": {
+    "message": "Próximo (→)"
+  },
+  "navEnd": {
+    "message": "Fim (End)"
+  },
+  "keyPrev": {
+    "message": "Momento-chave anterior (P)"
+  },
+  "keyNext": {
+    "message": "Próximo momento-chave (N)"
+  },
+  "flipBoard": {
+    "message": "Girar o tabuleiro (F)"
+  },
+  "bestTitle": {
+    "message": "Mostrar o melhor lance do motor neste turno no lugar do lance jogado (B)"
+  },
+  "showBest": {
+    "message": "Ver o melhor lance"
+  },
+  "kofiHead": {
+    "message": "Apoie o Free Chess Review"
+  },
+  "close": {
+    "message": "Fechar"
+  },
+  "kofiFrame": {
+    "message": "Apoiar no Ko-fi"
+  },
+  "creditEngine": {
+    "message": "Motor:"
+  },
+  "creditPieces": {
+    "message": "Peças:"
+  },
+  "creditOpenings": {
+    "message": "Aberturas:"
+  },
+  "notAffiliated": {
+    "message": "Sem vínculo com o chess.com."
+  },
+  "bestHiddenRetry": {
+    "message": "Melhor lance oculto enquanto você tenta"
+  },
+  "bestBackToCompare": {
+    "message": "Melhor lance: volte à partida para comparar"
+  },
+  "bestAnalysing": {
+    "message": "Melhor lance: analisando…"
+  },
+  "bestIsBook": {
+    "message": "$MOVE$ é um lance de teoria",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasBest": {
+    "message": "$MOVE$ era o melhor lance",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasPlayed": {
+    "message": "O melhor era $BEST$ $SCORE$ · você jogou $MOVE$",
+    "placeholders": {
+      "best": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      },
+      "move": {
+        "content": "$3"
+      }
+    }
+  },
+  "white": {
+    "message": "Brancas"
+  },
+  "black": {
+    "message": "Pretas"
+  },
+  "accuracy": {
+    "message": "Precisão"
+  },
+  "cls_brilliant": {
+    "message": "Brilhante"
+  },
+  "cls_great": {
+    "message": "Ótimo lance"
+  },
+  "cls_best": {
+    "message": "Melhor lance"
+  },
+  "cls_excellent": {
+    "message": "Excelente"
+  },
+  "cls_good": {
+    "message": "Bom"
+  },
+  "cls_book": {
+    "message": "Teoria"
+  },
+  "cls_inaccuracy": {
+    "message": "Imprecisão"
+  },
+  "cls_mistake": {
+    "message": "Erro"
+  },
+  "cls_miss": {
+    "message": "Chance perdida"
+  },
+  "cls_blunder": {
+    "message": "Erro grave"
+  },
+  "cls_forced": {
+    "message": "Forçado"
+  },
+  "phrase_brilliant": {
+    "message": "$MOVE$ é brilhante!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_great": {
+    "message": "$MOVE$ é um ótimo lance!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_best": {
+    "message": "$MOVE$ é o melhor lance",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_excellent": {
+    "message": "$MOVE$ é excelente",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_good": {
+    "message": "$MOVE$ é bom",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_book": {
+    "message": "$MOVE$ é um lance de teoria",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_inaccuracy": {
+    "message": "$MOVE$ é uma imprecisão",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_mistake": {
+    "message": "$MOVE$ é um erro",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_miss": {
+    "message": "$MOVE$ é uma chance perdida",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_blunder": {
+    "message": "$MOVE$ é um erro grave",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_forced": {
+    "message": "$MOVE$ é o único lance legal",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "exploringLine": {
+    "message": "Explorando uma variante"
+  },
+  "backToGame": {
+    "message": "↩ Voltar à partida"
+  },
+  "startingPosition": {
+    "message": "Posição inicial"
+  },
+  "openingIs": {
+    "message": "Abertura: $OPENING$",
+    "placeholders": {
+      "opening": {
+        "content": "$1"
+      }
+    }
+  },
+  "startHint": {
+    "message": "Use → ou clique em um lance para percorrer a partida. Arraste as peças para testar suas próprias ideias."
+  },
+  "analyzing": {
+    "message": "Analisando…"
+  },
+  "knownTheory": {
+    "message": "Teoria de abertura conhecida."
+  },
+  "bestWasScore": {
+    "message": "O melhor era $MOVE$ ($SCORE$).",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      }
+    }
+  },
+  "bestWasMove": {
+    "message": "O melhor era $MOVE$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "showBestLine": {
+    "message": "Ver a melhor variante"
+  },
+  "showThreat": {
+    "message": "Ver a ameaça"
+  },
+  "threatTitle": {
+    "message": "Jogar a melhor resposta do adversário"
+  },
+  "linesHidden": {
+    "message": "As variantes do motor ficam ocultas enquanto você resolve."
+  },
+  "engineThinking": {
+    "message": "O motor está pensando…"
+  },
+  "waitingEngine": {
+    "message": "Aguardando o motor…"
+  },
+  "gameOverResult": {
+    "message": "Fim de partida: $RESULT$",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      }
+    }
+  },
+  "lineTitle": {
+    "message": "Clique para jogar esta variante no tabuleiro"
+  },
+  "gameRating": {
+    "message": "Rating da partida"
+  },
+  "gameRatingTip": {
+    "message": "O nível em que este jogador jogou nesta partida, em pontos de rating: o rating dele, ajustado para cima ou para baixo conforme seus lances se comparam com os do adversário e com o que é típico neste confronto. Uma única partida não muda muito o valor: a forma do dia varia pouco. Sem ratings na partida, é uma estimativa aproximada só pelos lances."
+  },
+  "refiningTip": {
+    "message": " Ainda refinando na profundidade total: pode variar algumas dezenas de pontos."
+  },
+  "progressFull": {
+    "message": "Analisando com o Stockfish 19 · $DONE$ / $TOTAL$ posições · profundidade $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "progressQuick": {
+    "message": "Análise rápida · $DONE$ / $TOTAL$ posições",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressRefine": {
+    "message": "Refinando · $DONE$ / $TOTAL$ posições · profundidade $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "noMoves": {
+    "message": "Esta partida não tem lances para analisar."
+  },
+  "startingEngine": {
+    "message": "Iniciando o Stockfish…"
+  },
+  "engineFailed": {
+    "message": "Não foi possível iniciar o motor: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "viewOn": {
+    "message": "Ver no $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "daily": {
+    "message": "Diária"
+  },
+  "vsPlayers": {
+    "message": "$WHITE$ x $BLACK$",
+    "placeholders": {
+      "white": {
+        "content": "$1"
+      },
+      "black": {
+        "content": "$2"
+      }
+    }
+  },
+  "vs": {
+    "message": "x"
+  },
+  "errNoGame": {
+    "message": "Abra uma partida terminada no chess.com ou no Lichess, ou cole o PGN da partida."
+  },
+  "errNotLichess": {
+    "message": "Isso não parece um link de partida do Lichess."
+  },
+  "errNotLink": {
+    "message": "Isso não parece um link de partida do chess.com ou do Lichess."
+  },
+  "errNoMoves": {
+    "message": "Não foi possível ler nenhum lance desse PGN."
+  },
+  "errSample": {
+    "message": "Não foi possível carregar a partida de exemplo."
+  },
+  "loading": {
+    "message": "Carregando…"
+  },
+  "noRecent": {
+    "message": "Nenhuma partida padrão recente encontrada."
+  },
+  "keyMoments": {
+    "message": "Momentos-chave"
+  },
+  "learnFrom": {
+    "message": "↻ Aprenda com os erros de $NAME$ ($COUNT$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "phase_opening": {
+    "message": "Abertura"
+  },
+  "phase_middlegame": {
+    "message": "Meio-jogo"
+  },
+  "phase_endgame": {
+    "message": "Final"
+  },
+  "phaseTitle": {
+    "message": "$PCT$% em $COUNT$ lances",
+    "placeholders": {
+      "pct": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "hint_p": {
+    "message": "Dica: olhe o seu peão em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_n": {
+    "message": "Dica: olhe o seu cavalo em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_b": {
+    "message": "Dica: olhe o seu bispo em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_r": {
+    "message": "Dica: olhe a sua torre em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_q": {
+    "message": "Dica: olhe a sua dama em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_k": {
+    "message": "Dica: olhe o seu rei em $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryExact": {
+    "message": "Exatamente o que o motor queria."
+  },
+  "retryKeeps": {
+    "message": "Não é a primeira opção do motor, mas mantém a vantagem."
+  },
+  "nextMistake": {
+    "message": "Próximo erro →"
+  },
+  "done": {
+    "message": "Concluir"
+  },
+  "seeLine": {
+    "message": "Ver a variante"
+  },
+  "findBetter": {
+    "message": "Encontre um lance melhor para as $SIDE$",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_inaccuracy": {
+    "message": "Na partida, $MOVE$ foi uma imprecisão.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_mistake": {
+    "message": "Na partida, $MOVE$ foi um erro.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_miss": {
+    "message": "Na partida, $MOVE$ foi uma chance perdida.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_blunder": {
+    "message": "Na partida, $MOVE$ foi um erro grave.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWasOther": {
+    "message": "Na partida, $MOVE$ foi: $LABEL$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "label": {
+        "content": "$2"
+      }
+    }
+  },
+  "checking": {
+    "message": "Verificando $MOVE$…",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnHint": {
+    "message": "Dica"
+  },
+  "showAnswer": {
+    "message": "Ver a resposta"
+  },
+  "skip": {
+    "message": "Pular"
+  },
+  "exit": {
+    "message": "Sair"
+  },
+  "retryGameMove": {
+    "message": "Esse é o lance da partida. Procure algo melhor."
+  },
+  "retryNotGood": {
+    "message": "$MOVE$ não é bom o suficiente.$WHY$ Tente de novo.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "why": {
+        "content": "$2"
+      }
+    }
+  },
+  "nativeTitle": {
+    "message": "Extensão Free Chess Review: análise completa com Stockfish no seu computador"
+  },
+  "closeReviewTip": {
+    "message": "Fechar a análise (Esc)"
+  },
+  "closeReview": {
+    "message": "Fechar a análise"
+  },
+  "reviewThisGame": {
+    "message": "Analisar esta partida"
+  },
+  "gameOverTitle": {
+    "message": "Fim de partida"
+  },
+  "popupBy": {
+    "message": "Free Chess Review · Stockfish no seu computador"
+  },
+  "dontShow": {
+    "message": "Não mostrar depois das partidas"
+  },
+  "popupDefault": {
+    "message": "Veja sua precisão, seus melhores lances e seus erros."
+  },
+  "liAborted": {
+    "message": "Partida abortada"
+  },
+  "liWon": {
+    "message": "Vitória: $WHO$",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonMate": {
+    "message": "Vitória: $WHO$ (xeque-mate)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonResign": {
+    "message": "Vitória: $WHO$ (desistência)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonTime": {
+    "message": "Vitória: $WHO$ (tempo)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonAbandon": {
+    "message": "Vitória: $WHO$ (abandono)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonCheat": {
+    "message": "Vitória: $WHO$ (violação de fair play)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liDraw": {
+    "message": "Empate"
+  },
+  "liStalemate": {
+    "message": "Empate por afogamento"
+  },
+  "liStockfishLevel": {
+    "message": "Stockfish nível $LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  }
+}

@@ -11,44 +11,44 @@
     <span>Free Chess Review</span>
   </header>
 
-  <button id="openTab" class="open-tab" type="button" hidden>Open this review in a new tab</button>
+  <button id="openTab" class="open-tab" type="button" hidden data-i18n="popupOpenTab">Open this review in a new tab</button>
 
-  <p class="hint" id="hint">
-    Open a finished game on chess.com and click <b>Free Review</b> under the moves.
+  <p class="hint" id="hint" data-i18n-html="popupHint">
+    Open a finished game on chess.com or Lichess and click <b>Free Review</b> under the moves.
   </p>
 
   <section class="settings">
-    <label>Engine depth
+    <label><span data-i18n="settingDepth">Engine depth</span>
       <select id="depth">
-        <option value="12">12 · fast</option>
-        <option value="16">16 · standard</option>
-        <option value="20">20 · deep</option>
+        <option value="12" data-i18n="depthFast">12 · fast</option>
+        <option value="16" data-i18n="depthStandard">16 · standard</option>
+        <option value="20" data-i18n="depthDeep">20 · deep</option>
       </select>
     </label>
-    <label>Look
+    <label><span data-i18n="settingLook">Look</span>
       <select id="themeMode">
-        <option value="chesscom">My chess.com theme</option>
-        <option value="classic">Classic</option>
+        <option value="chesscom" data-i18n="lookBothSites">My chess.com / Lichess theme</option>
+        <option value="classic" data-i18n="lookClassic">Classic</option>
       </select>
     </label>
-    <label>Open reviews
+    <label><span data-i18n="settingOpen">Open reviews</span>
       <select id="openMode">
-        <option value="overlay">Over the chess.com page</option>
-        <option value="sametab">In the same tab</option>
-        <option value="newtab">In a new tab</option>
+        <option value="overlay" data-i18n="openOverlay">Over the game page</option>
+        <option value="newtab" data-i18n="openNewTab">In a new tab</option>
       </select>
     </label>
-    <label class="check"><input type="checkbox" id="autoPopup" /> Prompt me after games</label>
-    <label class="check"><input type="checkbox" id="sounds" /> Move sounds</label>
-    <label class="check"><input type="checkbox" id="preAnalyse" /> Start reviewing as soon as a game ends</label>
+    <label class="check"><input type="checkbox" id="autoPopup" /> <span data-i18n="settingPrompt">Prompt me after games</span></label>
+    <label class="check"><input type="checkbox" id="sounds" /> <span data-i18n="settingSounds">Move sounds</span></label>
+    <label class="check"><input type="checkbox" id="preAnalyse" /> <span data-i18n="settingPreAnalyse">Start reviewing as soon as a game ends</span></label>
   </section>
 
   <footer>
-    <a href="#" id="loadOther">Paste a PGN or find a player's games</a>
-    <a href="#" id="support" class="support" hidden>♥ Support</a>
+    <a href="#" id="loadOther" data-i18n="popupLoadOther">Paste a PGN or find a player's games</a>
+    <a href="#" id="support" class="support" hidden data-i18n="support">♥ Support</a>
   </footer>
 
   <script src="../support.js"></script>
   <script src="popup.js"></script>
+  <script type="module" src="../i18n.js"></script>
 </body>
 </html>

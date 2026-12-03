@@ -5,7 +5,16 @@ import { createWorkerEngine } from "../core/engine.js";
 import { gameFromPgn, uciLineToSan } from "../core/game.js";
 import { evaluateGame, classifyGame, summarize, makeBook, ANALYSIS_VERSION } from "../core/analyzer.js";
 import { LABELS, CLASSES, winProb, terminalEval, evalFromEngine, blendAccuracy } from "../core/classify.js";
+import { coachComment, describeMove } from "../core/coach.js";
 import { parseGameUrl, fetchGame, recentGames, gameFromArchive } from "../core/chesscom.js";
+import { parseLichessUrl, fetchLichessGame, recentLichessGames, gameFromLichessJson } from "../core/lichess.js";
+import { t } from "../i18n.js"; // also translates the page's static text (data-i18n)
+
+// Move classes in the UI language (LABELS in core/classify.js is the English original).
+const clsLabel = (cls) => t("cls_" + cls);
+// The coach's explanations (core/coach.js) are English only. They're shown as they are in every
+// language, but only spliced into a sentence of the UI's own when the UI is English too.
+const UI_ENGLISH = /^en\b/.test(t("langCode"));
 
 const ENGINE_URL = new URL("../engine/stockfish-19-lite-single.js", import.meta.url).href;
 const $ = (sel) => document.querySelector(sel);
@@ -94,6 +103,8 @@ const S = {
   liveToken: 0,
   flipped: false,
   me: null,          // the user's chess.com username, when known
+  meLichess: null,   // the user's Lichess username, when known
+  site: "chesscom",  // the game's site, for the board theme: "chesscom" | "lichess"
   orientHint: null,  // "w"/"b": which side to show at the bottom if the user isn't in the game
   left: "w",         // which player's column comes first (left) in the report: the user's
   peek: null,        // { k }: showing the engine's best move instead of the game's move k
@@ -130,7 +141,10 @@ async function getMainEngine() {
   return mainEngine;
 }
 async function getLiveEngine() {
-  if (!liveEngine) liveEngine = createWorkerEngine(ENGINE_URL, { hash: 32 });
+  if (!liveEngine) {
+    liveEngine = createWorkerEngine(ENGINE_URL, { hash: 32 });
+    liveEngine.catch(() => (liveEngine = null));
+  }
   return liveEngine;
 }
 async function getBook() {
@@ -231,6 +245,12 @@ function renderBoard(animate) {
         if (shouldShowBest && r.best && r.best !== ply.uci) {
           st.arrows.push({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), kind: "best" });
         }
+        // The coach's arrows: the tactic the move made (fork targets, pins…) or the reply it allows.
+        const c = !v && coachFor(k);
+        if (c) {
+          const seen = new Set(st.arrows.map((a) => a.from + a.to));
+          for (const a of c.arrows) if (!seen.has(a.from + a.to)) { seen.add(a.from + a.to); st.arrows.push(a); }
+        }
       }
     }
   }
@@ -280,23 +300,23 @@ function renderBestButton() {
     btn.setAttribute("aria-pressed", String(on));
     label.innerHTML = html;
   };
-  if (S.retry) return set("Best move hidden while you retry", { disabled: true });
-  if (S.variation) return set("Best move: back to the game to compare", { disabled: true });
+  if (S.retry) return set(esc(t("bestHiddenRetry")), { disabled: true });
+  if (S.variation) return set(esc(t("bestBackToCompare")), { disabled: true });
   const k = S.cur;
-  if (k <= 0) return set("Show best move", { disabled: true });
+  if (k <= 0) return set(esc(t("showBest")), { disabled: true });
   const ply = S.game.plies[k - 1];
   const r = S.results[k - 1];
   const best = bestForPly(k);
-  if (!best) return set("Best move: analysing…", { disabled: true });
-  if (r && r.cls === "book") return set(`<b>${esc(ply.san)}</b> is a book move`, { disabled: true });
-  if (best.uci === ply.uci) return set(`<b>${esc(ply.san)}</b> was the best move`, { disabled: true });
+  if (!best) return set(esc(t("bestAnalysing")), { disabled: true });
+  if (r && r.cls === "book") return set(t("bestIsBook", `<b>${esc(ply.san)}</b>`), { disabled: true });
+  if (best.uci === ply.uci) return set(t("bestWasBest", `<b>${esc(ply.san)}</b>`), { disabled: true });
   if (peekMove()) {
     return set(
-      `Best was <b>${esc(best.san)}</b> <span class="best-score">${esc(fmtScore(best.line))}</span> · you played <b>${esc(ply.san)}</b>`,
+      t("bestWasPlayed", `<b>${esc(best.san)}</b>`, `<span class="best-score">${esc(fmtScore(best.line))}</span>`, `<b>${esc(ply.san)}</b>`),
       { on: true }
     );
   }
-  set("Show best move");
+  set(esc(t("showBest")));
 }
 
 /** Toggle between the game move and the engine's best move, animating the piece each way. */
@@ -341,23 +361,20 @@ function renderPlayers() {
   const acc = S.summary && S.summary.accuracy;
   const res = h.Result && h.Result !== "*" ? h.Result : "";
   const mk = (color) => {
-    const name = color === "w" ? h.White || "White" : h.Black || "Black";
+    const name = color === "w" ? h.White || t("white") : h.Black || t("black");
     const elo = color === "w" ? h.WhiteElo : h.BlackElo;
     const a = acc ? acc[color] : null;
     const score = res ? (color === "w" ? res.split("-")[0] : res.split("-")[1]) : "";
     return `<span class="swatch ${color}"></span><span>${esc(name)}</span>${elo ? `<span class="rating">(${esc(elo)})</span>` : ""}
       ${score ? `<span class="result">${esc(score.replace("1/2", "½"))}</span>` : ""}
-      ${a != null ? `<span class="accchip" title="Accuracy">${a.toFixed(1)}%</span>` : ""}`;
+      ${a != null ? `<span class="accchip" title="${esc(t("accuracy"))}">${a.toFixed(1)}%</span>` : ""}`;
   };
   $("#pTop").innerHTML = mk(S.flipped ? "w" : "b");
   $("#pBottom").innerHTML = mk(S.flipped ? "b" : "w");
 }
 
-const PHRASE = {
-  brilliant: "is brilliant!", great: "is a great move!", best: "is the best move", excellent: "is excellent",
-  good: "is good", book: "is a book move", inaccuracy: "is an inaccuracy", mistake: "is a mistake",
-  miss: "is a miss", blunder: "is a blunder", forced: "is the only legal move",
-};
+// "<b>12. Nf3</b> is brilliant!" and so on, in the UI language (moveHtml: the move, as HTML).
+const PHRASE = (cls, moveHtml) => t("phrase_" + cls, moveHtml);
 
 function renderCoach() {
   const el = $("#coach");
@@ -372,74 +389,115 @@ function renderCoach() {
         return `<span class="vm${i === v.idx - 1 ? " cur" : ""}" data-vi="${i + 1}">${num}${esc(m.san)}</span>`;
       })
       .join(" ");
+    const last = v.moves[v.idx - 1];
+    const prevFen = v.idx > 1 ? v.moves[v.idx - 2].fen : mainFen(v.baseCur);
+    const said = describeCached(prevFen, last.uci);
     el.innerHTML = `
-      <div class="head"><b>Exploring a line</b>
+      <div class="head"><b>${esc(t("exploringLine"))}</b>
         <span class="score ${whiteBetter(ev) ? "white" : ""}">${fmtScore(ev)}</span></div>
       <div class="detail variation">${moves}</div>
-      <div class="actions"><button class="btn" id="backToGame" type="button">↩ Back to game</button></div>`;
+      ${said ? `<div class="detail coach-note">${said}</div>` : ""}
+      <div class="actions"><button class="btn" id="backToGame" type="button">${esc(t("backToGame"))}</button></div>`;
     el.querySelector("#backToGame").onclick = () => exitVariation();
     el.querySelectorAll(".vm").forEach((n) => (n.onclick = () => { v.idx = +n.dataset.vi; onNodeChange(false); }));
     return;
   }
   const k = S.cur;
   if (k === 0) {
-    el.innerHTML = `<div class="head"><b>Starting position</b></div>
-      <div class="detail">${S.opening ? `Opening: <b>${esc(S.opening.name)}</b> (${esc(S.opening.eco)})` : "Use → or click a move to walk through the game. Drag pieces to try your own ideas."}</div>`;
+    el.innerHTML = `<div class="head"><b>${esc(t("startingPosition"))}</b></div>
+      <div class="detail">${S.opening ? t("openingIs", `<b>${esc(S.opening.name)}</b> (${esc(S.opening.eco)})`) : esc(t("startHint"))}</div>`;
     return;
   }
   const ply = S.game.plies[k - 1];
   const r = S.results[k - 1];
   const num = ply.color === "w" ? `${ply.moveNumber}.` : `${ply.moveNumber}…`;
   if (!r) {
-    el.innerHTML = `<div class="head"><b>${num} ${esc(ply.san)}</b><span class="score">…</span></div><div class="detail muted">Analyzing…</div>`;
+    el.innerHTML = `<div class="head"><b>${num} ${esc(ply.san)}</b><span class="score">…</span></div><div class="detail muted">${esc(t("analyzing"))}</div>`;
     return;
   }
   const after = S.evals[k];
   const before = S.evals[k - 1];
-  let detail = "";
-  const bestSan = uciToSan(ply.fenBefore, r.best);
   const notTop = !["best", "brilliant", "great", "book", "forced"].includes(r.cls);
+  const c = coachFor(k);
+  const parts = [];
   if (r.cls === "book") {
     const nm = S.book && S.book.name(ply.fenAfter);
-    detail = nm ? `${esc(nm[1])} (${esc(nm[0])})` : "Known opening theory.";
-  } else if (r.cls === "brilliant") {
-    detail = `A strong sacrifice: it gives up material, and it's the right call.`;
-  } else if (r.cls === "great") {
-    detail = `The only good move here. Every other option was much worse.`;
-  } else if (r.cls === "miss") {
-    detail = `Your opponent just made a mistake, and this lets them off the hook.`;
+    parts.push(nm ? `${esc(nm[1])} (${esc(nm[0])})` : esc(t("knownTheory")));
   }
-  if (notTop && bestSan) {
+  if (c) parts.push(...c.sentences);
+  if (notTop && r.best && !(c && c.sentences.some((t) => /Best was|would have punished/.test(t)))) {
+    const bestSan = uciToSan(ply.fenBefore, r.best);
     const bestLine = before && before.lines && before.lines[0];
-    detail += `${detail ? "<br>" : ""}Best was <b>${esc(bestSan)}</b>${bestLine ? ` (${fmtScore(bestLine)})` : ""}.`;
-  }
-  // Mate commentary
-  const mover = ply.color;
-  if (before && before.mate != null && Math.sign(before.mate) === (mover === "w" ? 1 : -1) && !(after && after.mate != null && Math.sign(after.mate) === Math.sign(before.mate))) {
-    detail += `<br>There was a forced mate in ${Math.abs(before.mate)}.`;
-  }
-  if (after && after.mate != null && after.mate !== 0 && Math.sign(after.mate) === (mover === "w" ? -1 : 1)) {
-    detail += `<br>This allows mate in ${Math.abs(after.mate)}.`;
+    if (bestSan) {
+      const move = `<b>${esc(bestSan)}</b>`;
+      parts.push(bestLine ? t("bestWasScore", move, fmtScore(bestLine)) : t("bestWasMove", move));
+    }
   }
   const actions = [];
-  if (notTop && r.best) actions.push(`<button class="btn" type="button" data-act="best">Show best line</button>`);
+  if (notTop && r.best) actions.push(`<button class="btn" type="button" data-act="best">${esc(t("showBestLine"))}</button>`);
+  if (c && c.threat && ["inaccuracy", "mistake", "miss", "blunder"].includes(r.cls)) {
+    actions.push(`<button class="btn" type="button" data-act="threat" title="${esc(t("threatTitle"))}">${esc(t("showThreat"))}</button>`);
+  }
   el.innerHTML = `
-    <div class="head">${iconSvg(r.cls)}<span><b>${num} ${esc(ply.san)}</b> ${PHRASE[r.cls]}</span>
+    <div class="head">${iconSvg(r.cls)}<span>${PHRASE(r.cls, `<b>${num} ${esc(ply.san)}</b>`)}</span>
       <span class="score ${whiteBetter(after) ? "white" : ""}">${fmtScore(after)}</span></div>
-    ${detail ? `<div class="detail">${detail}</div>` : ""}
+    ${parts.length ? `<div class="detail coach-note">${parts.join(" ")}</div>` : ""}
     <div class="actions">${actions.join("")}</div>`;
   el.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => {
       if (b.dataset.act === "best" && before && before.lines[0]) playLine(k - 1, before.lines[0].pv);
+      if (b.dataset.act === "threat" && c && c.threat) playLine(k, c.threat.pv);
     };
   });
+}
+
+// ---------------------------------------------------------------- coach (move explanations)
+// The coach reads the position and the engine's lines (src/core/coach.js). Its comments only
+// change when the evaluations do, so they're cached per move and per evaluation.
+const coachCache = new Map();
+function evalKey(e) {
+  if (!e) return "-";
+  return [e.depth, e.cp, e.mate, e.best, e.lines && e.lines.map((l) => l.pv && l.pv.slice(0, 8).join(" ")).join("|")].join("/");
+}
+function coachFor(k) {
+  if (!S.game || k <= 0) return null;
+  const ply = S.game.plies[k - 1];
+  const r = S.results[k - 1];
+  const before = S.evals[k - 1], after = S.evals[k];
+  if (!r || !before || !after) return null;
+  const key = `${S.runId}:${k}:${r.cls}:${r.best}:${evalKey(before)}:${evalKey(after)}`;
+  let c = coachCache.get(k);
+  if (c && c.key === key) return c.value;
+  let value = null;
+  try {
+    value = coachComment(ply, r, before, after, {
+      prevPly: S.game.plies[k - 2],
+      prevOwnPly: S.game.plies[k - 3],
+      history: S.game.positions.slice(0, k),
+    });
+  } catch (err) {
+    console.warn("coach", err);
+  }
+  coachCache.set(k, { key, value });
+  return value;
+}
+const describeCache = new Map();
+function describeCached(fen, uci) {
+  const key = fen + " " + uci;
+  if (!describeCache.has(key)) {
+    let d = null;
+    try { d = describeMove(fen, uci); } catch (err) { console.warn("coach", err); }
+    if (describeCache.size > 300) describeCache.clear();
+    describeCache.set(key, d && d.text);
+  }
+  return describeCache.get(key);
 }
 
 function renderLines() {
   const el = $("#lines");
   if (!S.game) return (el.innerHTML = "");
   if (S.retry && S.retry.status !== "revealed" && S.retry.status !== "solved") {
-    el.innerHTML = `<div class="hint">Engine lines are hidden while you solve.</div>`;
+    el.innerHTML = `<div class="hint">${esc(t("linesHidden"))}</div>`;
     return;
   }
   const fen = currentFen();
@@ -448,16 +506,17 @@ function renderLines() {
   if (v && v.idx > 0) ev = S.live && S.live.fen === fen ? S.live.ev : null;
   else ev = S.evals[S.cur];
   if (!ev) {
-    el.innerHTML = `<div class="hint">${v ? "Engine thinking…" : "Waiting for engine…"}</div>`;
+    el.innerHTML = `<div class="hint">${esc(t(v ? "engineThinking" : "waitingEngine"))}</div>`;
     return;
   }
   if (ev.terminal) {
-    el.innerHTML = `<div class="hint">Game over: ${esc(ev.terminal)}</div>`;
+    el.innerHTML = `<div class="hint">${t("gameOverResult", esc(ev.terminal))}</div>`;
     return;
   }
+  const lineTip = esc(t("lineTitle"));
   el.innerHTML = ev.lines
     .map(
-      (l, i) => `<div class="line" data-i="${i}" title="Click to play this line on the board">
+      (l, i) => `<div class="line" data-i="${i}" title="${lineTip}">
         <span class="score ${whiteBetter(l) ? "white" : ""}">${fmtScore(l)}</span>
         <span class="pv">${sanLineHtml(fen, l.pv, 9)}</span>
         <span class="depth">d${l.depth}</span></div>`
@@ -481,7 +540,7 @@ function renderMoveList() {
     else if (i === 0) html += `<div class="num">${p.moveNumber}.</div><div></div>`;
     const r = S.results[i];
     const icon = r ? iconSvg(r.cls) : `<span class="noicon"></span>`;
-    html += `<button type="button" class="mv ${r ? "c-" + r.cls : ""}" data-k="${i + 1}" title="${r ? LABELS[r.cls] : ""}">${icon}${esc(p.san)}</button>`;
+    html += `<button type="button" class="mv ${r ? "c-" + r.cls : ""}" data-k="${i + 1}" title="${r ? esc(clsLabel(r.cls)) : ""}">${icon}${esc(p.san)}</button>`;
   });
   el.innerHTML = html;
   el.querySelectorAll(".mv").forEach((b) => (b.onclick = () => goto(+b.dataset.k, false)));
@@ -533,17 +592,16 @@ function renderGraph() {
   };
 }
 
-const GAME_RATING_TIP =
-  "The level this player performed at in this game, in rating points: their rating, moved up or down by how their moves compare with their opponent's and with what is typical for this matchup. A single game can't move it far: day-to-day form only varies so much. Without ratings in the game, a rough estimate from the moves alone.";
+const GAME_RATING_TIP = t("gameRatingTip");
 function renderReport() {
   if (!S.game) return;
   const h = S.game.headers || {};
   const acc = S.summary && S.summary.accuracy;
   const rating = S.summary && S.summary.rating;
-  const card = (c) => `<div class="card"><div class="name">${esc(c === "w" ? h.White || "White" : h.Black || "Black")}</div>
-    <div class="num">${acc && acc[c] != null ? acc[c].toFixed(1) : "–"}</div><div class="lbl">Accuracy</div>
-    <div class="elo${S.refining ? " provisional" : ""}" title="${GAME_RATING_TIP}${S.refining ? " Still refining at full depth: may move by a few dozen points." : ""}">
-      Game rating <b>${rating && rating[c] ? rating[c] : "–"}</b></div></div>`;
+  const card = (c) => `<div class="card"><div class="name">${esc(c === "w" ? h.White || t("white") : h.Black || t("black"))}</div>
+    <div class="num">${acc && acc[c] != null ? acc[c].toFixed(1) : "–"}</div><div class="lbl">${esc(t("accuracy"))}</div>
+    <div class="elo${S.refining ? " provisional" : ""}" title="${esc(GAME_RATING_TIP + (S.refining ? t("refiningTip") : ""))}">
+      ${esc(t("gameRating"))} <b>${rating && rating[c] ? rating[c] : "–"}</b></div></div>`;
   const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
   $("#accuracy").innerHTML = card(L) + card(R);
   renderPhases();
@@ -554,7 +612,7 @@ function renderReport() {
       const l = counts[L][c] || 0;
       const r = counts[R][c] || 0;
       return `<tr class="${l + r === 0 ? "zero" : ""}"><td class="n" style="color:${l ? COLORS[c] : ""}">${l}</td>
-        <td class="mid">${iconSvg(c)}<span>${LABELS[c]}</span></td>
+        <td class="mid">${iconSvg(c)}<span>${esc(clsLabel(c))}</span></td>
         <td class="n" style="color:${r ? COLORS[c] : ""}">${r}</td></tr>`;
     })
     .join("");
@@ -569,7 +627,7 @@ function renderProgress(done, total, note) {
   }
   p.hidden = false;
   p.querySelector(".bar i").style.width = `${(done / total) * 100}%`;
-  p.querySelector(".ptext").textContent = note || `Analyzing with Stockfish 19 · ${done} / ${total} positions · depth ${S.depth}`;
+  p.querySelector(".ptext").textContent = note || t("progressFull", done, total, S.depth);
 }
 
 function renderSource() {
@@ -579,13 +637,14 @@ function renderSource() {
   // PGN dates can be partly unknown ("1858.??.??"): show only the known part.
   const date = h.Date && h.Date.replace(/(\.\?\?)+$/, "").replace(/\./g, "-");
   const bits = [date && !date.includes("?") && date, h.TimeControl && fmtTc(h.TimeControl), h.Termination].filter(Boolean);
-  // In the overlay the user is already on chess.com, so no "View on chess.com" link there.
-  const link = g.source && window.top === window ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">View on chess.com</a> · ` : "";
+  // In the overlay the user is already on the game's site, so no "View on chess.com" link there.
+  const siteName = g.source && parseLichessUrl(g.source) ? "Lichess" : "chess.com";
+  const link = g.source && window.top === window ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">${esc(t("viewOn", siteName))}</a> · ` : "";
   $("#srcInfo").innerHTML = link + esc(bits.join(" · "));
 }
 function fmtTc(tc) {
   const m = /^(\d+)(?:\+(\d+))?$/.exec(tc);
-  if (!m) return tc.includes("/") ? "Daily" : tc;
+  if (!m) return tc.includes("/") ? t("daily") : tc;
   const base = +m[1];
   return `${base >= 60 ? base / 60 + " min" : base + "s"}${m[2] ? " + " + m[2] + "s" : ""}`;
 }
@@ -824,7 +883,7 @@ async function startReview(game) {
   renderAll(false);
   if (game.warning) console.warn(game.warning);
   if (!game.plies.length) {
-    renderProgress(0, 1, "This game has no moves to analyze.");
+    renderProgress(0, 1, t("noMoves"));
     return;
   }
 
@@ -838,12 +897,12 @@ async function startReview(game) {
   }
 
   const total = game.positions.length;
-  renderProgress(0, total, "Starting Stockfish…");
+  renderProgress(0, total, t("startingEngine"));
   let engines;
   try {
     engines = await getMainEngine();
   } catch (e) {
-    renderProgress(0, 1, "Couldn't start the engine: " + e.message);
+    renderProgress(0, 1, t("engineFailed", e.message));
     return;
   }
   if (runId !== S.runId) return;
@@ -871,7 +930,7 @@ async function startReview(game) {
       onProgress: (_i, ev, done) => {
         if (isCancelled()) return;
         S.evals = ev;
-        renderProgress(done, total + 1, `Quick review · ${done} / ${total} positions`);
+        renderProgress(done, total + 1, t("progressQuick", done, total));
         paint(done === total);
       },
     });
@@ -888,7 +947,7 @@ async function startReview(game) {
   // Pass 2: the full-depth review. While it runs, deep results replace the quick ones in
   // order, so neighbouring moves are always judged at the same depth (except at the seam).
   let prefix = 0;
-  const label = quick ? "Refining" : "Analyzing with Stockfish 19";
+  const progressKey = quick ? "progressRefine" : "progressFull";
   S.refining = quick;
   const evals = await evaluateGame(game, engines, {
     depth: S.depth,
@@ -900,7 +959,7 @@ async function startReview(game) {
       } else {
         S.evals = ev;
       }
-      renderProgress(done, total + (done === total ? 0 : 1), `${label} · ${done} / ${total} positions · depth ${S.depth}`);
+      renderProgress(done, total + (done === total ? 0 : 1), t(progressKey, done, total, S.depth));
       paint(done === total);
     },
   });
@@ -919,6 +978,7 @@ function finishAnalysis() {
   renderReport();
   renderPlayers();
   renderAll(false);
+  noteReviewDone(S.game);
 }
 
 // ---------------------------------------------------------------- loading games
@@ -933,7 +993,7 @@ function showLoader(err) {
   $("#loaderBack").hidden = !S.game;
   if (S.game) {
     const h = S.game.headers || {};
-    $("#loaderBackGame").textContent = h.White && h.Black ? `${h.White} vs ${h.Black}` : "";
+    $("#loaderBackGame").textContent = h.White && h.Black ? t("vsPlayers", h.White, h.Black) : "";
   }
   const e = $("#loaderError");
   e.hidden = !err;
@@ -941,11 +1001,30 @@ function showLoader(err) {
   if (!S.game) board.render({ fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", interactive: false });
 }
 
+/**
+ * Which site's look the review uses ("chesscom" or "lichess"): the site the game came from.
+ * Re-applies the board theme when it changes.
+ */
+function setSite(site) {
+  if ((S.site || "chesscom") === site) return;
+  S.site = site;
+  applyTheme();
+}
+
+/** A Lichess game from its link; the side in the link (/black) is the fallback orientation. */
+async function loadLichess(ref) {
+  setSite("lichess");
+  if (ref.color === "black" && !S.orientHint) S.orientHint = "b";
+  return fetchLichessGame(ref); // re-checks with Lichess that the game is over
+}
+
 async function loadFromPayload(payload) {
-  const ref = payload.url ? parseGameUrl(payload.url) : null;
   if (payload.pgn) return gameFromPgn(payload.pgn);
+  const li = payload.url ? parseLichessUrl(payload.url) : null;
+  if (li) return loadLichess(li);
+  const ref = payload.url ? parseGameUrl(payload.url) : null;
   if (ref) return fetchGame(ref, { players: [payload.me, ...(payload.players || []), S.me] });
-  throw new Error("Open a finished game on chess.com (its URL has /game/…), or paste the game's PGN.");
+  throw new Error(t("errNoGame"));
 }
 
 async function loadText(text) {
@@ -954,15 +1033,34 @@ async function loadText(text) {
   $("#loaderError").hidden = true;
   try {
     let game;
-    if (/^https?:\/\//.test(text)) {
+    if (/^(https?:\/\/)?([\w-]+\.)?lichess\.org\//i.test(text)) {
+      const ref = parseLichessUrl(/^https?:/i.test(text) ? text : "https://" + text);
+      if (!ref) throw new Error(t("errNotLichess"));
+      game = await loadLichess(ref);
+    } else if (/^https?:\/\//.test(text)) {
       const ref = parseGameUrl(text);
-      if (!ref) throw new Error("That doesn't look like a chess.com game link.");
+      if (!ref) throw new Error(t("errNotLink"));
+      setSite("chesscom");
       game = await fetchGame(ref, { players: [S.me] });
     } else {
       game = gameFromPgn(text);
-      if (!game.plies.length) throw new Error("Couldn't read any moves from that PGN.");
+      if (!game.plies.length) throw new Error(t("errNoMoves"));
     }
     startReview(game);
+  } catch (e) {
+    showLoader(e.message || String(e));
+  }
+}
+
+/** The bundled sample game (Morphy's Opera Game, 1858), for "Try a famous game" and #sample. */
+async function samplePgn() {
+  const res = await fetch("../data/sample-opera-game.pgn");
+  if (!res.ok) throw new Error(t("errSample"));
+  return res.text();
+}
+async function loadSample() {
+  try {
+    await loadText(await samplePgn());
   } catch (e) {
     showLoader(e.message || String(e));
   }
@@ -972,11 +1070,14 @@ async function findUserGames() {
   const name = $("#userBox").value.trim();
   if (!name) return;
   const list = $("#recentList");
-  list.innerHTML = `<li class="muted">Loading…</li>`;
+  // Which site to search: the chess.com / Lichess picker next to the box (remembered).
+  const site = $("#userSite") && $("#userSite").value === "lichess" ? "lichess" : "chesscom";
+  store.set("fgr:userSite", site);
+  list.innerHTML = `<li class="muted">${esc(t("loading"))}</li>`;
   try {
-    const games = await recentGames(name);
+    const games = site === "lichess" ? await recentLichessGames(name) : await recentGames(name);
     if (!games.length) {
-      list.innerHTML = `<li class="muted">No recent standard games found.</li>`;
+      list.innerHTML = `<li class="muted">${esc(t("noRecent"))}</li>`;
       return;
     }
     list.innerHTML = games
@@ -984,13 +1085,20 @@ async function findUserGames() {
         const res = g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "½-½";
         const d = new Date(g.endTime * 1000).toLocaleDateString();
         return `<li><button type="button" data-i="${i}">
-          <span class="who">${esc(g.white.username)} <span class="meta">(${g.white.rating})</span> vs ${esc(g.black.username)} <span class="meta">(${g.black.rating})</span><br>
+          <span class="who">${esc(g.white.username)} <span class="meta">(${esc(g.white.rating)})</span> ${esc(t("vs"))} ${esc(g.black.username)} <span class="meta">(${esc(g.black.rating)})</span><br>
           <span class="meta">${esc(g.timeClass)} · ${d}</span></span><span class="res">${res}</span></button></li>`;
       })
       .join("");
     list.querySelectorAll("button").forEach((b) => {
       b.onclick = () => {
-        const g = gameFromArchive(games[+b.dataset.i]);
+        const item = games[+b.dataset.i];
+        let g;
+        try {
+          g = item.site === "lichess" ? gameFromLichessJson(item.json) : gameFromArchive(item);
+        } catch (e) {
+          return showLoader(e.message || String(e));
+        }
+        setSite(item.site === "lichess" ? "lichess" : "chesscom");
         // The searched player goes at the bottom.
         S.orientHint = games[+b.dataset.i].black.username.toLowerCase() === name.toLowerCase() ? "b" : "w";
         S.searched = name;
@@ -1026,15 +1134,15 @@ function renderKeyMoments() {
   }
   const bottom = S.flipped ? "b" : "w";
   const learn = learnQueue(bottom);
-  const name = bottom === "w" ? (S.game.headers.White || "White") : (S.game.headers.Black || "Black");
-  el.innerHTML = `<h3>Key moments</h3>
-    ${learn.length ? `<button class="btn wide learn" type="button" id="learnBtn">↻ Learn from ${esc(name)}'s mistakes (${learn.length})</button>` : ""}
+  const name = bottom === "w" ? (S.game.headers.White || t("white")) : (S.game.headers.Black || t("black"));
+  el.innerHTML = `<h3>${esc(t("keyMoments"))}</h3>
+    ${learn.length ? `<button class="btn wide learn" type="button" id="learnBtn">${t("learnFrom", esc(name), learn.length)}</button>` : ""}
     <div class="km-list">${ks
       .map((i) => {
         const p = S.game.plies[i];
         const r = S.results[i];
         const num = p.color === "w" ? `${p.moveNumber}.` : `${p.moveNumber}…`;
-        return `<button type="button" class="km" data-k="${i + 1}">${iconSvg(r.cls)}<span><b>${num} ${esc(p.san)}</b> ${LABELS[r.cls]}</span>
+        return `<button type="button" class="km" data-k="${i + 1}">${iconSvg(r.cls)}<span><b>${num} ${esc(p.san)}</b> ${esc(clsLabel(r.cls))}</span>
           <span class="km-eval">${fmtScore(S.evals[i + 1])}</span></button>`;
       })
       .join("")}</div>`;
@@ -1072,12 +1180,12 @@ function renderPhases() {
   const cell = (xs) => {
     if (!xs.length) return `<td class="n">–</td>`;
     const a = blendAccuracy(xs);
-    return `<td class="n" title="${a.toFixed(1)}% over ${xs.length} moves">${iconSvg(icon(a))}</td>`;
+    return `<td class="n" title="${esc(t("phaseTitle", a.toFixed(1), xs.length))}">${iconSvg(icon(a))}</td>`;
   };
   el.innerHTML = `<table class="counts phases">${["opening", "middlegame", "endgame"]
     .map((ph) => {
       const [L, R] = S.left === "b" ? ["b", "w"] : ["w", "b"];
-      return `<tr>${cell(acc[ph][L])}<td class="mid">${ph[0].toUpperCase() + ph.slice(1)}</td>${cell(acc[ph][R])}</tr>`;
+      return `<tr>${cell(acc[ph][L])}<td class="mid">${esc(t("phase_" + ph))}</td>${cell(acc[ph][R])}</tr>`;
     })
     .join("")}</table>`;
 }
@@ -1165,36 +1273,39 @@ function renderRetryBoard(animate) {
   board.render(st);
 }
 
-const PIECE_NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+// The retry texts that name a class ("In the game, … was a mistake."), per class for grammar.
+const RETRY_WAS = new Set(["inaccuracy", "mistake", "miss", "blunder"]);
 function renderRetryCoach(el) {
   const r = S.retry;
   const i = r.queue[r.pos];
   const ply = S.game.plies[i];
   const res = S.results[i];
-  const side = ply.color === "w" ? "White" : "Black";
+  const side = t(ply.color === "w" ? "white" : "black");
   const num = ply.color === "w" ? `${ply.moveNumber}.` : `${ply.moveNumber}…`;
   const counter = r.queue.length > 1 ? `<span class="score">${r.pos + 1} / ${r.queue.length}</span>` : "";
   const more = r.pos + 1 < r.queue.length;
   let head, detail = "", actions = "";
   if (r.status === "solved" || r.status === "revealed") {
-    head = `${iconSvg(r.cls)}<span><b>${esc(r.attemptSan)}</b> ${r.status === "solved" ? PHRASE[r.cls] : "was the best move"}</span>${counter}`;
-    detail = r.status === "solved" ? (r.cls === "best" ? "Exactly what the engine wanted." : "Not the engine's top choice, but it keeps the advantage.") : "";
-    actions = `<button class="btn primary" type="button" data-act="next">${more ? "Next mistake →" : "Done"}</button>
-      <button class="btn" type="button" data-act="line">See the line</button>`;
+    const attempt = `<b>${esc(r.attemptSan)}</b>`;
+    head = `${iconSvg(r.cls)}<span>${r.status === "solved" ? PHRASE(r.cls, attempt) : t("bestWasBest", attempt)}</span>${counter}`;
+    detail = r.status === "solved" ? esc(t(r.cls === "best" ? "retryExact" : "retryKeeps")) : "";
+    actions = `<button class="btn primary" type="button" data-act="next">${esc(t(more ? "nextMistake" : "done"))}</button>
+      <button class="btn" type="button" data-act="line">${esc(t("seeLine"))}</button>`;
   } else {
-    head = `${iconSvg(res.cls)}<span>Find a better move for <b>${side}</b></span>${counter}`;
-    detail = `In the game, <b>${num} ${esc(ply.san)}</b> was ${/^[aeiou]/i.test(LABELS[res.cls]) ? "an" : "a"} ${LABELS[res.cls].toLowerCase()}.`;
-    if (r.status === "checking") detail += `<div class="retry-msg">Checking ${esc(r.attemptSan)}…</div>`;
+    head = `${iconSvg(res.cls)}<span>${t("findBetter", `<b>${esc(side)}</b>`)}</span>${counter}`;
+    const played = `<b>${num} ${esc(ply.san)}</b>`;
+    detail = RETRY_WAS.has(res.cls) ? t("retryWas_" + res.cls, played) : t("retryWasOther", played, esc(clsLabel(res.cls)));
+    if (r.status === "checking") detail += `<div class="retry-msg">${t("checking", esc(r.attemptSan))}</div>`;
     else if (r.msg) detail += `<div class="retry-msg bad">${esc(r.msg)}</div>`;
     if (r.hint && res.best) {
       const piece = new Chess(S.game.positions[i]).get(res.best.slice(0, 2));
-      if (piece) detail += `<div class="retry-msg">Hint: look at your ${PIECE_NAMES[piece.type]} on ${res.best.slice(0, 2)}.</div>`;
+      if (piece) detail += `<div class="retry-msg">${esc(t("hint_" + piece.type, res.best.slice(0, 2)))}</div>`;
     }
-    actions = `<button class="btn" type="button" data-act="hint">Hint</button>
-      <button class="btn" type="button" data-act="show">Show answer</button>
-      ${more ? `<button class="btn" type="button" data-act="skip">Skip</button>` : ""}`;
+    actions = `<button class="btn" type="button" data-act="hint">${esc(t("btnHint"))}</button>
+      <button class="btn" type="button" data-act="show">${esc(t("showAnswer"))}</button>
+      ${more ? `<button class="btn" type="button" data-act="skip">${esc(t("skip"))}</button>` : ""}`;
   }
-  actions += `<button class="btn ghost" type="button" data-act="exit">Exit</button>`;
+  actions += `<button class="btn ghost" type="button" data-act="exit">${esc(t("exit"))}</button>`;
   el.innerHTML = `<div class="head">${head}</div>${detail ? `<div class="detail">${detail}</div>` : ""}<div class="actions">${actions}</div>`;
   el.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => {
@@ -1231,7 +1342,7 @@ async function retryMove(from, to) {
     Object.assign(r, { status: "trying", msg, attemptFen: null, attemptMove: null });
     renderAll(false);
   };
-  if (uci === ply.uci) return fail("That's the move from the game. Look for something better.");
+  if (uci === ply.uci) return fail(t("retryGameMove"));
   Object.assign(r, { attemptFen: c.fen(), attemptMove: { from: mv.from, to: mv.to }, attemptSan: mv.san, msg: null });
   const forMover = (wp) => (ply.color === "w" ? wp : 1 - wp);
   let cls = null;
@@ -1252,7 +1363,15 @@ async function retryMove(from, to) {
     const loss = Math.max(0, forMover(before.wp) - forMover(ev.wp));
     cls = loss <= 0.02 ? "excellent" : loss <= 0.05 ? "good" : null;
   }
-  if (!cls) return fail(`${mv.san} isn't good enough. Try again.`);
+  if (!cls) {
+    // Say why when it's concrete: the attempt leaves something hanging.
+    let why = "";
+    try {
+      const d = describeMove(S.game.positions[i], uci);
+      if (d && d.hanging && UI_ENGLISH) why = ` It ${d.hanging.text}.`; // the coach's words are English
+    } catch { /* no explanation */ }
+    return fail(t("retryNotGood", mv.san, why));
+  }
   r.status = "solved";
   r.cls = cls;
   renderAll(true);
@@ -1271,8 +1390,23 @@ $("#startReview").onclick = () => { switchTab("moves"); goto(1, true); };
 $("#loadBtn").onclick = () => showLoader();
 $("#loaderBack").onclick = () => showView("review");
 $("#pasteGo").onclick = () => loadText($("#pasteBox").value);
+$("#sampleGame").onclick = (e) => { e.preventDefault(); loadSample(); };
 $("#userGo").onclick = () => findUserGames();
 $("#userBox").addEventListener("keydown", (e) => e.key === "Enter" && findUserGames());
+// Player search: chess.com or Lichess (starts on the site searched last time).
+function syncUserSite() {
+  const lichess = $("#userSite").value === "lichess";
+  $("#userBox").placeholder = t(lichess ? "userLichess" : "userChesscom");
+}
+$("#userSite").onchange = () => {
+  syncUserSite();
+  $("#recentList").innerHTML = "";
+  if ($("#userBox").value.trim()) findUserGames();
+};
+store.get("fgr:userSite").then((v) => {
+  if (v === "lichess" || v === "chesscom") $("#userSite").value = v;
+  syncUserSite();
+});
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 $("#depth").onchange = async (e) => {
   S.depth = +e.target.value;
@@ -1286,13 +1420,16 @@ $("#depth").onchange = async (e) => {
 
 /**
  * The user plays from the bottom and gets the left column of the report, whichever colour
- * they had. "The user" is the logged-in chess.com account (or the player searched for); for a
- * game they weren't in, chess.com's own board orientation decides, else White.
+ * they had. "The user" is the logged-in chess.com or Lichess account (whichever site the game
+ * is from; either for a pasted PGN) or the player searched for; for a game they weren't in, the
+ * site's own board orientation decides, else White.
  */
 function orientForUser(game) {
   const h = game.headers || {};
   const norm = (s) => String(s || "").toLowerCase();
-  const names = [S.searched, S.me].filter(Boolean).map(norm);
+  const fromLichess = /^lichess-/.test(game.key || "");
+  const mine = fromLichess ? [S.meLichess] : game.key ? [S.me] : [S.me, S.meLichess];
+  const names = [S.searched, ...mine].filter(Boolean).map(norm);
   let color = null;
   if (names.includes(norm(h.White))) color = "w";
   else if (names.includes(norm(h.Black))) color = "b";
@@ -1382,13 +1519,45 @@ function readBoardColors(url) {
   });
 }
 
+// Lichess board and piece images (the user's Lichess theme, noted by content/lichess.js).
+const LICHESS_ASSET = /^https:\/\/lichess1?\.org\/[\w./%-]+$/;
+const cssColorOk = (v) => typeof v === "string" && /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\))$/i.test(v);
+let themeRun = 0; // only the latest applyTheme() call may set the theme
+
+/** The user's Lichess board/pieces as a board theme, or null if none is known or valid. */
+async function lichessTheme(t) {
+  const theme = {};
+  const p = t.pieces || {};
+  const keys = ["w", "b"].flatMap((c) => ["p", "n", "b", "r", "q", "k"].map((r) => c + r));
+  if (keys.every((k) => LICHESS_ASSET.test(p[k] || ""))) theme.pieceUrl = (color, type) => p[color + type];
+  if (t.boardUrl && LICHESS_ASSET.test(t.boardUrl)) {
+    theme.boardImage = t.boardUrl;
+    // Lichess's own coordinate colours for the board, else sampled from the image.
+    const colors = cssColorOk(t.light) && cssColorOk(t.dark) ? { light: t.light, dark: t.dark } : await sampleBoardColors(t.boardUrl);
+    Object.assign(theme, colors || {});
+  }
+  return theme.pieceUrl || theme.boardImage ? theme : null;
+}
+
+const themeText = (key) => t(key); // applyTheme's own "t" is the theme
 async function applyTheme() {
+  const run = ++themeRun;
   const mode = (await store.get("fgr:themeMode")) || "chesscom";
-  const t = (await store.get("fgr:theme")) || {};
   const sel = $("#themeSel");
   sel.value = mode;
+  if (S.site === "lichess") {
+    // A Lichess game: the user's Lichess board and pieces (no page background).
+    const lt = (await store.get("fgr:themeLichess")) || {};
+    const theme = mode === "chesscom" ? await lichessTheme(lt) : null;
+    if (run !== themeRun) return;
+    sel.options[0].textContent = themeText(lt.boardUrl || lt.pieces ? "lookLichess" : "lookLichessVisit");
+    applyBackground(null);
+    return board.setTheme(theme);
+  }
+  const t = (await store.get("fgr:theme")) || {};
+  if (run !== themeRun) return;
   const has = !!(t.boardUrl || t.pieceTemplate || t.background);
-  sel.options[0].textContent = has ? "My chess.com theme" : "My chess.com theme (visit chess.com first)";
+  sel.options[0].textContent = themeText(has ? "lookChesscom" : "lookChesscomVisit");
   applyBackground(mode === "chesscom" ? t.background : null);
   if (mode !== "chesscom" || !has) return board.setTheme(null);
   const theme = {};
@@ -1400,6 +1569,7 @@ async function applyTheme() {
     const colors = await sampleBoardColors(t.boardUrl);
     Object.assign(theme, { boardImage: t.boardUrl }, colors || {});
   }
+  if (run !== themeRun) return; // a newer call (e.g. the game turned out to be from Lichess) won
   board.setTheme(theme);
 }
 
@@ -1408,13 +1578,13 @@ function applyBackground(bg) {
   const st = document.body.style;
   const ok = (v, re) => (typeof v === "string" && re.test(v) ? v : null);
   const image = bg && typeof bg.image === "string" && bg.image.startsWith(THEME_PREFIX + "backgrounds/") ? bg.image : null;
-  const color = bg && ok(bg.color, /^rgba?([d.,s]+)$/);
+  const color = bg && ok(bg.color, /^rgba?\([\d.,\s]+\)$/);
   document.body.classList.toggle("has-bg", !!(image || color));
   st.setProperty("--user-bg-color", color || "");
   st.setProperty("--user-bg-image", image ? `url("${image}")` : "none");
-  st.setProperty("--user-bg-size", (bg && ok(bg.size, /^[ws.%-]+$/)) || "cover");
-  st.setProperty("--user-bg-repeat", (bg && ok(bg.repeat, /^[ws-]+$/)) || "no-repeat");
-  st.setProperty("--user-bg-position", (bg && ok(bg.position, /^[ws.%-]+$/)) || "center");
+  st.setProperty("--user-bg-size", (bg && ok(bg.size, /^[\w\s.%-]+$/)) || "cover");
+  st.setProperty("--user-bg-repeat", (bg && ok(bg.repeat, /^[\w\s-]+$/)) || "no-repeat");
+  st.setProperty("--user-bg-position", (bg && ok(bg.position, /^[\w\s.%-]+$/)) || "center");
 }
 
 $("#themeSel").onchange = async (e) => {
@@ -1423,7 +1593,7 @@ $("#themeSel").onchange = async (e) => {
 };
 if (hasChrome && chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && (changes["fgr:theme"] || changes["fgr:themeMode"])) applyTheme();
+    if (area === "local" && (changes["fgr:theme"] || changes["fgr:themeMode"] || changes["fgr:themeLichess"])) applyTheme();
   });
 }
 
@@ -1458,6 +1628,60 @@ if (self.SUPPORT_URL) {
   $("#supportFooter").hidden = false;
 }
 
+// ---------------------------------------------------------------- rating prompt
+// Counts finished full-depth reviews (once per game) and, after the 5th, asks once for a store
+// rating in the review panel. "Not now" asks again after the 25th, then never. Never shown in the
+// overlay over chess.com/Lichess, with ?noprompt in the URL, or with "fgr:screenshotMode" set.
+const RATE_URL = "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
+const RATE_FIRST = 5;
+const RATE_AGAIN = 25;
+const REVIEWED_KEYS_MAX = 200;
+function reviewId(game) {
+  if (!game) return null;
+  if (game.key) return game.key;
+  // Pasted PGNs have no key: identify them by their moves (a small string hash).
+  const s = game.startFen + " " + game.plies.map((p) => p.san).join(" ");
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return "pgn:" + (h >>> 0).toString(36) + ":" + game.plies.length;
+}
+async function noteReviewDone(game) {
+  try {
+    const id = reviewId(game);
+    if (!id) return;
+    const keys = (await store.get("fgr:reviewedKeys")) || [];
+    let count = (await store.get("fgr:reviewsDone")) || 0;
+    if (!keys.includes(id)) {
+      keys.push(id);
+      await store.set("fgr:reviewedKeys", keys.slice(-REVIEWED_KEYS_MAX));
+      await store.set("fgr:reviewsDone", ++count);
+    }
+    maybeShowRatePrompt(count);
+  } catch {
+    /* storage unavailable: no prompt */
+  }
+}
+async function maybeShowRatePrompt(count) {
+  const bar = $("#rateBar");
+  if (!bar || !bar.hidden) return;
+  if (window.top !== window) return; // embedded as the overlay
+  if (new URLSearchParams(location.search).has("noprompt")) return;
+  if (await store.get("fgr:screenshotMode")) return;
+  const state = (await store.get("fgr:ratePrompt")) || "new";
+  const due = (state === "new" && count >= RATE_FIRST) || (state === "snoozed" && count >= RATE_AGAIN);
+  if (!due) return;
+  bar.hidden = false;
+  $("#rateYes").onclick = () => {
+    store.set("fgr:ratePrompt", "rated");
+    bar.hidden = true;
+    window.open(RATE_URL, "_blank", "noopener");
+  };
+  $("#rateNo").onclick = () => {
+    store.set("fgr:ratePrompt", state === "new" ? "snoozed" : "never");
+    bar.hidden = true;
+  };
+}
+
 // ---------------------------------------------------------------- settings menu
 // "Review this game" prompt on chess.com after a game ends (on by default), and where
 // reviews open from chess.com (over the page by default).
@@ -1472,7 +1696,7 @@ if (self.SUPPORT_URL) {
   pre.checked = (await store.get("fgr:preAnalyse")) !== false;
   pre.onchange = () => store.set("fgr:preAnalyse", pre.checked);
   const mode = $("#openMode");
-  mode.value = (await store.get("fgr:openMode")) || "overlay";
+  mode.value = (await store.get("fgr:openMode")) === "newtab" ? "newtab" : "overlay";
   mode.onchange = () => store.set("fgr:openMode", mode.value);
 })();
 const settingsBtn = $("#settingsBtn");
@@ -1494,7 +1718,10 @@ document.addEventListener("click", (e) => {
 const EMBEDDED = window.top !== window;
 document.body.classList.toggle("embedded", EMBEDDED);
 function closeEmbedded() {
-  window.parent.postMessage({ type: "fgr-close" }, "https://www.chess.com");
+  // The page we're framed in: chess.com or Lichess (only those two may receive the message).
+  const parent = (location.ancestorOrigins && location.ancestorOrigins[0]) || "";
+  const origin = /^https:\/\/(www\.chess\.com|lichess\.org)$/.test(parent) ? parent : "https://www.chess.com";
+  window.parent.postMessage({ type: "fgr-close" }, origin);
 }
 
 async function boot() {
@@ -1504,12 +1731,23 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   let payload = null;
   const key = location.hash.slice(1);
-  if (key && hasChrome && chrome.storage.session) {
+  // #sample (welcome page): the bundled Opera Game instead of a stored payload.
+  if (key === "sample") {
+    try {
+      payload = { pgn: await samplePgn() };
+    } catch {
+      /* fall through to the loader */
+    }
+  } else if (key && hasChrome && chrome.storage.session) {
     payload = (await chrome.storage.session.get(key))[key] || null;
   }
   if (!payload && params.get("pgn")) payload = { pgn: params.get("pgn") };
   if (!payload && params.get("url")) payload = { url: params.get("url") };
-  S.me = (payload && payload.me) || (await store.get("fgr:me")) || null;
+  // The user's own username on each site (the payload's is for the site the game is from).
+  const fromLichess = !!(payload && payload.url && parseLichessUrl(payload.url));
+  S.me = (!fromLichess && payload && payload.me) || (await store.get("fgr:me")) || null;
+  S.meLichess = (fromLichess && payload.me) || (await store.get("fgr:meLichess")) || null;
+  if (fromLichess) setSite("lichess");
   S.orientHint = payload && payload.flipped ? "b" : null;
   if (!payload || (!payload.url && !payload.pgn)) {
     showLoader();

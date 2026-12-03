@@ -24,10 +24,10 @@ bindCheck("autoPopup", "fgr:autoPopup");
 bindCheck("sounds", "fgr:sounds");
 bindCheck("preAnalyse", "fgr:preAnalyse");
 
-// On a finished chess.com game: offer the review in a new tab (in-progress games never get one).
+// On a finished chess.com or Lichess game: offer the review in a new tab (in-progress games never get one).
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab || !/^https:\/\/www\.chess\.com\//.test(tab.url || "")) return;
+  if (!tab || !/^https:\/\/(www\.chess\.com|lichess\.org)\//.test(tab.url || "")) return;
   let status;
   try {
     status = await chrome.tabs.sendMessage(tab.id, { type: "game-status" });
@@ -36,7 +36,8 @@ bindCheck("preAnalyse", "fgr:preAnalyse");
   }
   if (!status || !status.game) return;
   if (!status.finished) {
-    $("#hint").textContent = "Reviews open once the game is over.";
+    $("#hint").removeAttribute("data-i18n-html"); // so ../i18n.js doesn't put the default hint back
+    $("#hint").textContent = chrome.i18n.getMessage("popupGameNotOver") || "Reviews open once the game is over.";
     return;
   }
   const btn = $("#openTab");

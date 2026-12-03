@@ -1,12 +1,13 @@
 {
   "name": "free-chess-review",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Chrome extension: free Stockfish game reviews for finished chess.com games",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "package": "node tools/package.mjs",
+    "package:firefox": "node tools/package-firefox.mjs",
     "build:openings": "node tools/build-openings.mjs"
   },
   "devDependencies": {

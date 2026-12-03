@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="welcomeTitle">Welcome to Free Chess Review</title>
+  <link rel="icon" href="../img/icon48.png" />
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <img class="logo" src="../img/icon128.png" alt="" />
+      <div>
+        <p class="kicker"><span data-i18n="welcomeThanks">Thanks for installing</span> <span id="version"></span></p>
+        <h1 data-i18n="welcomeReady">Free Chess Review is ready</h1>
+        <p class="lead" data-i18n="welcomeLead">Unlimited game reviews with Stockfish 19, running right here in your browser.
+          No account, no daily limit, nothing uploaded. Works on chess.com and Lichess.</p>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <!-- A finished game: a board with a checkmated king and a result badge. -->
+          <svg viewBox="0 0 160 110">
+            <rect x="30" y="10" width="90" height="90" rx="6" fill="#7f95a5" />
+            <g fill="#e4e8ea">
+              <rect x="30" y="10" width="22.5" height="22.5" rx="0" /><rect x="75" y="10" width="22.5" height="22.5" />
+              <rect x="52.5" y="32.5" width="22.5" height="22.5" /><rect x="97.5" y="32.5" width="22.5" height="22.5" />
+              <rect x="30" y="55" width="22.5" height="22.5" /><rect x="75" y="55" width="22.5" height="22.5" />
+              <rect x="52.5" y="77.5" width="22.5" height="22.5" /><rect x="97.5" y="77.5" width="22.5" height="22.5" />
+            </g>
+            <rect x="75" y="10" width="22.5" height="22.5" fill="rgba(201,52,63,.55)" />
+            <text x="86.25" y="28" text-anchor="middle" font-size="20" fill="#1b1a18">♚</text>
+            <text x="63.75" y="95" text-anchor="middle" font-size="20" fill="#fff" stroke="#1b1a18" stroke-width=".6">♖</text>
+            <rect x="104" y="72" width="46" height="26" rx="13" fill="#81b64c" />
+            <text x="127" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">1-0</text>
+          </svg>
+        </div>
+        <h2><span class="num">1</span> <span data-i18n="step1Title">Finish a game</span></h2>
+        <p data-i18n="step1Text">Play on chess.com or Lichess, or open any game that's already over.</p>
+      </li>
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <!-- The Free Review button with its gold star. -->
+          <svg viewBox="0 0 160 110">
+            <rect x="14" y="34" width="132" height="42" rx="9" fill="#3c3a37" />
+            <rect x="14" y="72" width="132" height="4" rx="2" fill="#22211f" />
+            <path transform="translate(22 42) scale(1.1)" fill="#ffc94d" stroke="#b97a0f" stroke-width=".8" stroke-linejoin="round"
+              d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z" />
+            <text x="98" y="61" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" data-i18n="btnFreeReview">Free Review</text>
+            <path d="M118 84l10 18 3-8 8-2z" fill="#fff" stroke="#1b1a18" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2><span class="num">2</span> <span data-i18n-html="step2Title">Click <span class="gold">★</span> Free Review</span></h2>
+        <p data-i18n="step2Text">It sits under the move list. The review opens right over the page.</p>
+      </li>
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <!-- Arrow keys and a move classification badge. -->
+          <svg viewBox="0 0 160 110">
+            <rect x="22" y="56" width="38" height="34" rx="7" fill="#3c3a37" stroke="#4a4845" />
+            <rect x="100" y="56" width="38" height="34" rx="7" fill="#3c3a37" stroke="#4a4845" />
+            <path d="M47 73H35m0 0l6-6m-6 6l6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M113 73h12m0 0l-6-6m6 6l-6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="80" cy="36" r="20" fill="#26c2a3" />
+            <text x="80" y="43" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">!!</text>
+            <circle cx="80" cy="82" r="5" fill="#81b64c" />
+          </svg>
+        </div>
+        <h2><span class="num">3</span> <span data-i18n="step3Title">Step through it</span></h2>
+        <p data-i18n="step3Text">Use ← and → to walk through every move, from Brilliant to Blunder, with the best move shown.</p>
+      </li>
+    </ol>
+
+    <section class="cta">
+      <a class="btn primary" id="trySample" href="../analysis/analysis.html#sample" data-i18n="ctaSample">Try it now on a famous game</a>
+      <a class="btn ghost" id="openChess" href="https://www.chess.com/games/archive" target="_blank" rel="noopener" data-i18n="ctaOpenChess">Open chess.com</a>
+      <p class="cta-note" data-i18n="ctaNote">The sample is Morphy's Opera Game (Paris, 1858), one of the most famous games ever played.</p>
+    </section>
+
+    <aside class="note" data-i18n-html="welcomeFairPlay">
+      <strong>Fair play:</strong> the Free Review button only appears on finished games.
+      Games in progress are never analysed.
+    </aside>
+
+    <footer class="foot" data-i18n="welcomeFoot">
+      Settings live under the toolbar icon. You can also paste a PGN on the review page (Load game).
+      Free and open source (GPLv3). Not affiliated with chess.com or Lichess.
+    </footer>
+  </main>
+
+  <script src="welcome.js"></script>
+  <script type="module" src="../i18n.js"></script>
+</body>
+</html>
