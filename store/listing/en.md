@@ -7,7 +7,7 @@ come from `src/_locales/en/messages.json` (`extName`, `extDescription`).
 Free Chess Review: Unlimited Stockfish Game Review
 
 ## Summary
-Unlimited free game reviews for chess.com. Stockfish 19 runs in your browser: accuracy, game rating and every move classified.
+Unlimited free game reviews for chess.com and Lichess. Stockfish 19 runs in your browser: accuracy, game rating, every move rated.
 
 ## Description
 

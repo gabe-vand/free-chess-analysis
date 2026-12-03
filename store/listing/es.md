@@ -7,7 +7,7 @@ Paste into the developer console under Store listing → language "Spanish".
 Free Chess Review: análisis de partidas ilimitado con Stockfish
 
 ## Summary
-Análisis de partidas gratis e ilimitados para chess.com. Stockfish 19 en tu navegador: precisión, Elo de la partida y cada jugada.
+Análisis ilimitados y gratis de partidas de chess.com y Lichess. Stockfish 19 en tu navegador: precisión, Elo de partida y jugadas.
 
 ## Description
 

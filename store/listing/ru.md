@@ -7,7 +7,7 @@ Paste into the developer console under Store listing → language "Russian".
 Free Chess Review: безлимитный разбор партий со Stockfish
 
 ## Summary
-Бесплатный безлимитный разбор партий chess.com. Stockfish 19 прямо в браузере: точность, рейтинг за партию и оценка каждого хода.
+Бесплатный безлимитный разбор партий на chess.com и Lichess. Stockfish 19 в браузере: точность, рейтинг партии, оценка каждого хода.
 
 ## Description
 
