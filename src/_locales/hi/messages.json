@@ -205,6 +205,9 @@
   "notNow": {
     "message": "अभी नहीं"
   },
+  "rateNever": {
+    "message": "दोबारा न पूछें"
+  },
   "graphTitle": {
     "message": "किसी चाल पर जाने के लिए क्लिक करें"
   },

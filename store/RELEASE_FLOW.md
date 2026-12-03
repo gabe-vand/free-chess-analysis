@@ -44,7 +44,7 @@ Then check each of these. If any fails, have the agent fix it and repeat from it
 - [ ] On Lichess, **Free Review** appears on a finished game (open any game from lichess.org/@/yourname/all) and the review completes.
 - [ ] On Lichess, during a live game (try a game against the computer), **no** button appears.
 - [ ] Typing a username on the Load game screen lists recent games. If this only works for chess.com usernames, that is fine: the listing says "type a username" without naming a site.
-- [ ] The rating prompt appears after the 5th completed review. To test it quickly, open DevTools on the review page and set the review counter to 4 in the Console. Ask the agent for the exact storage key; I suggested `fgr:reviewsDone`.
+- [ ] The rating prompt appears at 10, 65, and 250 distinct completed reviews. To test the first prompt in a clean profile, run `await chrome.storage.local.set({ "fgr:reviewsDone": 9 })` in the review page's DevTools console, then open a new game review. Check that **Not now** dismisses the prompt and **Don't ask again** stops future prompts.
 - [ ] The Support button is the calmer outline style.
 - [ ] Languages: quit Chrome, start it with `--lang=es` (on Windows: `chrome.exe --lang=es`; on macOS: `open -a "Google Chrome" --args --lang=es`), and confirm the extension's text is in Spanish. Repeat with `--lang=hi` to check that Hindi text displays correctly. Then restart Chrome normally.
 - [ ] Uninstall survey: in a second Chrome profile, install the unpacked extension, remove it, and confirm your form opens.

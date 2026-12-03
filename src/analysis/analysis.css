@@ -11,7 +11,7 @@
   --sq-light: #e4e8ea;
   --sq-dark: #7f95a5;
   --radius: 10px;
-  --board: min(calc(100vh - 194px), calc(100vw - 520px), 820px); /* 194 = top bar, padding, the two player rows and the credits line */
+  --board: min(calc(100vh - 200px), calc(100vw - 520px), 820px); /* 200 = top bar, padding, the two player rows and the credits line */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -27,7 +27,7 @@ a { color: #9cc7ff; }
 
 /* ---------- top bar ---------- */
 .topbar {
-  display: flex; align-items: center; gap: 18px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px;
   padding: 10px 20px; border-bottom: 1px solid var(--line);
   /* Its own layer above the page: with a background image the top bar and the panels get
      backdrop-filter, which makes each a stacking context, and the later panel would otherwise
@@ -36,8 +36,15 @@ a { color: #9cc7ff; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
 .brand img { width: 26px; height: 26px; }
-.src { flex: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.settings { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.game-header h1 {
+  margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere;
+}
+.game-details:not([hidden]) {
+  display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0;
+  color: var(--muted); font-size: 13px; overflow-wrap: anywhere;
+}
+.game-details a { text-underline-offset: 2px; }
+.settings { grid-area: 1 / -2; display: flex; align-items: center; gap: 12px; color: var(--muted); }
 .settings select {
   margin-left: 6px; background: var(--panel-2); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
@@ -381,7 +388,7 @@ body.embedded .topbar { padding-right: 60px; }
   background: radial-gradient(ellipse at 50% 0, #81b64c10, transparent 55%);
 }
 .loader-open .board-area, .loader-open #loadBtn { display: none; }
-.loader-open .src { visibility: hidden; }
+.loader-open .game-header { display: none; }
 .loader-open .panel {
   width: min(100%, 560px); height: auto; margin: 0 auto; overflow: visible;
   border-radius: 16px; box-shadow: 0 16px 48px #0005;
@@ -472,13 +479,15 @@ body.embedded .topbar { padding-right: 60px; }
 
 /* "Enjoying Free Chess Review?" rating prompt: small, dismissible, review panel only. */
 .rate-bar {
-  margin: 10px 14px 0; padding: 9px 10px 9px 12px; display: flex; align-items: center; gap: 10px;
+  margin: 10px 14px 0; padding: 9px 10px 9px 12px; display: grid;
+  grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 8px;
   background: rgba(255, 201, 77, 0.08); border: 1px solid rgba(255, 201, 77, 0.28); border-radius: 8px;
   font-size: 12.5px; line-height: 1.35;
 }
 .rate-bar[hidden] { display: none; }
-.rate-bar .rate-star { color: #ffc94d; font-size: 16px; flex: none; }
-.rate-bar .rate-text { flex: 1; color: var(--text); }
+.rate-bar .rate-star { color: #ffc94d; font-size: 16px; }
+.rate-bar .rate-text { color: var(--text); }
+.rate-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
 .rate-bar .btn { padding: 5px 10px 6px; font-size: 12.5px; flex: none; }
 .rate-bar .btn.ghost { color: var(--muted); font-weight: 600; }
 
@@ -491,16 +500,27 @@ body.embedded .topbar { padding-right: 60px; }
 }
 
 @media (max-width: 980px) {
-  :root { --board: min(calc(100vw - 70px), 640px); }
-  .layout { flex-direction: column; align-items: center; }
+  :root { --board: min(calc(100vw - 78px), 640px); }
+  .layout {
+    flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-inline: 12px; overflow-y: auto;
+  }
   .panel { width: calc(var(--board) + 38px); height: 620px; }
 }
 
+@media (max-width: 800px) {
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .game-header { grid-column: 1 / -1; grid-row: 2; }
+}
+
 @media (max-width: 520px) {
-  .loader-open .topbar { gap: 6px; padding-inline: 12px; }
-  .loader-open.embedded .topbar { padding-right: 54px; }
-  .loader-open #supportBtn { display: none; }
-  .loader-open .brand { font-size: 14px; }
+  .topbar { padding-inline: 12px; }
+  body.embedded .topbar { padding-right: 54px; }
+  .topbar #supportBtn, .topbar .brand img { display: none; }
+  .topbar .brand { font-size: 14px; }
+  .settings { gap: 2px; }
+  .settings .btn.ghost { padding-inline: 6px; }
+  .settings-pop { width: min(300px, calc(100vw - 70px)); }
   .loader-actions .btn { width: 100%; }
 }
 
