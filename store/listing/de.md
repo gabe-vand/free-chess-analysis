@@ -7,7 +7,7 @@ Paste into the developer console under Store listing → language "German".
 Free Chess Review: Unbegrenzte Stockfish-Partieanalyse
 
 ## Summary
-Unbegrenzte kostenlose Partieanalysen für chess.com. Stockfish 19 läuft im Browser: Genauigkeit, Partie-Elo, jeder Zug bewertet.
+Unbegrenzte, kostenlose Partieanalysen für chess.com und Lichess. Stockfish 19 im Browser: Genauigkeit, Partie-Elo, jeder Zug.
 
 ## Description
 

@@ -7,7 +7,7 @@ Paste into the developer console under Store listing → language "Hindi".
 Free Chess Review: Stockfish से असीमित मुफ़्त गेम रिव्यू
 
 ## Summary
-chess.com के लिए असीमित मुफ़्त गेम रिव्यू। Stockfish 19 आपके ब्राउज़र में: सटीकता, गेम रेटिंग और हर चाल का वर्गीकरण।
+chess.com और Lichess गेम्स का मुफ़्त, असीमित रिव्यू। Stockfish 19 आपके ब्राउज़र में: सटीकता, गेम रेटिंग और हर चाल का विश्लेषण।
 
 ## Description
 

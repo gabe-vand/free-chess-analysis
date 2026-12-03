@@ -7,7 +7,7 @@ Paste into the developer console under Store listing → language "French".
 Free Chess Review : analyse de parties illimitée avec Stockfish
 
 ## Summary
-Analyses gratuites et illimitées de vos parties chess.com. Stockfish 19 dans le navigateur : précision, Elo de partie, coups notés.
+Analyses de parties illimitées et gratuites sur chess.com et Lichess. Stockfish 19 dans le navigateur : précision, Elo, chaque coup.
 
 ## Description
 
