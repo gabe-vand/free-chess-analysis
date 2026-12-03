@@ -15,6 +15,7 @@
 // The features are computed here, and only here, so training and the extension always agree.
 
 import MODEL from "./rating-model.js";
+import { lichessSpeed, lichessToChesscom, chesscomToLichess } from "./rating-scale.js";
 
 const TOP = new Set(["best", "great", "brilliant"]);
 
@@ -101,17 +102,28 @@ const round = (y) => Math.round(Math.max(100, Math.min(3300, y)) / 25) * 25;
  * @param timeControl  TimeControl header
  * @param ratings      { w, b } ratings from the headers (after the game, as chess.com reports them), or nulls
  * @param result       Result header ("1-0", "0-1", "1/2-1/2", "*")
+ * @param opts         { site: "chesscom" | "lichess" }. Lichess ratings are on another scale and
+ *                     its headers carry ratings from BEFORE the game: they're converted to
+ *                     chess.com's scale for the model and the answer is converted back.
  */
-export function gameRatings(g, timeControl, ratings = {}, result) {
+export function gameRatings(g, timeControl, ratings = {}, result, opts = {}) {
   const out = { w: null, b: null };
   if (!MODEL || !MODEL.models) return out;
   const tc = timeClassOf(timeControl);
-  const model = MODEL.models[tc === "daily" ? "rapid" : tc] || MODEL.models[MODEL.fallback];
+  const want = tc === "daily" ? "rapid" : tc;
+  const modelClass = MODEL.models[want] ? want : MODEL.fallback;
+  const model = MODEL.models[modelClass];
   if (!model) return out;
+  const lichess = opts.site === "lichess";
+  const speed = lichess ? lichessSpeed(timeControl) : null;
+  const toCc = (r) => (lichess ? lichessToChesscom(r, speed, modelClass) : r);
+  const fromCc = (r) => (lichess ? chesscomToLichess(r, modelClass, speed) : r);
   const f = { w: ratingFeatures(g, "w"), b: ratingFeatures(g, "b") };
   const p = model.pair;
   if (p && ratings.w > 0 && ratings.b > 0) {
-    const pre = preGameRatings(ratings, result);
+    const pre = lichess
+      ? { w: toCc(ratings.w), b: toCc(ratings.b) } // already pre-game; on chess.com's scale
+      : preGameRatings(ratings, result);
     const x = {};
     for (const c of ["w", "b"]) if (f[c]) x[c] = quality(p, f[c], pre[c], pre[c === "w" ? "b" : "w"]);
     for (const c of ["w", "b"]) {
@@ -120,11 +132,11 @@ export function gameRatings(g, timeControl, ratings = {}, result) {
       // White's moves score a little higher in an even game (first-move edge): split it evenly.
       const edge = c === "w" ? p.mu / 2 : -p.mu / 2;
       const perf = x[o] != null ? p.own * (x[c] - edge) + p.opp * (x[o] + edge) : p.solo * (x[c] - edge);
-      out[c] = round(pre[c] + perf);
+      out[c] = round(fromCc(pre[c] + perf));
     }
     return out;
   }
   // No ratings: moves-only estimate.
-  for (const c of ["w", "b"]) if (f[c]) out[c] = round(predictWith(model, f[c]));
+  for (const c of ["w", "b"]) if (f[c]) out[c] = round(fromCc(predictWith(model, f[c])));
   return out;
 }

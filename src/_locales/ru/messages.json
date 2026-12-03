@@ -1,0 +1,885 @@
+{
+  "langCode": {
+    "message": "ru"
+  },
+  "extName": {
+    "message": "Free Chess Review: безлимитный разбор партий со Stockfish"
+  },
+  "extShortName": {
+    "message": "Free Chess Review"
+  },
+  "extDescription": {
+    "message": "Бесплатный безлимитный разбор партий chess.com. Stockfish 19 прямо в браузере: точность, рейтинг за партию и оценка каждого хода."
+  },
+  "actionTitle": {
+    "message": "Настройки Free Chess Review"
+  },
+  "supportExtension": {
+    "message": "♥ Поддержать расширение"
+  },
+  "support": {
+    "message": "♥ Поддержать"
+  },
+  "supportMe": {
+    "message": "Поддержать автора"
+  },
+  "btnFreeReview": {
+    "message": "Бесплатный разбор"
+  },
+  "popupOpenTab": {
+    "message": "Открыть разбор в новой вкладке"
+  },
+  "popupHint": {
+    "message": "Откройте завершённую партию на chess.com или Lichess и нажмите <b>Бесплатный разбор</b> под списком ходов."
+  },
+  "popupGameNotOver": {
+    "message": "Разбор откроется, когда партия закончится."
+  },
+  "popupLoadOther": {
+    "message": "Вставить PGN или найти партии игрока"
+  },
+  "settingDepth": {
+    "message": "Глубина движка"
+  },
+  "depthFast": {
+    "message": "12 · быстро"
+  },
+  "depthStandard": {
+    "message": "16 · стандартно"
+  },
+  "depthDeep": {
+    "message": "20 · глубоко"
+  },
+  "settingLook": {
+    "message": "Оформление"
+  },
+  "lookBothSites": {
+    "message": "Моя тема chess.com / Lichess"
+  },
+  "lookClassic": {
+    "message": "Классика"
+  },
+  "lookChesscom": {
+    "message": "Моя тема chess.com"
+  },
+  "lookChesscomVisit": {
+    "message": "Моя тема chess.com (сначала зайдите на chess.com)"
+  },
+  "lookLichess": {
+    "message": "Моя тема Lichess"
+  },
+  "lookLichessVisit": {
+    "message": "Моя тема Lichess (сначала зайдите на lichess.org)"
+  },
+  "settingOpen": {
+    "message": "Открывать разбор"
+  },
+  "openOverlay": {
+    "message": "Поверх страницы партии"
+  },
+  "openNewTab": {
+    "message": "В новой вкладке"
+  },
+  "settingPrompt": {
+    "message": "Предлагать разбор после партии"
+  },
+  "settingSounds": {
+    "message": "Звуки ходов"
+  },
+  "settingPreAnalyse": {
+    "message": "Начинать разбор сразу после партии"
+  },
+  "tipPrompt": {
+    "message": "Когда партия на chess.com или Lichess заканчивается, предлагать её разобрать"
+  },
+  "tipSounds": {
+    "message": "Звуки chess.com для ходов, взятий, рокировки и шаха при просмотре партии"
+  },
+  "tipPreAnalyse": {
+    "message": "Когда сыгранная или просмотренная партия заканчивается, разбор начинается в фоне и будет готов к открытию. Анализируются только завершённые партии."
+  },
+  "welcomeTitle": {
+    "message": "Добро пожаловать в Free Chess Review"
+  },
+  "welcomeThanks": {
+    "message": "Спасибо за установку"
+  },
+  "welcomeReady": {
+    "message": "Free Chess Review готов к работе"
+  },
+  "welcomeLead": {
+    "message": "Безлимитный разбор партий со Stockfish 19 прямо в вашем браузере. Без аккаунта, без дневного лимита, ничего не загружается на сервер. Работает на chess.com и Lichess."
+  },
+  "step1Title": {
+    "message": "Доиграйте партию"
+  },
+  "step1Text": {
+    "message": "Сыграйте на chess.com или Lichess или откройте любую уже завершённую партию."
+  },
+  "step2Title": {
+    "message": "Нажмите <span class=\"gold\">★</span> Бесплатный разбор"
+  },
+  "step2Text": {
+    "message": "Она находится под списком ходов. Разбор откроется прямо поверх страницы."
+  },
+  "step3Title": {
+    "message": "Пройдите партию по ходам"
+  },
+  "step3Text": {
+    "message": "Листайте ходы клавишами ← и →: от блестящих до зевков, с подсказкой лучшего хода."
+  },
+  "ctaSample": {
+    "message": "Попробовать на знаменитой партии"
+  },
+  "ctaOpenChess": {
+    "message": "Открыть chess.com"
+  },
+  "ctaNote": {
+    "message": "Пример: «Партия в опере» Морфи (Париж, 1858), одна из самых знаменитых партий в истории."
+  },
+  "welcomeFairPlay": {
+    "message": "<strong>Честная игра:</strong> кнопка «Бесплатный разбор» появляется только в завершённых партиях. Идущие партии никогда не анализируются."
+  },
+  "welcomeFoot": {
+    "message": "Настройки открываются по значку на панели инструментов. На странице разбора можно также вставить PGN (Загрузить партию). Бесплатно и с открытым кодом (GPLv3). Не связано с chess.com и Lichess."
+  },
+  "loadGame": {
+    "message": "Загрузить партию"
+  },
+  "settings": {
+    "message": "⚙ Настройки"
+  },
+  "loaderBack": {
+    "message": "Вернуться к разбору"
+  },
+  "loaderTitle": {
+    "message": "Бесплатный разбор любой партии с chess.com или Lichess"
+  },
+  "loaderSub": {
+    "message": "Stockfish 19 работает прямо в вашем браузере. Ничего не загружается."
+  },
+  "sampleTry": {
+    "message": "Попробовать на знаменитой партии"
+  },
+  "sampleDesc": {
+    "message": "· «Партия в опере» Морфи, Париж, 1858"
+  },
+  "pasteLabel": {
+    "message": "Ссылка на партию chess.com или Lichess либо PGN"
+  },
+  "pastePlaceholder": {
+    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— или вставьте PGN —"
+  },
+  "analyze": {
+    "message": "Анализировать"
+  },
+  "or": {
+    "message": "или"
+  },
+  "pickLabel": {
+    "message": "Выбрать из последних партий игрока"
+  },
+  "siteSearch": {
+    "message": "Где искать"
+  },
+  "userChesscom": {
+    "message": "имя на chess.com"
+  },
+  "userLichess": {
+    "message": "имя на Lichess"
+  },
+  "findGames": {
+    "message": "Найти партии"
+  },
+  "rateText": {
+    "message": "Нравится Free Chess Review? Ваша оценка поможет другим игрокам его найти."
+  },
+  "rateYes": {
+    "message": "Оценить"
+  },
+  "notNow": {
+    "message": "Не сейчас"
+  },
+  "graphTitle": {
+    "message": "Нажмите, чтобы перейти к ходу"
+  },
+  "tabReport": {
+    "message": "Отчёт"
+  },
+  "tabMoves": {
+    "message": "Ходы"
+  },
+  "startReview": {
+    "message": "Начать разбор →"
+  },
+  "navStart": {
+    "message": "В начало (Home)"
+  },
+  "navPrev": {
+    "message": "Назад (←)"
+  },
+  "navNext": {
+    "message": "Вперёд (→)"
+  },
+  "navEnd": {
+    "message": "В конец (End)"
+  },
+  "keyPrev": {
+    "message": "Предыдущий ключевой момент (P)"
+  },
+  "keyNext": {
+    "message": "Следующий ключевой момент (N)"
+  },
+  "flipBoard": {
+    "message": "Перевернуть доску (F)"
+  },
+  "bestTitle": {
+    "message": "Показать лучший ход движка вместо сделанного (B)"
+  },
+  "showBest": {
+    "message": "Показать лучший ход"
+  },
+  "kofiHead": {
+    "message": "Поддержать Free Chess Review"
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "kofiFrame": {
+    "message": "Поддержать на Ko-fi"
+  },
+  "creditEngine": {
+    "message": "Движок:"
+  },
+  "creditPieces": {
+    "message": "Фигуры:"
+  },
+  "creditOpenings": {
+    "message": "Дебюты:"
+  },
+  "notAffiliated": {
+    "message": "Не связано с chess.com."
+  },
+  "bestHiddenRetry": {
+    "message": "Лучший ход скрыт, пока вы ищете"
+  },
+  "bestBackToCompare": {
+    "message": "Лучший ход: вернитесь к партии, чтобы сравнить"
+  },
+  "bestAnalysing": {
+    "message": "Лучший ход: анализ…"
+  },
+  "bestIsBook": {
+    "message": "$MOVE$ — теоретический ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasBest": {
+    "message": "$MOVE$ — лучший ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasPlayed": {
+    "message": "Лучше было $BEST$ $SCORE$ · сыграно $MOVE$",
+    "placeholders": {
+      "best": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      },
+      "move": {
+        "content": "$3"
+      }
+    }
+  },
+  "white": {
+    "message": "Белые"
+  },
+  "black": {
+    "message": "Чёрные"
+  },
+  "accuracy": {
+    "message": "Точность"
+  },
+  "cls_brilliant": {
+    "message": "Блестящий ход"
+  },
+  "cls_great": {
+    "message": "Отличный ход"
+  },
+  "cls_best": {
+    "message": "Лучший ход"
+  },
+  "cls_excellent": {
+    "message": "Превосходно"
+  },
+  "cls_good": {
+    "message": "Хорошо"
+  },
+  "cls_book": {
+    "message": "Теория"
+  },
+  "cls_inaccuracy": {
+    "message": "Неточность"
+  },
+  "cls_mistake": {
+    "message": "Ошибка"
+  },
+  "cls_miss": {
+    "message": "Упущенный шанс"
+  },
+  "cls_blunder": {
+    "message": "Зевок"
+  },
+  "cls_forced": {
+    "message": "Вынужденный"
+  },
+  "phrase_brilliant": {
+    "message": "$MOVE$ — блестящий ход!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_great": {
+    "message": "$MOVE$ — отличный ход!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_best": {
+    "message": "$MOVE$ — лучший ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_excellent": {
+    "message": "$MOVE$ — превосходный ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_good": {
+    "message": "$MOVE$ — хороший ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_book": {
+    "message": "$MOVE$ — теоретический ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_inaccuracy": {
+    "message": "$MOVE$ — неточность",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_mistake": {
+    "message": "$MOVE$ — ошибка",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_miss": {
+    "message": "$MOVE$ — упущенный шанс",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_blunder": {
+    "message": "$MOVE$ — зевок",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_forced": {
+    "message": "$MOVE$ — единственный возможный ход",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "exploringLine": {
+    "message": "Изучение варианта"
+  },
+  "backToGame": {
+    "message": "↩ Назад к партии"
+  },
+  "startingPosition": {
+    "message": "Начальная позиция"
+  },
+  "openingIs": {
+    "message": "Дебют: $OPENING$",
+    "placeholders": {
+      "opening": {
+        "content": "$1"
+      }
+    }
+  },
+  "startHint": {
+    "message": "Нажимайте → или выберите ход, чтобы пройти партию. Перетаскивайте фигуры, чтобы проверить свои идеи."
+  },
+  "analyzing": {
+    "message": "Анализ…"
+  },
+  "knownTheory": {
+    "message": "Известная дебютная теория."
+  },
+  "bestWasScore": {
+    "message": "Лучше было $MOVE$ ($SCORE$).",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      }
+    }
+  },
+  "bestWasMove": {
+    "message": "Лучше было $MOVE$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "showBestLine": {
+    "message": "Показать лучший вариант"
+  },
+  "showThreat": {
+    "message": "Показать угрозу"
+  },
+  "threatTitle": {
+    "message": "Сыграть лучший ответ соперника"
+  },
+  "linesHidden": {
+    "message": "Варианты движка скрыты, пока вы решаете."
+  },
+  "engineThinking": {
+    "message": "Движок думает…"
+  },
+  "waitingEngine": {
+    "message": "Ожидание движка…"
+  },
+  "gameOverResult": {
+    "message": "Партия окончена: $RESULT$",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      }
+    }
+  },
+  "lineTitle": {
+    "message": "Нажмите, чтобы разыграть вариант на доске"
+  },
+  "gameRating": {
+    "message": "Рейтинг за партию"
+  },
+  "gameRatingTip": {
+    "message": "Уровень, на котором игрок сыграл эту партию, в пунктах рейтинга: его рейтинг, сдвинутый вверх или вниз в зависимости от того, как его ходы выглядят на фоне ходов соперника и типичной игры для такой пары. Одна партия не может сдвинуть его далеко: форма день ото дня меняется не так сильно. Если в партии нет рейтингов, это грубая оценка только по ходам."
+  },
+  "refiningTip": {
+    "message": " Ещё уточняется на полной глубине: может измениться на несколько десятков пунктов."
+  },
+  "progressFull": {
+    "message": "Анализ Stockfish 19 · $DONE$ / $TOTAL$ позиций · глубина $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "progressQuick": {
+    "message": "Быстрый разбор · $DONE$ / $TOTAL$ позиций",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressRefine": {
+    "message": "Уточнение · $DONE$ / $TOTAL$ позиций · глубина $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "noMoves": {
+    "message": "В этой партии нет ходов для анализа."
+  },
+  "startingEngine": {
+    "message": "Запуск Stockfish…"
+  },
+  "engineFailed": {
+    "message": "Не удалось запустить движок: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "viewOn": {
+    "message": "Открыть на $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "daily": {
+    "message": "Заочная"
+  },
+  "vsPlayers": {
+    "message": "$WHITE$ — $BLACK$",
+    "placeholders": {
+      "white": {
+        "content": "$1"
+      },
+      "black": {
+        "content": "$2"
+      }
+    }
+  },
+  "vs": {
+    "message": "—"
+  },
+  "errNoGame": {
+    "message": "Откройте завершённую партию на chess.com или Lichess либо вставьте её PGN."
+  },
+  "errNotLichess": {
+    "message": "Это не похоже на ссылку на партию Lichess."
+  },
+  "errNotLink": {
+    "message": "Это не похоже на ссылку на партию chess.com или Lichess."
+  },
+  "errNoMoves": {
+    "message": "Не удалось прочитать ни одного хода из этого PGN."
+  },
+  "errSample": {
+    "message": "Не удалось загрузить партию-пример."
+  },
+  "loading": {
+    "message": "Загрузка…"
+  },
+  "noRecent": {
+    "message": "Недавних партий в классические шахматы не найдено."
+  },
+  "keyMoments": {
+    "message": "Ключевые моменты"
+  },
+  "learnFrom": {
+    "message": "↻ Работа над ошибками: $NAME$ ($COUNT$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "phase_opening": {
+    "message": "Дебют"
+  },
+  "phase_middlegame": {
+    "message": "Миттельшпиль"
+  },
+  "phase_endgame": {
+    "message": "Эндшпиль"
+  },
+  "phaseTitle": {
+    "message": "$PCT$% (ходов: $COUNT$)",
+    "placeholders": {
+      "pct": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "hint_p": {
+    "message": "Подсказка: посмотрите на пешку $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_n": {
+    "message": "Подсказка: посмотрите на коня $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_b": {
+    "message": "Подсказка: посмотрите на слона $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_r": {
+    "message": "Подсказка: посмотрите на ладью $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_q": {
+    "message": "Подсказка: посмотрите на ферзя $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_k": {
+    "message": "Подсказка: посмотрите на короля $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryExact": {
+    "message": "Именно этот ход хотел движок."
+  },
+  "retryKeeps": {
+    "message": "Не первый выбор движка, но преимущество сохраняется."
+  },
+  "nextMistake": {
+    "message": "Следующая ошибка →"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "seeLine": {
+    "message": "Посмотреть вариант"
+  },
+  "findBetter": {
+    "message": "Найдите ход получше. Ходят $SIDE$",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_inaccuracy": {
+    "message": "В партии ход $MOVE$ был неточностью.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_mistake": {
+    "message": "В партии ход $MOVE$ был ошибкой.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_miss": {
+    "message": "В партии ходом $MOVE$ был упущен шанс.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_blunder": {
+    "message": "В партии ход $MOVE$ был зевком.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWasOther": {
+    "message": "В партии $MOVE$: $LABEL$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "label": {
+        "content": "$2"
+      }
+    }
+  },
+  "checking": {
+    "message": "Проверяем $MOVE$…",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnHint": {
+    "message": "Подсказка"
+  },
+  "showAnswer": {
+    "message": "Показать ответ"
+  },
+  "skip": {
+    "message": "Пропустить"
+  },
+  "exit": {
+    "message": "Выйти"
+  },
+  "retryGameMove": {
+    "message": "Это ход из партии. Поищите что-нибудь получше."
+  },
+  "retryNotGood": {
+    "message": "$MOVE$ недостаточно хорош.$WHY$ Попробуйте ещё раз.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "why": {
+        "content": "$2"
+      }
+    }
+  },
+  "nativeTitle": {
+    "message": "Расширение Free Chess Review: полный разбор Stockfish на вашем компьютере"
+  },
+  "closeReviewTip": {
+    "message": "Закрыть разбор (Esc)"
+  },
+  "closeReview": {
+    "message": "Закрыть разбор"
+  },
+  "reviewThisGame": {
+    "message": "Разобрать эту партию"
+  },
+  "gameOverTitle": {
+    "message": "Партия окончена"
+  },
+  "popupBy": {
+    "message": "Free Chess Review · Stockfish на вашем компьютере"
+  },
+  "dontShow": {
+    "message": "Не показывать после партий"
+  },
+  "popupDefault": {
+    "message": "Посмотрите свою точность, лучшие ходы и ошибки."
+  },
+  "liAborted": {
+    "message": "Партия прервана"
+  },
+  "liWon": {
+    "message": "$WHO$: победа",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonMate": {
+    "message": "$WHO$: победа матом",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonResign": {
+    "message": "$WHO$: победа (соперник сдался)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonTime": {
+    "message": "$WHO$: победа по времени",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonAbandon": {
+    "message": "$WHO$: победа (соперник покинул игру)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonCheat": {
+    "message": "$WHO$: победа (нарушение честной игры)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liDraw": {
+    "message": "Ничья"
+  },
+  "liStalemate": {
+    "message": "Ничья: пат"
+  },
+  "liStockfishLevel": {
+    "message": "Stockfish, уровень $LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  }
+}

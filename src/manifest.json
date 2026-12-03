@@ -1,16 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "Free Chess Review (Stockfish)",
-  "version": "1.0.1",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
+  "version": "1.1.0",
   "minimum_chrome_version": "110",
-  "description": "Free full-game reviews of finished chess.com games: local Stockfish 19, move classifications, accuracy and walkthrough.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "icons": {
     "16": "img/icon16.png",
     "48": "img/icon48.png",
     "128": "img/icon128.png"
   },
   "action": {
-    "default_title": "Free Chess Review settings",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "img/icon16.png",
@@ -27,7 +29,8 @@
   ],
   "host_permissions": [
     "https://www.chess.com/*",
-    "https://api.chess.com/*"
+    "https://api.chess.com/*",
+    "https://lichess.org/*"
   ],
   "content_scripts": [
     {
@@ -41,8 +44,24 @@
         "content/content.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://lichess.org/*"
+      ],
+      "js": [
+        "content/lichess.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_idle"
     }
   ],
+  "cross_origin_embedder_policy": {
+    "value": "credentialless"
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
@@ -52,7 +71,8 @@
         "analysis/analysis.html"
       ],
       "matches": [
-        "https://www.chess.com/*"
+        "https://www.chess.com/*",
+        "https://lichess.org/*"
       ]
     }
   ]

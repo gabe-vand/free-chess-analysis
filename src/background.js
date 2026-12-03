@@ -1,11 +1,21 @@
-importScripts("support.js");
+// Chrome runs this as a service worker and loads support.js here. The Firefox build lists
+// support.js before this file in background.scripts (an event page, with no importScripts).
+if (typeof importScripts === "function" && !self.SUPPORT_URL) importScripts("support.js");
+
+// After an uninstall, Chrome opens a short optional feedback form (a GitHub issue template).
+try {
+  chrome.runtime.setUninstallURL(
+    "https://github.com/gabe-vand/free-chess-analysis/issues/new?template=uninstall-feedback.md&title=Why%20did%20you%20uninstall%3F"
+  );
+} catch {
+  /* not supported here */
+}
 
 // Opens reviews. The payload (the chess.com game URL) is handed to the review page through
 // chrome.storage.session so nothing needs to go in the URL.
 //
 // Where a review opens is the user's choice (setting "fgr:openMode"):
-//   overlay - over the chess.com page, in the same tab (handled by the content script)
-//   sametab - replaces the chess.com page; Back returns to the game
+//   overlay - over the chess.com or Lichess page, in the same tab (handled by the content script)
 //   newtab  - a new tab next to the current one
 
 async function storePayload(payload) {
@@ -17,7 +27,6 @@ const reviewUrl = (key) => chrome.runtime.getURL("analysis/analysis.html#" + key
 
 async function openReview(payload, tab, mode) {
   const url = reviewUrl(await storePayload(payload));
-  if (mode === "sametab" && tab) return chrome.tabs.update(tab.id, { url });
   chrome.tabs.create({
     url,
     index: tab ? tab.index + 1 : undefined,
@@ -39,20 +48,29 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // The toolbar icon opens popup/popup.html (settings). Right-click on it adds
 // "Support this extension" (only when a link is configured).
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // First install: a short welcome page (how it works, plus a sample game to try).
+  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
+  // "In the same tab" was removed in 1.1.0: anyone who had picked it gets the default (over the page).
+  chrome.storage.local.get("fgr:openMode", (v) => {
+    if (v && v["fgr:openMode"] === "sametab") chrome.storage.local.set({ "fgr:openMode": "overlay" });
+  });
   // Chrome doesn't put content scripts into tabs that were already open, so after an install,
   // update or reload, chess.com tabs would have no Free Review button until refreshed. Add it now.
   // (Any copy left over from the previous version notices it's disconnected and removes itself.)
-  chrome.tabs.query({ url: "https://www.chess.com/*" }, (tabs) => {
+  chrome.tabs.query({ url: ["https://www.chess.com/*", "https://lichess.org/*"] }, (tabs) => {
     for (const tab of tabs) {
       const target = { tabId: tab.id };
+      // On Lichess, content/lichess.js goes first (as in the manifest).
+      const js = /^https:\/\/lichess\.org\//.test(tab.url || "") ? ["content/lichess.js", "content/content.js"] : ["content/content.js"];
       chrome.scripting.insertCSS({ target, files: ["content/content.css"] }).catch(() => {});
-      chrome.scripting.executeScript({ target, files: ["content/content.js"] }).catch(() => {});
+      chrome.scripting.executeScript({ target, files: js }).catch(() => {});
     }
   });
   chrome.contextMenus.removeAll(() => {
     if (!self.SUPPORT_URL) return;
-    chrome.contextMenus.create({ id: "fgr-support", title: "♥ Support this extension", contexts: ["action"] });
+    const title = chrome.i18n.getMessage("supportExtension") || "♥ Support this extension";
+    chrome.contextMenus.create({ id: "fgr-support", title, contexts: ["action"] });
   });
 });
 chrome.contextMenus.onClicked.addListener((info) => {

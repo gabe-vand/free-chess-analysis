@@ -73,6 +73,13 @@ export function classifyGame(game, evals, book) {
   return { results, opening };
 }
 
+/** Which site's rating scale the game's ratings are on: Lichess games are recognised by their link. */
+export function siteOf(game) {
+  const h = game.headers || {};
+  const lichess = /lichess\.org/i.test(h.Site || "") || /lichess\.org/i.test(game.source || "") || String(game.key || "").startsWith("lichess-");
+  return lichess ? "lichess" : "chesscom";
+}
+
 export function summarize(game, evals, results) {
   const counts = { w: {}, b: {} };
   results.forEach((r, i) => {
@@ -89,7 +96,7 @@ export function summarize(game, evals, results) {
   const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.baseCls || r.cls, r.loss]) };
   const h = game.headers || {};
   const rating = RATING_MODEL
-    ? gameRatings(g, h.TimeControl, { w: +h.WhiteElo || null, b: +h.BlackElo || null }, h.Result)
+    ? gameRatings(g, h.TimeControl, { w: +h.WhiteElo || null, b: +h.BlackElo || null }, h.Result, { site: siteOf(game) })
     : { w: estimateRating(accuracy.w, acpl.w, acpl.moves.w), b: estimateRating(accuracy.b, acpl.b, acpl.moves.b) };
   return { counts, accuracy, acpl, rating };
 }

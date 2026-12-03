@@ -1,0 +1,906 @@
+{
+  "langCode": {
+    "message": "en",
+    "description": "BCP 47 code of this language, used for <html lang>. Not shown."
+  },
+  "extName": {
+    "message": "Free Chess Review: Unlimited Stockfish Game Review",
+    "description": "Extension name in the store and in Chrome (75 characters max). Keep 'Free Chess Review' and 'Stockfish'."
+  },
+  "extShortName": {
+    "message": "Free Chess Review",
+    "description": "Short name: the brand, not translated."
+  },
+  "extDescription": {
+    "message": "Unlimited free game reviews for chess.com. Stockfish 19 runs in your browser: accuracy, game rating and every move classified.",
+    "description": "Store summary and manifest description (132 characters max)."
+  },
+  "actionTitle": {
+    "message": "Free Chess Review settings",
+    "description": "Tooltip of the toolbar icon."
+  },
+  "supportExtension": {
+    "message": "♥ Support this extension"
+  },
+  "support": {
+    "message": "♥ Support"
+  },
+  "supportMe": {
+    "message": "Support me"
+  },
+  "btnFreeReview": {
+    "message": "Free Review",
+    "description": "Label of the button added under the moves on chess.com and Lichess. Keep it short."
+  },
+  "popupOpenTab": {
+    "message": "Open this review in a new tab"
+  },
+  "popupHint": {
+    "message": "Open a finished game on chess.com or Lichess and click <b>Free Review</b> under the moves.",
+    "description": "HTML allowed. The bold text is the button label (btnFreeReview)."
+  },
+  "popupGameNotOver": {
+    "message": "Reviews open once the game is over."
+  },
+  "popupLoadOther": {
+    "message": "Paste a PGN or find a player's games"
+  },
+  "settingDepth": {
+    "message": "Engine depth"
+  },
+  "depthFast": {
+    "message": "12 · fast"
+  },
+  "depthStandard": {
+    "message": "16 · standard"
+  },
+  "depthDeep": {
+    "message": "20 · deep"
+  },
+  "settingLook": {
+    "message": "Look"
+  },
+  "lookBothSites": {
+    "message": "My chess.com / Lichess theme"
+  },
+  "lookClassic": {
+    "message": "Classic"
+  },
+  "lookChesscom": {
+    "message": "My chess.com theme"
+  },
+  "lookChesscomVisit": {
+    "message": "My chess.com theme (visit chess.com first)"
+  },
+  "lookLichess": {
+    "message": "My Lichess theme"
+  },
+  "lookLichessVisit": {
+    "message": "My Lichess theme (visit lichess.org first)"
+  },
+  "settingOpen": {
+    "message": "Open reviews"
+  },
+  "openOverlay": {
+    "message": "Over the game page"
+  },
+  "openNewTab": {
+    "message": "In a new tab"
+  },
+  "settingPrompt": {
+    "message": "Prompt me after games"
+  },
+  "settingSounds": {
+    "message": "Move sounds"
+  },
+  "settingPreAnalyse": {
+    "message": "Start reviewing as soon as a game ends"
+  },
+  "tipPrompt": {
+    "message": "Show a 'Review this game' prompt on chess.com or Lichess when a game ends"
+  },
+  "tipSounds": {
+    "message": "chess.com's move, capture, castle and check sounds while you step through the game"
+  },
+  "tipPreAnalyse": {
+    "message": "When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed."
+  },
+  "welcomeTitle": {
+    "message": "Welcome to Free Chess Review"
+  },
+  "welcomeThanks": {
+    "message": "Thanks for installing"
+  },
+  "welcomeReady": {
+    "message": "Free Chess Review is ready"
+  },
+  "welcomeLead": {
+    "message": "Unlimited game reviews with Stockfish 19, running right here in your browser. No account, no daily limit, nothing uploaded. Works on chess.com and Lichess."
+  },
+  "step1Title": {
+    "message": "Finish a game"
+  },
+  "step1Text": {
+    "message": "Play on chess.com or Lichess, or open any game that's already over."
+  },
+  "step2Title": {
+    "message": "Click <span class=\"gold\">★</span> Free Review",
+    "description": "HTML allowed: keep the gold star span. The button label is btnFreeReview."
+  },
+  "step2Text": {
+    "message": "It sits under the move list. The review opens right over the page."
+  },
+  "step3Title": {
+    "message": "Step through it"
+  },
+  "step3Text": {
+    "message": "Use ← and → to walk through every move, from Brilliant to Blunder, with the best move shown."
+  },
+  "ctaSample": {
+    "message": "Try it now on a famous game"
+  },
+  "ctaOpenChess": {
+    "message": "Open chess.com"
+  },
+  "ctaNote": {
+    "message": "The sample is Morphy's Opera Game (Paris, 1858), one of the most famous games ever played."
+  },
+  "welcomeFairPlay": {
+    "message": "<strong>Fair play:</strong> the Free Review button only appears on finished games. Games in progress are never analysed.",
+    "description": "HTML allowed."
+  },
+  "welcomeFoot": {
+    "message": "Settings live under the toolbar icon. You can also paste a PGN on the review page (Load game). Free and open source (GPLv3). Not affiliated with chess.com or Lichess."
+  },
+  "loadGame": {
+    "message": "Load game"
+  },
+  "settings": {
+    "message": "⚙ Settings"
+  },
+  "loaderBack": {
+    "message": "Back to the review"
+  },
+  "loaderTitle": {
+    "message": "Review any chess.com or Lichess game for free"
+  },
+  "loaderSub": {
+    "message": "Stockfish 19 runs right here in your browser. Nothing is uploaded."
+  },
+  "sampleTry": {
+    "message": "Try a famous game"
+  },
+  "sampleDesc": {
+    "message": "· Morphy's Opera Game, Paris 1858"
+  },
+  "pasteLabel": {
+    "message": "chess.com or Lichess game link, or PGN"
+  },
+  "pastePlaceholder": {
+    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— or paste a PGN —"
+  },
+  "analyze": {
+    "message": "Analyze"
+  },
+  "or": {
+    "message": "or"
+  },
+  "pickLabel": {
+    "message": "Pick from a player's recent games"
+  },
+  "siteSearch": {
+    "message": "Site to search"
+  },
+  "userChesscom": {
+    "message": "chess.com username"
+  },
+  "userLichess": {
+    "message": "Lichess username"
+  },
+  "findGames": {
+    "message": "Find games"
+  },
+  "rateText": {
+    "message": "Enjoying Free Chess Review? A rating helps other players find it."
+  },
+  "rateYes": {
+    "message": "Rate it"
+  },
+  "notNow": {
+    "message": "Not now"
+  },
+  "graphTitle": {
+    "message": "Click to jump to a move"
+  },
+  "tabReport": {
+    "message": "Report"
+  },
+  "tabMoves": {
+    "message": "Moves"
+  },
+  "startReview": {
+    "message": "Start review →"
+  },
+  "navStart": {
+    "message": "Start (Home)"
+  },
+  "navPrev": {
+    "message": "Previous (←)"
+  },
+  "navNext": {
+    "message": "Next (→)"
+  },
+  "navEnd": {
+    "message": "End (End)"
+  },
+  "keyPrev": {
+    "message": "Previous key moment (P)"
+  },
+  "keyNext": {
+    "message": "Next key moment (N)"
+  },
+  "flipBoard": {
+    "message": "Flip board (F)"
+  },
+  "bestTitle": {
+    "message": "Show the engine's best move for this turn in place of the move played (B)"
+  },
+  "showBest": {
+    "message": "Show best move"
+  },
+  "kofiHead": {
+    "message": "Support Free Chess Review"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "kofiFrame": {
+    "message": "Support on Ko-fi"
+  },
+  "creditEngine": {
+    "message": "Engine:"
+  },
+  "creditPieces": {
+    "message": "Pieces:"
+  },
+  "creditOpenings": {
+    "message": "Openings:"
+  },
+  "notAffiliated": {
+    "message": "Not affiliated with chess.com."
+  },
+  "bestHiddenRetry": {
+    "message": "Best move hidden while you retry"
+  },
+  "bestBackToCompare": {
+    "message": "Best move: back to the game to compare"
+  },
+  "bestAnalysing": {
+    "message": "Best move: analysing…"
+  },
+  "bestIsBook": {
+    "message": "$MOVE$ is a book move",
+    "description": "MOVE: the move in bold (HTML).",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasBest": {
+    "message": "$MOVE$ was the best move",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasPlayed": {
+    "message": "Best was $BEST$ $SCORE$ · you played $MOVE$",
+    "placeholders": {
+      "best": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      },
+      "move": {
+        "content": "$3"
+      }
+    }
+  },
+  "white": {
+    "message": "White"
+  },
+  "black": {
+    "message": "Black"
+  },
+  "accuracy": {
+    "message": "Accuracy"
+  },
+  "cls_brilliant": {
+    "message": "Brilliant"
+  },
+  "cls_great": {
+    "message": "Great Move"
+  },
+  "cls_best": {
+    "message": "Best Move"
+  },
+  "cls_excellent": {
+    "message": "Excellent"
+  },
+  "cls_good": {
+    "message": "Good"
+  },
+  "cls_book": {
+    "message": "Book"
+  },
+  "cls_inaccuracy": {
+    "message": "Inaccuracy"
+  },
+  "cls_mistake": {
+    "message": "Mistake"
+  },
+  "cls_miss": {
+    "message": "Miss"
+  },
+  "cls_blunder": {
+    "message": "Blunder"
+  },
+  "cls_forced": {
+    "message": "Forced"
+  },
+  "phrase_brilliant": {
+    "message": "$MOVE$ is brilliant!",
+    "description": "MOVE: the move in bold (HTML).",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_great": {
+    "message": "$MOVE$ is a great move!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_best": {
+    "message": "$MOVE$ is the best move",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_excellent": {
+    "message": "$MOVE$ is excellent",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_good": {
+    "message": "$MOVE$ is good",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_book": {
+    "message": "$MOVE$ is a book move",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_inaccuracy": {
+    "message": "$MOVE$ is an inaccuracy",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_mistake": {
+    "message": "$MOVE$ is a mistake",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_miss": {
+    "message": "$MOVE$ is a miss",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_blunder": {
+    "message": "$MOVE$ is a blunder",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_forced": {
+    "message": "$MOVE$ is the only legal move",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "exploringLine": {
+    "message": "Exploring a line"
+  },
+  "backToGame": {
+    "message": "↩ Back to game"
+  },
+  "startingPosition": {
+    "message": "Starting position"
+  },
+  "openingIs": {
+    "message": "Opening: $OPENING$",
+    "description": "OPENING: the opening's name (kept in English) and ECO code.",
+    "placeholders": {
+      "opening": {
+        "content": "$1"
+      }
+    }
+  },
+  "startHint": {
+    "message": "Use → or click a move to walk through the game. Drag pieces to try your own ideas."
+  },
+  "analyzing": {
+    "message": "Analyzing…"
+  },
+  "knownTheory": {
+    "message": "Known opening theory."
+  },
+  "bestWasScore": {
+    "message": "Best was $MOVE$ ($SCORE$).",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      }
+    }
+  },
+  "bestWasMove": {
+    "message": "Best was $MOVE$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "showBestLine": {
+    "message": "Show best line"
+  },
+  "showThreat": {
+    "message": "Show the threat"
+  },
+  "threatTitle": {
+    "message": "Play the opponent's best reply"
+  },
+  "linesHidden": {
+    "message": "Engine lines are hidden while you solve."
+  },
+  "engineThinking": {
+    "message": "Engine thinking…"
+  },
+  "waitingEngine": {
+    "message": "Waiting for engine…"
+  },
+  "gameOverResult": {
+    "message": "Game over: $RESULT$",
+    "description": "RESULT: 1-0, 0-1 or ½-½.",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      }
+    }
+  },
+  "lineTitle": {
+    "message": "Click to play this line on the board"
+  },
+  "gameRating": {
+    "message": "Game rating"
+  },
+  "gameRatingTip": {
+    "message": "The level this player performed at in this game, in rating points: their rating, moved up or down by how their moves compare with their opponent's and with what is typical for this matchup. A single game can't move it far: day-to-day form only varies so much. Without ratings in the game, a rough estimate from the moves alone."
+  },
+  "refiningTip": {
+    "message": " Still refining at full depth: may move by a few dozen points.",
+    "description": "Appended to gameRatingTip; starts with a space."
+  },
+  "progressFull": {
+    "message": "Analyzing with Stockfish 19 · $DONE$ / $TOTAL$ positions · depth $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "progressQuick": {
+    "message": "Quick review · $DONE$ / $TOTAL$ positions",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressRefine": {
+    "message": "Refining · $DONE$ / $TOTAL$ positions · depth $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "noMoves": {
+    "message": "This game has no moves to analyze."
+  },
+  "startingEngine": {
+    "message": "Starting Stockfish…"
+  },
+  "engineFailed": {
+    "message": "Couldn't start the engine: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "viewOn": {
+    "message": "View on $SITE$",
+    "description": "SITE: chess.com or Lichess.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "daily": {
+    "message": "Daily",
+    "description": "Time control of correspondence (daily) games."
+  },
+  "vsPlayers": {
+    "message": "$WHITE$ vs $BLACK$",
+    "placeholders": {
+      "white": {
+        "content": "$1"
+      },
+      "black": {
+        "content": "$2"
+      }
+    }
+  },
+  "vs": {
+    "message": "vs"
+  },
+  "errNoGame": {
+    "message": "Open a finished game on chess.com or Lichess, or paste the game's PGN."
+  },
+  "errNotLichess": {
+    "message": "That doesn't look like a Lichess game link."
+  },
+  "errNotLink": {
+    "message": "That doesn't look like a chess.com or Lichess game link."
+  },
+  "errNoMoves": {
+    "message": "Couldn't read any moves from that PGN."
+  },
+  "errSample": {
+    "message": "Couldn't load the sample game."
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "noRecent": {
+    "message": "No recent standard games found."
+  },
+  "keyMoments": {
+    "message": "Key moments"
+  },
+  "learnFrom": {
+    "message": "↻ Learn from $NAME$'s mistakes ($COUNT$)",
+    "description": "NAME: player name (HTML-escaped). COUNT: number of positions.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "phase_opening": {
+    "message": "Opening"
+  },
+  "phase_middlegame": {
+    "message": "Middlegame"
+  },
+  "phase_endgame": {
+    "message": "Endgame"
+  },
+  "phaseTitle": {
+    "message": "$PCT$% over $COUNT$ moves",
+    "placeholders": {
+      "pct": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "hint_p": {
+    "message": "Hint: look at your pawn on $SQUARE$.",
+    "description": "SQUARE: a square such as e4.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_n": {
+    "message": "Hint: look at your knight on $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_b": {
+    "message": "Hint: look at your bishop on $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_r": {
+    "message": "Hint: look at your rook on $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_q": {
+    "message": "Hint: look at your queen on $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_k": {
+    "message": "Hint: look at your king on $SQUARE$.",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryExact": {
+    "message": "Exactly what the engine wanted."
+  },
+  "retryKeeps": {
+    "message": "Not the engine's top choice, but it keeps the advantage."
+  },
+  "nextMistake": {
+    "message": "Next mistake →"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "seeLine": {
+    "message": "See the line"
+  },
+  "findBetter": {
+    "message": "Find a better move for $SIDE$",
+    "description": "SIDE: White or Black in bold (HTML).",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_inaccuracy": {
+    "message": "In the game, $MOVE$ was an inaccuracy.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_mistake": {
+    "message": "In the game, $MOVE$ was a mistake.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_miss": {
+    "message": "In the game, $MOVE$ was a miss.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_blunder": {
+    "message": "In the game, $MOVE$ was a blunder.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWasOther": {
+    "message": "In the game, $MOVE$ was: $LABEL$.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "label": {
+        "content": "$2"
+      }
+    }
+  },
+  "checking": {
+    "message": "Checking $MOVE$…",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnHint": {
+    "message": "Hint"
+  },
+  "showAnswer": {
+    "message": "Show answer"
+  },
+  "skip": {
+    "message": "Skip"
+  },
+  "exit": {
+    "message": "Exit"
+  },
+  "retryGameMove": {
+    "message": "That's the move from the game. Look for something better."
+  },
+  "retryNotGood": {
+    "message": "$MOVE$ isn't good enough.$WHY$ Try again.",
+    "description": "WHY: the coach's English explanation (English UI only), starting with a space, or empty.",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "why": {
+        "content": "$2"
+      }
+    }
+  },
+  "nativeTitle": {
+    "message": "Free Chess Review extension: full Stockfish review that runs on your computer"
+  },
+  "closeReviewTip": {
+    "message": "Close review (Esc)"
+  },
+  "closeReview": {
+    "message": "Close review"
+  },
+  "reviewThisGame": {
+    "message": "Review this game"
+  },
+  "gameOverTitle": {
+    "message": "Game Over"
+  },
+  "popupBy": {
+    "message": "Free Chess Review · Stockfish on your computer"
+  },
+  "dontShow": {
+    "message": "Don't show after games"
+  },
+  "popupDefault": {
+    "message": "See your accuracy, best moves and mistakes."
+  },
+  "liAborted": {
+    "message": "Game aborted"
+  },
+  "liWon": {
+    "message": "$WHO$ won",
+    "description": "WHO: a username, 'Stockfish level N', or White/Black.",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonMate": {
+    "message": "$WHO$ won by checkmate",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonResign": {
+    "message": "$WHO$ won by resignation",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonTime": {
+    "message": "$WHO$ won by timeout",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonAbandon": {
+    "message": "$WHO$ won by abandonment",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonCheat": {
+    "message": "$WHO$ won by fair-play violation",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liDraw": {
+    "message": "Draw"
+  },
+  "liStalemate": {
+    "message": "Draw by stalemate"
+  },
+  "liStockfishLevel": {
+    "message": "Stockfish level $LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  }
+}

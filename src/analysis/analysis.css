@@ -72,14 +72,18 @@ body.embedded .topbar { padding-right: 60px; }
 .btn.ghost { background: transparent; box-shadow: none; }
 
 /* Support button (Ko-fi) and its floating panel. */
+/* A quiet outline button: muted until hovered, so it never competes with the review. */
 .btn.kofi-btn {
   display: inline-flex; align-items: center; gap: 7px;
-  background: #72a4f2; color: #fff; font-weight: 700;
-  box-shadow: 0 3px 0 #4f7fc9; padding: 7px 14px 8px;
+  background: transparent; color: var(--muted); font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); padding: 6px 12px 7px;
+  transition: color 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.btn.kofi-btn:hover { background: #84b1f5; }
-.btn.kofi-btn svg { width: 19px; height: 19px; }
-.btn.kofi-btn[aria-expanded="true"] { background: #5d8fe0; box-shadow: 0 1px 0 #4f7fc9; transform: translateY(2px); }
+.btn.kofi-btn:hover { background: rgba(114, 164, 242, 0.12); color: #fff; box-shadow: inset 0 0 0 1px #72a4f2; }
+.btn.kofi-btn:hover svg { color: #72a4f2; }
+.btn.kofi-btn:active { transform: none; box-shadow: inset 0 0 0 1px #72a4f2; }
+.btn.kofi-btn svg { width: 17px; height: 17px; }
+.btn.kofi-btn[aria-expanded="true"] { background: rgba(114, 164, 242, 0.16); color: #fff; box-shadow: inset 0 0 0 1px #72a4f2; }
 .kofi-panel {
   position: fixed; right: 18px; bottom: 18px; z-index: 50;
   width: 360px; height: min(640px, calc(100vh - 90px));
@@ -177,6 +181,9 @@ body.embedded .topbar { padding-right: 60px; }
 .arrow polygon { fill: currentColor; }
 .arrow.best { color: rgb(47, 174, 120); }
 .arrow.engine { color: rgb(90, 143, 216); }
+/* the coach's arrows: what a tactic hits (idea) and the reply a bad move allows (threat) */
+.arrow.idea { color: rgb(255, 170, 0); opacity: 0.7; }
+.arrow.threat { color: rgb(236, 88, 64); opacity: 0.75; }
 /* the user's own arrows and marked squares (right-click), colours as on chess.com */
 .arrow.user.orange { color: rgb(255, 170, 0); }
 .arrow.user.green { color: rgb(159, 207, 63); }
@@ -286,6 +293,8 @@ body.embedded .topbar { padding-right: 60px; }
 }
 .coach .head .score.white { background: #eee; color: #222; }
 .coach .detail { margin-top: 8px; color: #c9ccd1; }
+.coach .coach-note { line-height: 1.45; }
+.coach .coach-note b { color: var(--text, #fff); }
 .coach .actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
 .coach .actions .btn { padding: 5px 10px; font-size: 12.5px; }
 
@@ -375,6 +384,12 @@ body.embedded .topbar { padding-right: 60px; }
   border-radius: 8px; padding: 10px; font: inherit; resize: vertical;
 }
 .field .inline { display: flex; gap: 8px; }
+/* chess.com / Lichess picker for the player search */
+.field .inline select {
+  flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0 8px; font: inherit; cursor: pointer;
+}
+.field .inline input { min-width: 0; }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin-top: 18px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .recent { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -387,6 +402,21 @@ body.embedded .topbar { padding-right: 60px; }
 .recent .meta { color: var(--muted); font-size: 12px; }
 .recent .res { font-weight: 700; font-variant-numeric: tabular-nums; }
 .error { color: #ff8a80; margin-top: 14px; }
+.sample-line { margin: 10px 0 0; font-size: 13.5px; }
+.sample-line a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.sample-line a:hover { text-decoration: underline; }
+
+/* "Enjoying Free Chess Review?" rating prompt: small, dismissible, review panel only. */
+.rate-bar {
+  margin: 10px 14px 0; padding: 9px 10px 9px 12px; display: flex; align-items: center; gap: 10px;
+  background: rgba(255, 201, 77, 0.08); border: 1px solid rgba(255, 201, 77, 0.28); border-radius: 8px;
+  font-size: 12.5px; line-height: 1.35;
+}
+.rate-bar[hidden] { display: none; }
+.rate-bar .rate-star { color: #ffc94d; font-size: 16px; flex: none; }
+.rate-bar .rate-text { flex: 1; color: var(--text); }
+.rate-bar .btn { padding: 5px 10px 6px; font-size: 12.5px; flex: none; }
+.rate-bar .btn.ghost { color: var(--muted); font-weight: 600; }
 
 .credits { text-align: center; color: #646a73; font-size: 11.5px; padding: 6px 0 10px; }
 .credits a { color: #7f8a99; }

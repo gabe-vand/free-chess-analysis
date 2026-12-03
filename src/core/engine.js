@@ -108,7 +108,7 @@ export class UciEngine {
 }
 
 /** Browser: spin up Stockfish in a dedicated worker. */
-export async function createWorkerEngine(workerUrl, opts) {
+export async function createWorkerEngine(workerUrl, opts, timeoutMs = 30000) {
   const worker = new Worker(workerUrl);
   const engine = new UciEngine((cmd) => worker.postMessage(cmd));
   worker.onmessage = (e) => {
@@ -117,6 +117,21 @@ export async function createWorkerEngine(workerUrl, opts) {
   };
   engine.worker = worker;
   engine.terminate = () => worker.terminate();
-  await engine.init(opts);
+  // A worker the browser refuses to run (for example one blocked by the embedding page's
+  // Cross-Origin-Embedder-Policy) only fires "error" and never answers "uci": without this the
+  // start would wait forever. Fail instead, so the page can say so.
+  let timer;
+  const failed = new Promise((_, reject) => {
+    worker.addEventListener("error", (e) => reject(new Error(e.message || "Stockfish could not start in this page")));
+    timer = setTimeout(() => reject(new Error("Stockfish did not start (timed out)")), timeoutMs);
+  });
+  try {
+    await Promise.race([engine.init(opts), failed]);
+  } catch (e) {
+    worker.terminate();
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   return engine;
 }

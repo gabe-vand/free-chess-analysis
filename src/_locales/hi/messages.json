@@ -1,0 +1,885 @@
+{
+  "langCode": {
+    "message": "hi"
+  },
+  "extName": {
+    "message": "Free Chess Review: Stockfish से असीमित मुफ़्त गेम रिव्यू"
+  },
+  "extShortName": {
+    "message": "Free Chess Review"
+  },
+  "extDescription": {
+    "message": "chess.com के लिए असीमित मुफ़्त गेम रिव्यू। Stockfish 19 आपके ब्राउज़र में: सटीकता, गेम रेटिंग और हर चाल का वर्गीकरण।"
+  },
+  "actionTitle": {
+    "message": "Free Chess Review सेटिंग्स"
+  },
+  "supportExtension": {
+    "message": "♥ इस एक्सटेंशन को सपोर्ट करें"
+  },
+  "support": {
+    "message": "♥ सपोर्ट करें"
+  },
+  "supportMe": {
+    "message": "मुझे सपोर्ट करें"
+  },
+  "btnFreeReview": {
+    "message": "फ़्री रिव्यू"
+  },
+  "popupOpenTab": {
+    "message": "यह रिव्यू नए टैब में खोलें"
+  },
+  "popupHint": {
+    "message": "chess.com या Lichess पर कोई ख़त्म हो चुका गेम खोलें और चालों के नीचे <b>फ़्री रिव्यू</b> पर क्लिक करें।"
+  },
+  "popupGameNotOver": {
+    "message": "गेम ख़त्म होने के बाद ही रिव्यू खुलता है।"
+  },
+  "popupLoadOther": {
+    "message": "PGN पेस्ट करें या किसी खिलाड़ी के गेम खोजें"
+  },
+  "settingDepth": {
+    "message": "इंजन डेप्थ"
+  },
+  "depthFast": {
+    "message": "12 · तेज़"
+  },
+  "depthStandard": {
+    "message": "16 · स्टैंडर्ड"
+  },
+  "depthDeep": {
+    "message": "20 · गहरा"
+  },
+  "settingLook": {
+    "message": "लुक"
+  },
+  "lookBothSites": {
+    "message": "मेरी chess.com / Lichess थीम"
+  },
+  "lookClassic": {
+    "message": "क्लासिक"
+  },
+  "lookChesscom": {
+    "message": "मेरी chess.com थीम"
+  },
+  "lookChesscomVisit": {
+    "message": "मेरी chess.com थीम (पहले chess.com खोलें)"
+  },
+  "lookLichess": {
+    "message": "मेरी Lichess थीम"
+  },
+  "lookLichessVisit": {
+    "message": "मेरी Lichess थीम (पहले lichess.org खोलें)"
+  },
+  "settingOpen": {
+    "message": "रिव्यू कहाँ खुले"
+  },
+  "openOverlay": {
+    "message": "गेम पेज के ऊपर"
+  },
+  "openNewTab": {
+    "message": "नए टैब में"
+  },
+  "settingPrompt": {
+    "message": "गेम के बाद पूछें"
+  },
+  "settingSounds": {
+    "message": "चाल की आवाज़ें"
+  },
+  "settingPreAnalyse": {
+    "message": "गेम ख़त्म होते ही रिव्यू शुरू करें"
+  },
+  "tipPrompt": {
+    "message": "गेम ख़त्म होने पर chess.com या Lichess पर 'इस गेम का रिव्यू करें' पूछें"
+  },
+  "tipSounds": {
+    "message": "गेम देखते समय चाल, कैप्चर, कैसलिंग और चेक की chess.com वाली आवाज़ें"
+  },
+  "tipPreAnalyse": {
+    "message": "आपका खेला या देखा हुआ गेम ख़त्म होते ही रिव्यू बैकग्राउंड में शुरू हो जाता है, ताकि खोलते ही तैयार मिले। सिर्फ़ ख़त्म हो चुके गेम ही एनालाइज़ होते हैं।"
+  },
+  "welcomeTitle": {
+    "message": "Free Chess Review में आपका स्वागत है"
+  },
+  "welcomeThanks": {
+    "message": "इंस्टॉल करने के लिए धन्यवाद"
+  },
+  "welcomeReady": {
+    "message": "Free Chess Review तैयार है"
+  },
+  "welcomeLead": {
+    "message": "Stockfish 19 के साथ असीमित गेम रिव्यू, सीधे आपके ब्राउज़र में। न अकाउंट, न रोज़ की लिमिट, कुछ भी अपलोड नहीं होता। chess.com और Lichess दोनों पर चलता है।"
+  },
+  "step1Title": {
+    "message": "एक गेम खेलें"
+  },
+  "step1Text": {
+    "message": "chess.com या Lichess पर खेलें, या कोई भी ख़त्म हो चुका गेम खोलें।"
+  },
+  "step2Title": {
+    "message": "<span class=\"gold\">★</span> फ़्री रिव्यू पर क्लिक करें"
+  },
+  "step2Text": {
+    "message": "यह चालों की लिस्ट के नीचे होता है। रिव्यू उसी पेज के ऊपर खुल जाता है।"
+  },
+  "step3Title": {
+    "message": "चाल-दर-चाल देखें"
+  },
+  "step3Text": {
+    "message": "← और → से हर चाल देखें, शानदार से लेकर ब्लंडर तक, साथ में सबसे अच्छी चाल भी।"
+  },
+  "ctaSample": {
+    "message": "अभी किसी मशहूर गेम पर आज़माएँ"
+  },
+  "ctaOpenChess": {
+    "message": "chess.com खोलें"
+  },
+  "ctaNote": {
+    "message": "सैंपल है मॉर्फ़ी का ओपेरा गेम (पेरिस, 1858), इतिहास के सबसे मशहूर गेम में से एक।"
+  },
+  "welcomeFairPlay": {
+    "message": "<strong>फ़ेयर प्ले:</strong> फ़्री रिव्यू बटन सिर्फ़ ख़त्म हो चुके गेम पर दिखता है। चल रहे गेम कभी एनालाइज़ नहीं होते।"
+  },
+  "welcomeFoot": {
+    "message": "सेटिंग्स टूलबार आइकन में हैं। रिव्यू पेज पर PGN भी पेस्ट कर सकते हैं (गेम लोड करें)। मुफ़्त और ओपन सोर्स (GPLv3)। chess.com या Lichess से कोई संबंध नहीं।"
+  },
+  "loadGame": {
+    "message": "गेम लोड करें"
+  },
+  "settings": {
+    "message": "⚙ सेटिंग्स"
+  },
+  "loaderBack": {
+    "message": "रिव्यू पर वापस जाएँ"
+  },
+  "loaderTitle": {
+    "message": "chess.com या Lichess के किसी भी गेम का मुफ़्त रिव्यू"
+  },
+  "loaderSub": {
+    "message": "Stockfish 19 सीधे आपके ब्राउज़र में चलता है। कुछ भी अपलोड नहीं होता।"
+  },
+  "sampleTry": {
+    "message": "कोई मशहूर गेम आज़माएँ"
+  },
+  "sampleDesc": {
+    "message": "· मॉर्फ़ी का ओपेरा गेम, पेरिस 1858"
+  },
+  "pasteLabel": {
+    "message": "chess.com या Lichess गेम का लिंक, या PGN"
+  },
+  "pastePlaceholder": {
+    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— या PGN पेस्ट करें —"
+  },
+  "analyze": {
+    "message": "एनालाइज़ करें"
+  },
+  "or": {
+    "message": "या"
+  },
+  "pickLabel": {
+    "message": "किसी खिलाड़ी के हाल के गेम में से चुनें"
+  },
+  "siteSearch": {
+    "message": "किस साइट पर खोजें"
+  },
+  "userChesscom": {
+    "message": "chess.com यूज़रनेम"
+  },
+  "userLichess": {
+    "message": "Lichess यूज़रनेम"
+  },
+  "findGames": {
+    "message": "गेम खोजें"
+  },
+  "rateText": {
+    "message": "Free Chess Review पसंद आ रहा है? आपकी रेटिंग से दूसरे खिलाड़ियों को यह मिल पाएगा।"
+  },
+  "rateYes": {
+    "message": "रेटिंग दें"
+  },
+  "notNow": {
+    "message": "अभी नहीं"
+  },
+  "graphTitle": {
+    "message": "किसी चाल पर जाने के लिए क्लिक करें"
+  },
+  "tabReport": {
+    "message": "रिपोर्ट"
+  },
+  "tabMoves": {
+    "message": "चालें"
+  },
+  "startReview": {
+    "message": "रिव्यू शुरू करें →"
+  },
+  "navStart": {
+    "message": "शुरुआत (Home)"
+  },
+  "navPrev": {
+    "message": "पिछली (←)"
+  },
+  "navNext": {
+    "message": "अगली (→)"
+  },
+  "navEnd": {
+    "message": "आख़िर (End)"
+  },
+  "keyPrev": {
+    "message": "पिछला अहम पल (P)"
+  },
+  "keyNext": {
+    "message": "अगला अहम पल (N)"
+  },
+  "flipBoard": {
+    "message": "बोर्ड पलटें (F)"
+  },
+  "bestTitle": {
+    "message": "खेली गई चाल की जगह इंजन की सबसे अच्छी चाल दिखाएँ (B)"
+  },
+  "showBest": {
+    "message": "सबसे अच्छी चाल दिखाएँ"
+  },
+  "kofiHead": {
+    "message": "Free Chess Review को सपोर्ट करें"
+  },
+  "close": {
+    "message": "बंद करें"
+  },
+  "kofiFrame": {
+    "message": "Ko-fi पर सपोर्ट करें"
+  },
+  "creditEngine": {
+    "message": "इंजन:"
+  },
+  "creditPieces": {
+    "message": "मोहरे:"
+  },
+  "creditOpenings": {
+    "message": "ओपनिंग:"
+  },
+  "notAffiliated": {
+    "message": "chess.com से कोई संबंध नहीं।"
+  },
+  "bestHiddenRetry": {
+    "message": "दोबारा कोशिश के दौरान सबसे अच्छी चाल छिपी है"
+  },
+  "bestBackToCompare": {
+    "message": "सबसे अच्छी चाल: तुलना के लिए गेम पर लौटें"
+  },
+  "bestAnalysing": {
+    "message": "सबसे अच्छी चाल: एनालाइज़ हो रहा है…"
+  },
+  "bestIsBook": {
+    "message": "$MOVE$ ओपनिंग थ्योरी की चाल है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasBest": {
+    "message": "$MOVE$ सबसे अच्छी चाल थी",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "bestWasPlayed": {
+    "message": "सबसे अच्छी थी $BEST$ $SCORE$ · आपने खेली $MOVE$",
+    "placeholders": {
+      "best": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      },
+      "move": {
+        "content": "$3"
+      }
+    }
+  },
+  "white": {
+    "message": "सफ़ेद"
+  },
+  "black": {
+    "message": "काला"
+  },
+  "accuracy": {
+    "message": "सटीकता"
+  },
+  "cls_brilliant": {
+    "message": "शानदार"
+  },
+  "cls_great": {
+    "message": "बढ़िया चाल"
+  },
+  "cls_best": {
+    "message": "सबसे अच्छी चाल"
+  },
+  "cls_excellent": {
+    "message": "बेहतरीन"
+  },
+  "cls_good": {
+    "message": "अच्छी"
+  },
+  "cls_book": {
+    "message": "थ्योरी"
+  },
+  "cls_inaccuracy": {
+    "message": "अशुद्धि"
+  },
+  "cls_mistake": {
+    "message": "गलती"
+  },
+  "cls_miss": {
+    "message": "चूका मौका"
+  },
+  "cls_blunder": {
+    "message": "ब्लंडर"
+  },
+  "cls_forced": {
+    "message": "मजबूरी की चाल"
+  },
+  "phrase_brilliant": {
+    "message": "$MOVE$ शानदार है!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_great": {
+    "message": "$MOVE$ बढ़िया चाल है!",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_best": {
+    "message": "$MOVE$ सबसे अच्छी चाल है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_excellent": {
+    "message": "$MOVE$ बेहतरीन है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_good": {
+    "message": "$MOVE$ अच्छी चाल है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_book": {
+    "message": "$MOVE$ ओपनिंग थ्योरी की चाल है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_inaccuracy": {
+    "message": "$MOVE$ एक अशुद्धि है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_mistake": {
+    "message": "$MOVE$ एक गलती है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_miss": {
+    "message": "$MOVE$ से मौका चूक गया",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_blunder": {
+    "message": "$MOVE$ एक ब्लंडर है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "phrase_forced": {
+    "message": "$MOVE$ ही एकमात्र वैध चाल है",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "exploringLine": {
+    "message": "एक लाइन देख रहे हैं"
+  },
+  "backToGame": {
+    "message": "↩ गेम पर वापस"
+  },
+  "startingPosition": {
+    "message": "शुरुआती पोज़िशन"
+  },
+  "openingIs": {
+    "message": "ओपनिंग: $OPENING$",
+    "placeholders": {
+      "opening": {
+        "content": "$1"
+      }
+    }
+  },
+  "startHint": {
+    "message": "गेम देखने के लिए → दबाएँ या किसी चाल पर क्लिक करें। अपने आइडिया आज़माने के लिए मोहरे खींचें।"
+  },
+  "analyzing": {
+    "message": "एनालाइज़ हो रहा है…"
+  },
+  "knownTheory": {
+    "message": "जानी-मानी ओपनिंग थ्योरी।"
+  },
+  "bestWasScore": {
+    "message": "सबसे अच्छी चाल थी $MOVE$ ($SCORE$)।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "score": {
+        "content": "$2"
+      }
+    }
+  },
+  "bestWasMove": {
+    "message": "सबसे अच्छी चाल थी $MOVE$।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "showBestLine": {
+    "message": "सबसे अच्छी लाइन दिखाएँ"
+  },
+  "showThreat": {
+    "message": "ख़तरा दिखाएँ"
+  },
+  "threatTitle": {
+    "message": "विरोधी का सबसे अच्छा जवाब खेलें"
+  },
+  "linesHidden": {
+    "message": "जब तक आप हल कर रहे हैं, इंजन की लाइनें छिपी हैं।"
+  },
+  "engineThinking": {
+    "message": "इंजन सोच रहा है…"
+  },
+  "waitingEngine": {
+    "message": "इंजन का इंतज़ार…"
+  },
+  "gameOverResult": {
+    "message": "गेम ख़त्म: $RESULT$",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      }
+    }
+  },
+  "lineTitle": {
+    "message": "यह लाइन बोर्ड पर खेलने के लिए क्लिक करें"
+  },
+  "gameRating": {
+    "message": "गेम रेटिंग"
+  },
+  "gameRatingTip": {
+    "message": "इस गेम में इस खिलाड़ी ने किस लेवल पर खेला, रेटिंग पॉइंट में: उसकी रेटिंग, जो इस आधार पर ऊपर या नीचे होती है कि उसकी चालें विरोधी की चालों और ऐसे मुक़ाबले में आम खेल से कैसी रहीं। एक गेम इसे ज़्यादा नहीं हिला सकता: रोज़ की फ़ॉर्म बहुत ज़्यादा नहीं बदलती। गेम में रेटिंग न हो तो यह सिर्फ़ चालों से लगाया गया मोटा अनुमान है।"
+  },
+  "refiningTip": {
+    "message": " अभी पूरी डेप्थ पर सुधार जारी है: कुछ दर्जन पॉइंट ऊपर-नीचे हो सकता है।"
+  },
+  "progressFull": {
+    "message": "Stockfish 19 से एनालिसिस · $DONE$ / $TOTAL$ पोज़िशन · डेप्थ $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "progressQuick": {
+    "message": "क्विक रिव्यू · $DONE$ / $TOTAL$ पोज़िशन",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressRefine": {
+    "message": "सुधार जारी · $DONE$ / $TOTAL$ पोज़िशन · डेप्थ $DEPTH$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "depth": {
+        "content": "$3"
+      }
+    }
+  },
+  "noMoves": {
+    "message": "इस गेम में एनालाइज़ करने के लिए कोई चाल नहीं है।"
+  },
+  "startingEngine": {
+    "message": "Stockfish शुरू हो रहा है…"
+  },
+  "engineFailed": {
+    "message": "इंजन शुरू नहीं हो सका: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "viewOn": {
+    "message": "$SITE$ पर देखें",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "daily": {
+    "message": "डेली"
+  },
+  "vsPlayers": {
+    "message": "$WHITE$ बनाम $BLACK$",
+    "placeholders": {
+      "white": {
+        "content": "$1"
+      },
+      "black": {
+        "content": "$2"
+      }
+    }
+  },
+  "vs": {
+    "message": "बनाम"
+  },
+  "errNoGame": {
+    "message": "chess.com या Lichess पर कोई ख़त्म हो चुका गेम खोलें, या उस गेम का PGN पेस्ट करें।"
+  },
+  "errNotLichess": {
+    "message": "यह Lichess गेम का लिंक नहीं लगता।"
+  },
+  "errNotLink": {
+    "message": "यह chess.com या Lichess गेम का लिंक नहीं लगता।"
+  },
+  "errNoMoves": {
+    "message": "उस PGN से कोई चाल नहीं पढ़ी जा सकी।"
+  },
+  "errSample": {
+    "message": "सैंपल गेम लोड नहीं हो सका।"
+  },
+  "loading": {
+    "message": "लोड हो रहा है…"
+  },
+  "noRecent": {
+    "message": "हाल का कोई स्टैंडर्ड गेम नहीं मिला।"
+  },
+  "keyMoments": {
+    "message": "अहम पल"
+  },
+  "learnFrom": {
+    "message": "↻ $NAME$ की गलतियों से सीखें ($COUNT$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "phase_opening": {
+    "message": "ओपनिंग"
+  },
+  "phase_middlegame": {
+    "message": "मिडिलगेम"
+  },
+  "phase_endgame": {
+    "message": "एंडगेम"
+  },
+  "phaseTitle": {
+    "message": "$COUNT$ चालों में $PCT$%",
+    "placeholders": {
+      "pct": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "hint_p": {
+    "message": "हिंट: $SQUARE$ पर अपने प्यादे को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_n": {
+    "message": "हिंट: $SQUARE$ पर अपने घोड़े को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_b": {
+    "message": "हिंट: $SQUARE$ पर अपने ऊँट को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_r": {
+    "message": "हिंट: $SQUARE$ पर अपने हाथी को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_q": {
+    "message": "हिंट: $SQUARE$ पर अपने वज़ीर को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "hint_k": {
+    "message": "हिंट: $SQUARE$ पर अपने राजा को देखें।",
+    "placeholders": {
+      "square": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryExact": {
+    "message": "बिल्कुल वही जो इंजन चाहता था।"
+  },
+  "retryKeeps": {
+    "message": "इंजन की पहली पसंद नहीं, पर बढ़त बनी रहती है।"
+  },
+  "nextMistake": {
+    "message": "अगली गलती →"
+  },
+  "done": {
+    "message": "हो गया"
+  },
+  "seeLine": {
+    "message": "लाइन देखें"
+  },
+  "findBetter": {
+    "message": "$SIDE$ के लिए बेहतर चाल ढूँढें",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_inaccuracy": {
+    "message": "गेम में $MOVE$ एक अशुद्धि थी।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_mistake": {
+    "message": "गेम में $MOVE$ एक गलती थी।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_miss": {
+    "message": "गेम में $MOVE$ से मौका चूक गया था।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWas_blunder": {
+    "message": "गेम में $MOVE$ एक ब्लंडर था।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryWasOther": {
+    "message": "गेम में $MOVE$: $LABEL$।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "label": {
+        "content": "$2"
+      }
+    }
+  },
+  "checking": {
+    "message": "$MOVE$ जाँच रहे हैं…",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnHint": {
+    "message": "हिंट"
+  },
+  "showAnswer": {
+    "message": "जवाब दिखाएँ"
+  },
+  "skip": {
+    "message": "छोड़ें"
+  },
+  "exit": {
+    "message": "बाहर निकलें"
+  },
+  "retryGameMove": {
+    "message": "यही चाल गेम में खेली गई थी। कुछ बेहतर ढूँढें।"
+  },
+  "retryNotGood": {
+    "message": "$MOVE$ काफ़ी अच्छी नहीं है।$WHY$ फिर से कोशिश करें।",
+    "placeholders": {
+      "move": {
+        "content": "$1"
+      },
+      "why": {
+        "content": "$2"
+      }
+    }
+  },
+  "nativeTitle": {
+    "message": "Free Chess Review एक्सटेंशन: आपके कंप्यूटर पर चलने वाला पूरा Stockfish रिव्यू"
+  },
+  "closeReviewTip": {
+    "message": "रिव्यू बंद करें (Esc)"
+  },
+  "closeReview": {
+    "message": "रिव्यू बंद करें"
+  },
+  "reviewThisGame": {
+    "message": "इस गेम का रिव्यू करें"
+  },
+  "gameOverTitle": {
+    "message": "गेम ख़त्म"
+  },
+  "popupBy": {
+    "message": "Free Chess Review · आपके कंप्यूटर पर Stockfish"
+  },
+  "dontShow": {
+    "message": "गेम के बाद न दिखाएँ"
+  },
+  "popupDefault": {
+    "message": "अपनी सटीकता, सबसे अच्छी चालें और गलतियाँ देखें।"
+  },
+  "liAborted": {
+    "message": "गेम रद्द हुआ"
+  },
+  "liWon": {
+    "message": "$WHO$ जीते",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonMate": {
+    "message": "$WHO$ चेकमेट से जीते",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonResign": {
+    "message": "$WHO$ जीते (विरोधी ने हार मानी)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonTime": {
+    "message": "$WHO$ टाइम से जीते",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonAbandon": {
+    "message": "$WHO$ जीते (विरोधी ने गेम छोड़ा)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liWonCheat": {
+    "message": "$WHO$ जीते (फ़ेयर प्ले का उल्लंघन)",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "liDraw": {
+    "message": "ड्रॉ"
+  },
+  "liStalemate": {
+    "message": "स्टेलमेट से ड्रॉ"
+  },
+  "liStockfishLevel": {
+    "message": "Stockfish लेवल $LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  }
+}

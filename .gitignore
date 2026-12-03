@@ -3,3 +3,4 @@ node_modules/
 tools/elo/data/
 tools/elo/*.log
 tools/book/data/
+store/promo/*.html

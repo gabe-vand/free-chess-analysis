@@ -219,3 +219,43 @@ html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-sha
   cursor: pointer;
 }
 #fgr-review-overlay .fgr-ov-close:hover { background: rgba(0, 0, 0, 0.55); }
+
+/* ---- Lichess ----
+   Our button row on Lichess (after the Rematch / Analysis board controls, or at the bottom of a
+   replay's moves panel), drawn with Lichess's own colour variables so it follows its light/dark
+   themes. The pop-up and floating button get Lichess colours too. */
+.fgr-li-row { flex: none; padding: 6px 8px 8px; }
+.fgr-li-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5em;
+  width: 100%; box-sizing: border-box; padding: 0.7em 1em; margin: 0;
+  border: 1px solid var(--c-border, rgba(255, 255, 255, 0.12));
+  border-radius: var(---ui-roundness, 4px);
+  background: var(--c-bg-zebra, #2b2926); color: var(--c-font, #bababa);
+  font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.fgr-li-btn:hover { background: var(--c-primary, #3692e7); border-color: var(--c-primary, #3692e7); color: #fff; }
+.fgr-li-btn:focus-visible { outline: 2px solid var(--c-primary, #3692e7); outline-offset: 1px; }
+body #fgr-review-pop.fgr-site-lichess {
+  background: var(--c-bg-popup, var(--c-bg-box, #262421)); color: var(--c-font, #bababa);
+  border-radius: var(---ui-roundness, 6px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px var(--c-border, rgba(255, 255, 255, 0.1));
+  font-family: "Noto Sans", -apple-system, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+}
+body #fgr-review-pop.fgr-site-lichess .fgr-result { color: var(--c-font-dim, #999); }
+body #fgr-review-pop.fgr-site-lichess .fgr-by,
+body #fgr-review-pop.fgr-site-lichess .fgr-x,
+body #fgr-review-pop.fgr-site-lichess .fgr-links button { color: var(--c-font-dimmer, #777); }
+body #fgr-review-pop.fgr-site-lichess .fgr-links button:hover,
+body #fgr-review-pop.fgr-site-lichess .fgr-x:hover { color: var(--c-font, #bababa); }
+body #fgr-review-pop.fgr-site-lichess .fgr-go-fallback {
+  padding: 12px 16px; border-radius: var(---ui-roundness, 4px); font-size: 18px; text-transform: uppercase;
+  background: var(--c-primary, #3692e7); box-shadow: none; text-shadow: none;
+}
+body #fgr-review-pop.fgr-site-lichess .fgr-go-fallback:hover { filter: brightness(1.1); background: var(--c-primary, #3692e7); }
+body #fgr-review-btn.fgr-site-lichess {
+  background: var(--c-bg-box, #262421); color: var(--c-font, #bababa);
+  border-radius: var(---ui-roundness, 6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--c-border, rgba(255, 255, 255, 0.12));
+}
+body #fgr-review-btn.fgr-site-lichess:hover { background: var(--c-primary, #3692e7); color: #fff; }

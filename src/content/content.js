@@ -1,4 +1,5 @@
-// Adds a "Free Review" button to finished chess.com games, pops up a review prompt when a
+// Adds a "Free Review" button to finished chess.com games (and Lichess games: see
+// content/lichess.js for what's different there), pops up a review prompt when a
 // game you're watching or playing ends, and remembers the user's board/piece theme so the
 // review board can match it.
 //
@@ -18,6 +19,22 @@
     }
   };
   if (live(window.__fgrContent)) return;
+
+  // On lichess.org, content/lichess.js (loaded first) supplies what differs there; everything
+  // else below is shared. null on chess.com.
+  const SITE = (location.hostname === "lichess.org" && window.__fgrLichessSite) || null;
+
+  // UI text in the browser's language (_locales); the English fallback covers a copy whose
+  // extension was reloaded and can't be reached any more. htm() escapes it for innerHTML.
+  const tr = (key, english, ...subs) => {
+    try {
+      return chrome.i18n.getMessage(key, subs.map(String)) || english;
+    } catch {
+      return english;
+    }
+  };
+  const htm = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const FREE_REVIEW = tr("btnFreeReview", "Free Review");
 
   const BTN_ID = "fgr-review-btn";
   const POP_ID = "fgr-review-pop";
@@ -43,6 +60,7 @@
     [new RegExp(`/game/${GAME_ID}`, "i"), 0, 1],
   ];
   function gameRef() {
+    if (SITE) return SITE.gameRef();
     for (const [re, t, i] of GAME_PATHS) {
       const m = re.exec(location.pathname);
       if (m) return { type: t ? m[t].toLowerCase() : null, id: m[i].toLowerCase() };
@@ -55,6 +73,7 @@
 
   /** chess.com's page shows this game's result: the result row of the move list or the game-over window. */
   function pageShowsResult() {
+    if (SITE) return SITE.pageShowsResult();
     return !!document.querySelector("#board-layout-sidebar .game-result, .move-list .game-result") || gameOverModalOpen();
   }
   /**
@@ -63,7 +82,7 @@
    */
   let unfinishedSince = 0;
   function looksInProgress() {
-    if (pageShowsResult() || !document.querySelector(MOVE_LIST)) {
+    if (pageShowsResult() || !(SITE ? SITE.hasMoveList() : document.querySelector(MOVE_LIST))) {
       unfinishedSince = 0;
       return false;
     }
@@ -72,6 +91,7 @@
   }
   /** The two players' usernames as chess.com shows them, so the review can use the public API. */
   function pagePlayers() {
+    if (SITE) return []; // Lichess games are fetched by id alone
     const names = ["#board-layout-player-top", "#board-layout-player-bottom"]
       .map((id) => document.querySelector(`${id} .cc-user-username-component, ${id} [data-test-element="user-tagline-username"]`))
       .map((el) => el && el.textContent.trim())
@@ -87,6 +107,11 @@
   /** Returns { finished, endTime, result } or null if the game data couldn't be loaded. */
   async function gameStatus(ref) {
     if (finished.has(ref.id)) return { finished: true, ...finished.get(ref.id) };
+    if (SITE) {
+      const s = await SITE.gameStatus(ref);
+      if (s && s.finished) finished.set(ref.id, { endTime: s.endTime, result: s.result });
+      return s;
+    }
     for (const t of ref.type ? [ref.type] : ["live", "daily"]) {
       try {
         const res = await fetch(`/callback/${t}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
@@ -114,7 +139,8 @@
     if (mode === "overlay") return showOverlay(payload);
     chrome.runtime.sendMessage({ type: "open-review", payload, mode });
   }
-  const openMode = async () => (await chrome.storage.local.get("fgr:openMode"))["fgr:openMode"] || "overlay";
+  // "overlay" or "newtab" (anything else, such as the old "sametab", means the default: overlay).
+  const openMode = async () => ((await chrome.storage.local.get("fgr:openMode"))["fgr:openMode"] === "newtab" ? "newtab" : "overlay");
 
   /**
    * The logged-in chess.com username, from the "Profile" link in chess.com's left sidebar, or
@@ -122,6 +148,7 @@
    * stored locally (chrome.storage.local) and never sent anywhere.
    */
   function myUsername() {
+    if (SITE) return SITE.myUsername();
     const a = document.querySelector('a.sidebar-link[href*="/member/"]');
     const m = a && /\/member\/([^/?#]+)/.exec(a.getAttribute("href") || "");
     return m ? decodeURIComponent(m[1]) : null;
@@ -129,9 +156,10 @@
   /** What the review page needs: the game, who the user is, and how chess.com orients the board. */
   function reviewPayload() {
     const me = myUsername();
-    if (me) chrome.storage.local.set({ "fgr:me": me });
+    if (me) chrome.storage.local.set({ [SITE ? SITE.meKey : "fgr:me"]: me });
     const board = document.querySelector("wc-chess-board, chess-board");
-    return { url: location.href, me, players: pagePlayers(), flipped: !!(board && board.classList.contains("flipped")) };
+    const flipped = SITE ? SITE.boardFlipped() : !!(board && board.classList.contains("flipped"));
+    return { url: location.href, me, players: pagePlayers(), flipped };
   }
 
   // ---- review overlay: the extension's review page in a frame over chess.com
@@ -175,7 +203,7 @@
     wrap.setAttribute("aria-hidden", "true");
     wrap.innerHTML = `<div class="fgr-ov-frame">
         <iframe title="Free Chess Review" allow="clipboard-write"></iframe>
-        <button type="button" class="fgr-ov-close" title="Close review (Esc)" aria-label="Close review">&times;</button>
+        <button type="button" class="fgr-ov-close" title="${htm(tr("closeReviewTip", "Close review (Esc)"))}" aria-label="${htm(tr("closeReview", "Close review"))}">&times;</button>
       </div>`;
     const iframe = wrap.querySelector("iframe");
     iframe.src = chrome.runtime.getURL("analysis/analysis.html") + "#" + key;
@@ -233,7 +261,7 @@
   const NATIVE_ATTR = "data-fgr-native";
   // A gold star: catches the eye and sets "Free Review" apart from chess.com's white Game Review star.
   const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#ffe08a"/><stop offset="1" style="stop-color:#f5a623"/></linearGradient></defs><path style="fill:url(#fgr-gold);stroke:#b97a0f;stroke-width:0.8px;stroke-linejoin:round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
-  const NATIVE_TITLE = "Free Chess Review extension: full Stockfish review that runs on your computer";
+  const NATIVE_TITLE = tr("nativeTitle", "Free Chess Review extension: full Stockfish review that runs on your computer");
 
   /** chess.com's own review buttons: in the game-over modal and under the move list. */
   function findReviewCtas() {
@@ -270,8 +298,8 @@
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (/\S/.test(n.nodeValue) && !n.parentElement.closest("svg")) texts.push(n);
     }
-    if (texts.length) texts.forEach((n, i) => (n.nodeValue = i === 0 ? "Free Review" : ""));
-    else b.append("Free Review");
+    if (texts.length) texts.forEach((n, i) => (n.nodeValue = i === 0 ? FREE_REVIEW : ""));
+    else b.append(FREE_REVIEW);
     const go = (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -290,7 +318,9 @@
   const inGameOverModal = (el) =>
     !!el.closest('.game-over-modal-shell-buttons, [class*="game-over-modal"], .modal-game-over-component');
 
+  // (Lichess has no game-over window: there our own prompt is used.)
   const gameOverModalOpen = () =>
+    !SITE &&
     [...document.querySelectorAll('.game-over-modal-shell-buttons, [class*="game-over-modal"]')].some(
       (el) => el.getClientRects().length > 0
     );
@@ -307,6 +337,7 @@
    * Returns true if it's showing.
    */
   function ensureNativeButton() {
+    if (SITE) return ensureLichessButton();
     const cta = findReviewCtas().find((b) => !inGameOverModal(b) && b.getClientRects().length > 0);
     let anchor, build;
     if (cta) {
@@ -353,13 +384,43 @@
     b.className = ["component", "secondary", "xx-large", "full"].map((c) => `cc-button-${c}${h}`).join(" ") + " fgr-own fgr-pop";
     b.setAttribute(NATIVE_ATTR, "1");
     b.title = NATIVE_TITLE;
-    b.innerHTML = `${BOLT}<span>Free Review</span>`;
+    b.innerHTML = `${BOLT}<span>${htm(FREE_REVIEW)}</span>`;
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       openReview();
     });
     return b;
+  }
+  /**
+   * Lichess: one "Free Review" row at the end of the spot content/lichess.js picks (the controls
+   * under the moves after a game, or the moves panel of a finished game's replay), styled after
+   * Lichess's own buttons (content.css). Returns true if it's showing, null if there's no spot.
+   */
+  function ensureLichessButton() {
+    const spot = SITE.buttonSpot();
+    if (!spot) {
+      removeNativeButtons();
+      return null;
+    }
+    const mine = [...spot.children].find((n) => n.getAttribute(NATIVE_ATTR) === "row") || null;
+    document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n !== mine && !(mine && mine.contains(n)) && n.remove());
+    if (mine) return true;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fgr-li-btn fgr-pop";
+    b.setAttribute(NATIVE_ATTR, "1");
+    b.title = NATIVE_TITLE;
+    b.innerHTML = `${BOLT}<span>${htm(FREE_REVIEW)}</span>`;
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openReview();
+    });
+    const row = inRow(b);
+    row.className = "fgr-li-row";
+    spot.append(row);
+    return true;
   }
   /** The nearest scrolling ancestor of el inside the sidebar, or null. */
   function scrollParent(el) {
@@ -393,18 +454,18 @@
     if (document.getElementById(BTN_ID)) return;
     const btn = document.createElement("button");
     btn.id = BTN_ID;
-    btn.className = "fgr-pop";
+    btn.className = SITE ? "fgr-pop fgr-site-lichess" : "fgr-pop";
     btn.type = "button";
     btn.title = NATIVE_TITLE;
-    btn.innerHTML = `<span class="fgr-ic">${BOLT}</span>Free Review`;
-    btn.addEventListener("click", openReview);
+    btn.innerHTML = `<span class="fgr-ic">${BOLT}</span>${htm(FREE_REVIEW)}`;
+    btn.addEventListener("click", () => openReview()); // (not the event: openReview's argument is the open mode)
     document.body.appendChild(btn);
   }
 
   // ---------------------------------------------------------------- game-over pop-up (fallback)
   // Only used when chess.com's own game-over modal isn't there to hold our button.
   function placePopup(pop) {
-    const board = document.querySelector("wc-chess-board, chess-board");
+    const board = SITE ? SITE.boardEl() : document.querySelector("wc-chess-board, chess-board");
     const r = board && board.getBoundingClientRect();
     if (r && r.width > 200) {
       pop.style.left = `${r.left + r.width / 2}px`;
@@ -419,25 +480,26 @@
     if (document.getElementById(POP_ID)) return;
     const pop = document.createElement("div");
     pop.id = POP_ID;
+    if (SITE) pop.className = "fgr-site-lichess"; // Lichess colours (content.css)
     pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "Review this game");
+    pop.setAttribute("aria-label", tr("reviewThisGame", "Review this game"));
     const h = ccHash();
     const goCls =
       h != null
         ? `cc-button-component${h} cc-button-primary${h} cc-button-x-large${h} cc-button-full${h}`
         : "fgr-go-fallback";
     pop.innerHTML = `
-      <button type="button" class="fgr-x" aria-label="Close">&times;</button>
-      <div class="fgr-title">Game Over</div>
+      <button type="button" class="fgr-x" aria-label="${htm(tr("close", "Close"))}">&times;</button>
+      <div class="fgr-title">${htm(tr("gameOverTitle", "Game Over"))}</div>
       <div class="fgr-result"></div>
-      <button type="button" class="fgr-go fgr-pop ${goCls}"><span class="fgr-ic">${BOLT}</span><span>Free Review</span></button>
-      <div class="fgr-by">Free Chess Review · Stockfish on your computer</div>
+      <button type="button" class="fgr-go fgr-pop ${goCls}"><span class="fgr-ic">${BOLT}</span><span>${htm(FREE_REVIEW)}</span></button>
+      <div class="fgr-by">${htm(tr("popupBy", "Free Chess Review · Stockfish on your computer"))}</div>
       <div class="fgr-links">
-        <button type="button" class="fgr-later">Not now</button>
-        <button type="button" class="fgr-off">Don't show after games</button>
+        <button type="button" class="fgr-later">${htm(tr("notNow", "Not now"))}</button>
+        <button type="button" class="fgr-off">${htm(tr("dontShow", "Don't show after games"))}</button>
       </div>`;
-    pop.querySelector(".fgr-result").textContent = result || "See your accuracy, best moves and mistakes.";
-    pop.querySelector(".fgr-go").addEventListener("click", openReview);
+    pop.querySelector(".fgr-result").textContent = result || tr("popupDefault", "See your accuracy, best moves and mistakes.");
+    pop.querySelector(".fgr-go").addEventListener("click", () => openReview());
     pop.querySelector(".fgr-x").addEventListener("click", removePopup);
     pop.querySelector(".fgr-later").addEventListener("click", removePopup);
     pop.querySelector(".fgr-off").addEventListener("click", () => {
@@ -686,5 +748,6 @@
     }, 100);
   });
   if (observer) observer.observe(document.documentElement, { childList: true, subtree: true });
-  every(5000, captureBackground);
+  if (SITE) every(5000, SITE.captureTheme); // the user's Lichess board and pieces
+  else every(5000, captureBackground);
 })();
