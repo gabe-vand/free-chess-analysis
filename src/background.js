@@ -34,6 +34,19 @@ async function openReview(payload, tab, mode) {
   });
 }
 
+// Serialize writes from the review tabs and overlays so they share one count.
+let reviewCountQueue = Promise.resolve();
+async function recordReviewedGame(id) {
+  const stored = await chrome.storage.local.get(["fgr:reviewedKeys", "fgr:reviewsDone"]);
+  const keys = stored["fgr:reviewedKeys"] || [];
+  let count = Math.max(stored["fgr:reviewsDone"] || 0, keys.length);
+  if (keys.includes(id)) return count;
+  keys.push(id);
+  count++;
+  await chrome.storage.local.set({ "fgr:reviewedKeys": keys.slice(-200), "fgr:reviewsDone": count });
+  return count;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "open-review") openReview(msg.payload, sender.tab, msg.mode);
@@ -43,6 +56,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     // For the overlay: store the payload and hand back the key for the embedded page.
     storePayload(msg.payload).then((key) => sendResponse({ key }));
     return true; // keep the channel open for the async reply
+  }
+  if (msg.type === "record-reviewed-game" && typeof msg.id === "string"
+      && sender.url?.startsWith(chrome.runtime.getURL("analysis/analysis.html"))) {
+    const recording = reviewCountQueue.then(() => recordReviewedGame(msg.id));
+    reviewCountQueue = recording.catch(() => {});
+    recording.then((count) => sendResponse({ count }), () => sendResponse(null));
+    return true;
   }
 });
 

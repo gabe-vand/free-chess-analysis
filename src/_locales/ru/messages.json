@@ -153,43 +153,48 @@
     "message": "Вернуться к разбору"
   },
   "loaderTitle": {
-    "message": "Бесплатный разбор любой партии с chess.com или Lichess"
+    "message": "Загрузить партию"
   },
   "loaderSub": {
-    "message": "Stockfish 19 работает прямо в вашем браузере. Ничего не загружается."
+    "message": "Разберите завершённую партию с chess.com или Lichess."
+  },
+  "loaderMethod": {
+    "message": "Источник партии"
+  },
+  "loaderPaste": {
+    "message": "Ссылка или PGN"
+  },
+  "loaderPlayer": {
+    "message": "Поиск игрока"
   },
   "sampleTry": {
     "message": "Попробовать на знаменитой партии"
   },
   "sampleDesc": {
-    "message": "· «Партия в опере» Морфи, Париж, 1858"
+    "message": "Оперная партия Морфи, Париж, 1858"
   },
   "pasteLabel": {
-    "message": "Ссылка на партию chess.com или Lichess либо PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— или вставьте PGN —"
+    "message": "Ссылка на партию или PGN"
   },
   "analyze": {
     "message": "Анализировать"
   },
-  "or": {
-    "message": "или"
-  },
-  "pickLabel": {
-    "message": "Выбрать из последних партий игрока"
-  },
   "siteSearch": {
-    "message": "Где искать"
+    "message": "Сайт"
   },
-  "userChesscom": {
-    "message": "имя на chess.com"
-  },
-  "userLichess": {
-    "message": "имя на Lichess"
+  "usernameLabel": {
+    "message": "Имя пользователя"
   },
   "findGames": {
     "message": "Найти партии"
+  },
+  "recentGamesFor": {
+    "message": "Недавние партии игрока $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Нравится Free Chess Review? Ваша оценка поможет другим игрокам его найти."
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "Точность"
+  },
+  "materialAdvantage": {
+    "message": "Материальный перевес"
+  },
+  "materialImbalance": {
+    "message": "Разница в материале"
   },
   "cls_brilliant": {
     "message": "Блестящий ход"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "Загрузка…"
+  },
+  "loadingGame": {
+    "message": "Загрузка партии…"
   },
   "noRecent": {
     "message": "Недавних партий в классические шахматы не найдено."

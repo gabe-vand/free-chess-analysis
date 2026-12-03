@@ -153,43 +153,48 @@
     "message": "रिव्यू पर वापस जाएँ"
   },
   "loaderTitle": {
-    "message": "chess.com या Lichess के किसी भी गेम का मुफ़्त रिव्यू"
+    "message": "गेम लोड करें"
   },
   "loaderSub": {
-    "message": "Stockfish 19 सीधे आपके ब्राउज़र में चलता है। कुछ भी अपलोड नहीं होता।"
+    "message": "chess.com या Lichess पर पूरा हो चुका गेम देखें।"
+  },
+  "loaderMethod": {
+    "message": "गेम का स्रोत"
+  },
+  "loaderPaste": {
+    "message": "लिंक या PGN"
+  },
+  "loaderPlayer": {
+    "message": "खिलाड़ी खोजें"
   },
   "sampleTry": {
     "message": "कोई मशहूर गेम आज़माएँ"
   },
   "sampleDesc": {
-    "message": "· मॉर्फ़ी का ओपेरा गेम, पेरिस 1858"
+    "message": "मॉर्फी का ओपेरा गेम, पेरिस 1858"
   },
   "pasteLabel": {
-    "message": "chess.com या Lichess गेम का लिंक, या PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— या PGN पेस्ट करें —"
+    "message": "गेम का लिंक या PGN"
   },
   "analyze": {
     "message": "एनालाइज़ करें"
   },
-  "or": {
-    "message": "या"
-  },
-  "pickLabel": {
-    "message": "किसी खिलाड़ी के हाल के गेम में से चुनें"
-  },
   "siteSearch": {
-    "message": "किस साइट पर खोजें"
+    "message": "साइट"
   },
-  "userChesscom": {
-    "message": "chess.com यूज़रनेम"
-  },
-  "userLichess": {
-    "message": "Lichess यूज़रनेम"
+  "usernameLabel": {
+    "message": "यूज़रनेम"
   },
   "findGames": {
     "message": "गेम खोजें"
+  },
+  "recentGamesFor": {
+    "message": "$PLAYER$ के हाल के गेम",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Free Chess Review पसंद आ रहा है? आपकी रेटिंग से दूसरे खिलाड़ियों को यह मिल पाएगा।"
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "सटीकता"
+  },
+  "materialAdvantage": {
+    "message": "मोहरे की बढ़त"
+  },
+  "materialImbalance": {
+    "message": "मोहरों का अंतर"
   },
   "cls_brilliant": {
     "message": "शानदार"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "लोड हो रहा है…"
+  },
+  "loadingGame": {
+    "message": "गेम लोड हो रहा है…"
   },
   "noRecent": {
     "message": "हाल का कोई स्टैंडर्ड गेम नहीं मिला।"

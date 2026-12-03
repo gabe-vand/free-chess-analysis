@@ -1,8 +1,8 @@
 import { Chess } from "../lib/chess.js";
-import { Board } from "./board.js";
+import { Board, defaultPieceUrl } from "./board.js";
 import { iconSvg, COLORS } from "./icons.js";
 import { createWorkerEngine } from "../core/engine.js";
-import { gameFromPgn, uciLineToSan, START_FEN } from "../core/game.js";
+import { gameFromPgn, materialBalance, uciLineToSan } from "../core/game.js";
 import { evaluateGame, classifyGame, summarize, makeBook, ANALYSIS_VERSION } from "../core/analyzer.js";
 import { LABELS, CLASSES, winProb, terminalEval, evalFromEngine, blendAccuracy } from "../core/classify.js";
 import { coachComment, describeMove } from "../core/coach.js";
@@ -264,6 +264,7 @@ function renderBoard(animate) {
   st.slow = animate === "slow";
   playMoveSound(st);
   board.render(st);
+  renderMaterial(st.fen);
   renderBestButton();
 }
 
@@ -360,17 +361,46 @@ function renderPlayers() {
   const h = S.game.headers || {};
   const acc = S.summary && S.summary.accuracy;
   const res = h.Result && h.Result !== "*" ? h.Result : "";
-  const mk = (color) => {
+  const renderRow = (row, color) => {
     const name = color === "w" ? h.White || t("white") : h.Black || t("black");
     const elo = color === "w" ? h.WhiteElo : h.BlackElo;
     const a = acc ? acc[color] : null;
     const score = res ? (color === "w" ? res.split("-")[0] : res.split("-")[1]) : "";
-    return `<span class="swatch ${color}"></span><span>${esc(name)}</span>${elo ? `<span class="rating">(${esc(elo)})</span>` : ""}
-      ${score ? `<span class="result">${esc(score.replace("1/2", "½"))}</span>` : ""}
-      ${a != null ? `<span class="accchip" title="${esc(t("accuracy"))}">${a.toFixed(1)}%</span>` : ""}`;
+    row.querySelector(".player-info").innerHTML = `<span class="swatch ${color}"></span><span class="player-name" title="${esc(name)}">${esc(name)}</span>
+      ${elo ? `<span class="rating">(${esc(elo)})</span>` : ""}
+      ${score ? `<span class="result">${esc(score.replace("1/2", "½"))}</span>` : ""}`;
+    const accuracy = row.querySelector(".accchip");
+    accuracy.hidden = a == null;
+    accuracy.textContent = a == null ? "" : `${a.toFixed(1)}%`;
+    accuracy.title = t("accuracy");
   };
-  $("#pTop").innerHTML = mk(S.flipped ? "w" : "b");
-  $("#pBottom").innerHTML = mk(S.flipped ? "b" : "w");
+  renderRow($("#pTop"), S.flipped ? "w" : "b");
+  renderRow($("#pBottom"), S.flipped ? "b" : "w");
+}
+
+let materialPosition = null;
+let materialFlipped = false;
+function renderMaterial(fen) {
+  const [placement] = fen.split(" ", 1);
+  if (placement === materialPosition && S.flipped === materialFlipped) return;
+  materialPosition = placement;
+  materialFlipped = S.flipped;
+
+  const { pieces, lead } = materialBalance(placement);
+  for (const color of ["w", "b"]) {
+    const top = S.flipped ? color === "w" : color === "b";
+    const strip = $(top ? "#pTop .material" : "#pBottom .material");
+    const opponent = color === "w" ? "b" : "w";
+    const advantage = color === "w" ? lead : -lead;
+    const positive = advantage > 0;
+    strip.hidden = !pieces[color].length;
+    strip.title = positive ? `${t("materialAdvantage")} +${advantage}` : t("materialImbalance");
+    strip.setAttribute("aria-label", strip.title);
+    strip.innerHTML = pieces[color].map(({ type, count }) =>
+      `<span class="material-piece"><img class="${opponent}" src="${defaultPieceUrl(opponent, type)}" alt="" />
+        ${count > 1 ? `<span>${count}</span>` : ""}</span>`
+    ).join("") + (positive ? `<span class="material-lead">+${advantage}</span>` : "");
+  }
 }
 
 // "<b>12. Nf3</b> is brilliant!" and so on, in the UI language (moveHtml: the move, as HTML).
@@ -872,6 +902,8 @@ async function startReview(game) {
   S.opening = null;
   S.cur = 0;
   S.variation = null;
+  S.peek = null;
+  S.retry = null;
   S.live = null;
   S.done = false;
   showView("review");
@@ -943,6 +975,7 @@ async function startReview(game) {
     renderMoveList();
     renderReport();
     renderPlayers();
+    noteReviewDone(game);
   }
 
   // Pass 2: the full-depth review. While it runs, deep results replace the quick ones in
@@ -984,22 +1017,34 @@ function finishAnalysis() {
 
 // ---------------------------------------------------------------- loading games
 function showView(name) {
-  $("#loaderView").hidden = name !== "loader";
-  $("#reviewView").hidden = name !== "review";
+  const loader = $("#loaderView");
+  const openingLoader = name === "loader";
+  const focusInLoader = loader.contains(document.activeElement);
+  loader.hidden = !openingLoader;
+  $("#reviewView").hidden = openingLoader;
+  document.body.classList.toggle("loader-open", openingLoader);
+  if (!openingLoader && focusInLoader) $("#startReview").focus({ preventScroll: true });
 }
 
-function showLoader(err) {
+function showLoader(err, { pending = false } = {}) {
   showView("loader");
+  $("#loaderControls").hidden = pending;
+  $("#loaderIntro").hidden = pending;
+  $("#sampleGame").hidden = pending;
   // A review is already open: offer the way back to it.
   $("#loaderBack").hidden = !S.game;
   if (S.game) {
     const h = S.game.headers || {};
     $("#loaderBackGame").textContent = h.White && h.Black ? t("vsPlayers", h.White, h.Black) : "";
   }
-  const e = $("#loaderError");
-  e.hidden = !err;
-  e.textContent = err || "";
-  if (!S.game) board.render({ fen: START_FEN, interactive: false });
+  $("#loaderError").textContent = err || "";
+}
+
+function setLoaderMethod(playerSearch) {
+  $("#loadByPlayer").checked = playerSearch;
+  $("#loadByLink").checked = !playerSearch;
+  $("#pasteForm").hidden = playerSearch;
+  $("#searchForm").hidden = !playerSearch;
 }
 
 /**
@@ -1019,8 +1064,8 @@ async function loadText(text, { url, players = [], flipped = false, confirmedFin
   if (!text) return;
   const run = ++loadRun;
   const status = $("#loaderStatus");
-  $("#loaderError").hidden = true;
-  status.hidden = false;
+  $("#loaderError").textContent = "";
+  status.textContent = t("loadingGame");
   try {
     let game;
     let site = S.site;
@@ -1031,8 +1076,8 @@ async function loadText(text, { url, players = [], flipped = false, confirmedFin
       game = await fetchLichessGame(ref);
       site = "lichess";
       if (ref.color === "black") orientHint = "b";
-    } else if (url || /^https?:\/\//.test(text)) {
-      const ref = parseGameUrl(text);
+    } else if (url || /^https?:\/\//i.test(text) || /^([\w-]+\.)?chess\.com\//i.test(text)) {
+      const ref = parseGameUrl(/^https?:/i.test(text) ? text : "https://" + text);
       if (!ref) throw new Error(t(url ? "errNoGame" : "errNotLink"));
       game = await fetchGame(ref, { players: [S.me, ...players], confirmedFinished });
       site = "chesscom";
@@ -1041,15 +1086,18 @@ async function loadText(text, { url, players = [], flipped = false, confirmedFin
     }
     if (run !== loadRun) return;
     if (!game.plies.length) throw new Error(t("errNoMoves"));
-    status.hidden = true;
+    status.textContent = "";
     setSite(site);
     S.orientHint = orientHint;
     S.searched = null;
     await startReview(game);
   } catch (e) {
     if (run !== loadRun) return;
-    status.hidden = true;
-    if (url && !$("#pasteBox").value) $("#pasteBox").value = url;
+    status.textContent = "";
+    if (url) {
+      setLoaderMethod(false);
+      if (!$("#pasteBox").value) $("#pasteBox").value = url;
+    }
     showLoader(e.message || String(e));
     return false;
   }
@@ -1062,34 +1110,51 @@ async function samplePgn() {
   return res.text();
 }
 async function loadSample() {
+  const run = ++loadRun;
+  $("#loaderStatus").textContent = t("loadingGame");
+  $("#loaderError").textContent = "";
   try {
-    await loadText(await samplePgn());
+    const pgn = await samplePgn();
+    if (run === loadRun) await loadText(pgn);
   } catch (e) {
+    if (run !== loadRun) return;
+    $("#loaderStatus").textContent = "";
     showLoader(e.message || String(e));
   }
 }
 
+let searchRun = 0;
 async function findUserGames() {
   const name = $("#userBox").value.trim();
   if (!name) return;
+  const run = ++searchRun;
   const list = $("#recentList");
-  // Which site to search: the chess.com / Lichess picker next to the box (remembered).
-  const site = $("#userSite") && $("#userSite").value === "lichess" ? "lichess" : "chesscom";
+  const status = $("#searchStatus");
+  const site = $("#userSite").value;
   store.set("fgr:userSite", site);
-  list.innerHTML = `<li class="muted">${esc(t("loading"))}</li>`;
+  list.replaceChildren();
+  status.classList.remove("error");
+  status.textContent = t("loading");
   try {
     const games = site === "lichess" ? await recentLichessGames(name) : await recentGames(name);
+    if (run !== searchRun) return;
     if (!games.length) {
-      list.innerHTML = `<li class="muted">${esc(t("noRecent"))}</li>`;
+      status.textContent = t("noRecent");
       return;
     }
+    const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "medium" });
+    status.textContent = t("recentGamesFor", name);
     list.innerHTML = games
       .map((g, i) => {
-        const res = g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "½-½";
-        const d = new Date(g.endTime * 1000).toLocaleDateString();
+        const res = g.white.result === "win" ? "1–0" : g.black.result === "win" ? "0–1" : "½–½";
+        const date = g.endTime ? dateFormat.format(g.endTime * 1000) : "";
+        const details = [g.timeClass, date].filter(Boolean).join(" · ");
         return `<li><button type="button" data-i="${i}">
-          <span class="who">${esc(g.white.username)} <span class="meta">(${esc(g.white.rating)})</span> ${esc(t("vs"))} ${esc(g.black.username)} <span class="meta">(${esc(g.black.rating)})</span><br>
-          <span class="meta">${esc(g.timeClass)} · ${d}</span></span><span class="res">${res}</span></button></li>`;
+          <span class="who">
+            <span class="match">${esc(g.white.username)} <span class="meta">(${esc(g.white.rating)})</span>
+            ${esc(t("vs"))} ${esc(g.black.username)} <span class="meta">(${esc(g.black.rating)})</span></span>
+            <span class="meta">${esc(details)}</span>
+          </span><span class="res">${res}</span></button></li>`;
       })
       .join("");
     list.querySelectorAll("button").forEach((b) => {
@@ -1102,16 +1167,18 @@ async function findUserGames() {
           return showLoader(e.message || String(e));
         }
         ++loadRun;
-        $("#loaderStatus").hidden = true;
+        $("#loaderStatus").textContent = "";
         setSite(item.site === "lichess" ? "lichess" : "chesscom");
         // The searched player goes at the bottom.
-        S.orientHint = games[+b.dataset.i].black.username.toLowerCase() === name.toLowerCase() ? "b" : "w";
+        S.orientHint = item.black.username.toLowerCase() === name.toLowerCase() ? "b" : "w";
         S.searched = name;
         startReview(g);
       };
     });
   } catch (e) {
-    list.innerHTML = `<li class="error">${esc(e.message)}</li>`;
+    if (run !== searchRun) return;
+    status.classList.add("error");
+    status.textContent = e.message || String(e);
   }
 }
 
@@ -1276,6 +1343,7 @@ function renderRetryBoard(animate) {
   }
   playMoveSound(st);
   board.render(st);
+  renderMaterial(st.fen);
 }
 
 // The retry texts that name a class ("In the game, … was a mistake."), per class for grammar.
@@ -1392,25 +1460,41 @@ $("#navEnd").onclick = () => goto(Infinity, false);
 $("#flipBtn").onclick = () => flip();
 $("#arrowBtn").onclick = () => toggleBest();
 $("#startReview").onclick = () => { switchTab("moves"); goto(1, true); };
-$("#loadBtn").onclick = () => showLoader();
-$("#loaderBack").onclick = () => showView("review");
-$("#pasteGo").onclick = () => loadText($("#pasteBox").value);
-$("#sampleGame").onclick = (e) => { e.preventDefault(); loadSample(); };
-$("#userGo").onclick = () => findUserGames();
-$("#userBox").addEventListener("keydown", (e) => e.key === "Enter" && findUserGames());
-// Player search: chess.com or Lichess (starts on the site searched last time).
-function syncUserSite() {
-  const lichess = $("#userSite").value === "lichess";
-  $("#userBox").placeholder = t(lichess ? "userLichess" : "userChesscom");
+$("#loadBtn").onclick = () => {
+  showLoader();
+  $("#loaderMethods :checked").focus();
+};
+function returnToReview() {
+  ++loadRun;
+  $("#loaderStatus").textContent = "";
+  showView("review");
+  $("#loadBtn").focus();
 }
+$("#loaderBack").onclick = returnToReview;
+$("#loaderMethods").onchange = () => {
+  ++loadRun;
+  $("#loaderStatus").textContent = "";
+  $("#loaderError").textContent = "";
+  setLoaderMethod($("#loadByPlayer").checked);
+};
+$("#pasteForm").onsubmit = (e) => {
+  e.preventDefault();
+  loadText($("#pasteBox").value);
+};
+$("#searchForm").onsubmit = (e) => {
+  e.preventDefault();
+  findUserGames();
+};
+$("#sampleGame").onclick = loadSample;
+// Start on the site searched last time.
 $("#userSite").onchange = () => {
-  syncUserSite();
-  $("#recentList").innerHTML = "";
+  ++searchRun;
+  $("#recentList").replaceChildren();
+  $("#searchStatus").textContent = "";
   if ($("#userBox").value.trim()) findUserGames();
 };
 store.get("fgr:userSite").then((v) => {
   if (v === "lichess" || v === "chesscom") $("#userSite").value = v;
-  syncUserSite();
 });
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 $("#depth").onchange = async (e) => {
@@ -1448,6 +1532,7 @@ function orientForUser(game) {
 function flip() {
   S.flipped = !S.flipped;
   board.setFlipped(S.flipped);
+  if (board.fen) renderMaterial(board.fen);
   renderEval();
   renderPlayers();
   renderKeyMoments();
@@ -1455,7 +1540,7 @@ function flip() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !settingsPop.hidden) return setSettingsOpen(false);
-  if (e.key === "Escape" && !$("#loaderView").hidden && S.game) return showView("review");
+  if (e.key === "Escape" && !$("#loaderView").hidden && S.game) return returnToReview();
   if (e.key === "Escape" && EMBEDDED && !S.variation && !S.retry) return closeEmbedded();
   if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!S.game || $("#reviewView").hidden) return;
@@ -1598,7 +1683,9 @@ $("#themeSel").onchange = async (e) => {
 };
 if (hasChrome && chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && (changes["fgr:theme"] || changes["fgr:themeMode"] || changes["fgr:themeLichess"])) applyTheme();
+    if (area !== "local") return;
+    if (changes["fgr:theme"] || changes["fgr:themeMode"] || changes["fgr:themeLichess"]) applyTheme();
+    if (changes["fgr:ratePrompt"]) $("#rateBar").hidden = true;
   });
 }
 
@@ -1634,9 +1721,8 @@ if (self.SUPPORT_URL) {
 }
 
 // ---------------------------------------------------------------- rating prompt
-// Counts finished full-depth reviews (once per game) and, after the 5th, asks once for a store
-// rating in the review panel. "Not now" asks again after the 25th, then never. Never shown in the
-// overlay over chess.com/Lichess, with ?noprompt in the URL, or with "fgr:screenshotMode" set.
+// Ask after five distinct reviews the user opened and an analysis pass covered every move.
+// "Not now" asks again after the 25th, then never.
 // The store this copy came from: Firefox pages run at moz-extension:// (AMO finds the add-on by its
 // ID, the gecko id in tools/package-firefox.mjs).
 const RATE_URL = location.protocol === "moz-extension:"
@@ -1644,9 +1730,7 @@ const RATE_URL = location.protocol === "moz-extension:"
   : "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
 const RATE_FIRST = 5;
 const RATE_AGAIN = 25;
-const REVIEWED_KEYS_MAX = 200;
 function reviewId(game) {
-  if (!game) return null;
   if (game.key) return game.key;
   // Pasted PGNs have no key: identify them by their moves (a small string hash).
   const s = game.startFen + " " + game.plies.map((p) => p.san).join(" ");
@@ -1655,17 +1739,11 @@ function reviewId(game) {
   return "pgn:" + (h >>> 0).toString(36) + ":" + game.plies.length;
 }
 async function noteReviewDone(game) {
+  if (!hasChrome || !reviewOpened || !S.done || !game) return;
   try {
-    const id = reviewId(game);
-    if (!id) return;
-    const keys = (await store.get("fgr:reviewedKeys")) || [];
-    let count = (await store.get("fgr:reviewsDone")) || 0;
-    if (!keys.includes(id)) {
-      keys.push(id);
-      await store.set("fgr:reviewedKeys", keys.slice(-REVIEWED_KEYS_MAX));
-      await store.set("fgr:reviewsDone", ++count);
-    }
-    maybeShowRatePrompt(count);
+    if (new URLSearchParams(location.search).has("noprompt") || await store.get("fgr:screenshotMode")) return;
+    const result = await chrome.runtime.sendMessage({ type: "record-reviewed-game", id: reviewId(game) });
+    if (result && S.game === game) await maybeShowRatePrompt(result.count);
   } catch {
     /* storage unavailable: no prompt */
   }
@@ -1673,9 +1751,6 @@ async function noteReviewDone(game) {
 async function maybeShowRatePrompt(count) {
   const bar = $("#rateBar");
   if (!bar || !bar.hidden) return;
-  if (window.top !== window) return; // embedded as the overlay
-  if (new URLSearchParams(location.search).has("noprompt")) return;
-  if (await store.get("fgr:screenshotMode")) return;
   const state = (await store.get("fgr:ratePrompt")) || "new";
   const due = (state === "new" && count >= RATE_FIRST) || (state === "snoozed" && count >= RATE_AGAIN);
   if (!due) return;
@@ -1683,7 +1758,7 @@ async function maybeShowRatePrompt(count) {
   $("#rateYes").onclick = () => {
     store.set("fgr:ratePrompt", "rated");
     bar.hidden = true;
-    window.open(RATE_URL, "_blank", "noopener");
+    chrome.tabs.create({ url: RATE_URL });
   };
   $("#rateNo").onclick = () => {
     store.set("fgr:ratePrompt", state === "new" ? "snoozed" : "never");
@@ -1725,12 +1800,21 @@ document.addEventListener("click", (e) => {
 // ---------------------------------------------------------------- embedded in chess.com
 // When shown over chess.com (in a frame), Esc closes the overlay.
 const EMBEDDED = window.top !== window;
+let reviewOpened = !EMBEDDED;
 document.body.classList.toggle("embedded", EMBEDDED);
+const supportedParent = /^https:\/\/(www\.chess\.com|lichess\.org)$/;
+const framingOrigin = location.ancestorOrigins?.[0] || (document.referrer && new URL(document.referrer).origin);
+let parentOrigin = supportedParent.test(framingOrigin) ? framingOrigin : "https://www.chess.com";
 function notifyParent(type) {
-  // The page we're framed in: chess.com or Lichess (only those two may receive the message).
-  const parent = location.ancestorOrigins?.[0] || (document.referrer && new URL(document.referrer).origin);
-  const origin = /^https:\/\/(www\.chess\.com|lichess\.org)$/.test(parent) ? parent : "https://www.chess.com";
-  window.parent.postMessage({ type }, origin);
+  window.parent.postMessage({ type }, parentOrigin);
+}
+if (EMBEDDED) {
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || !supportedParent.test(event.origin) || event.data?.type !== "fgr-review-opened") return;
+    parentOrigin = event.origin;
+    reviewOpened = true;
+    noteReviewDone(S.game);
+  });
 }
 function closeEmbedded() {
   notifyParent("fgr-close");
@@ -1760,9 +1844,10 @@ async function boot() {
   S.me = (!fromLichess && payload && payload.me) || (await store.get("fgr:me")) || null;
   S.meLichess = (fromLichess && payload.me) || (await store.get("fgr:meLichess")) || null;
   if (fromLichess) setSite("lichess");
-  showLoader();
-  if (!payload || (!payload.url && !payload.pgn)) return;
-  const loaded = await loadText(payload.pgn || payload.url, payload);
+  const input = (payload?.pgn || payload?.url)?.trim();
+  showLoader(null, { pending: !!input });
+  if (!input) return;
+  const loaded = await loadText(input, payload);
   if (loaded === false && payload.confirmedFinished && EMBEDDED) notifyParent("fgr-load-failed");
 }
 

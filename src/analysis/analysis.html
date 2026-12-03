@@ -53,39 +53,70 @@
 
   <main class="layout">
     <section class="board-area">
-      <div class="player" id="pTop"></div>
+      <div class="player" id="pTop">
+        <span class="player-info"></span><span class="material" role="img" hidden></span><span class="accchip" hidden></span>
+      </div>
       <div class="board-row">
         <div class="evalbar" id="evalbar"><div class="eb-fill"></div><span class="eb-text"></span></div>
         <div id="board"></div>
       </div>
-      <div class="player" id="pBottom"></div>
+      <div class="player" id="pBottom">
+        <span class="player-info"></span><span class="material" role="img" hidden></span><span class="accchip" hidden></span>
+      </div>
     </section>
 
     <aside class="panel">
-      <!-- Empty state / loader -->
-      <div id="loaderView" class="loader" hidden>
-        <button class="btn back" id="loaderBack" type="button" hidden><span class="arrow">←</span><span><span data-i18n="loaderBack">Back to the review</span><span class="game" id="loaderBackGame"></span></span></button>
-        <h1 data-i18n="loaderTitle">Review any chess.com or Lichess game for free</h1>
-        <p class="muted" data-i18n="loaderSub">Stockfish 19 runs right here in your browser. Nothing is uploaded.</p>
-        <p class="sample-line"><a href="#" id="sampleGame" data-i18n="sampleTry">Try a famous game</a> <span class="muted" data-i18n="sampleDesc">· Morphy's Opera Game, Paris 1858</span></p>
-        <div class="field">
-          <label for="pasteBox" data-i18n="pasteLabel">chess.com or Lichess game link, or PGN</label>
-          <textarea id="pasteBox" rows="5" placeholder="https://www.chess.com/game/live/123456789&#10;https://lichess.org/abcd1234&#10;— or paste a PGN —" data-i18n-placeholder="pastePlaceholder"></textarea>
-          <button class="btn primary" id="pasteGo" type="button" data-i18n="analyze">Analyze</button>
+      <section id="loaderView" class="loader" aria-labelledby="loaderTitle" hidden>
+        <button class="loader-back" id="loaderBack" type="button" hidden>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="loaderBack">Back to the review</span>
+          <span class="loader-back-game" id="loaderBackGame"></span>
+        </button>
+        <h1 id="loaderTitle" data-i18n="loaderTitle">Load a game</h1>
+        <p class="loader-intro" id="loaderIntro" data-i18n="loaderSub">Review a finished game from chess.com or Lichess.</p>
+
+        <div id="loaderControls">
+          <fieldset class="loader-methods" id="loaderMethods">
+            <legend class="loader-visually-hidden" data-i18n="loaderMethod">Game source</legend>
+            <input type="radio" class="loader-visually-hidden" name="loaderMethod" id="loadByLink" aria-controls="pasteForm" checked />
+            <label for="loadByLink" data-i18n="loaderPaste">Link or PGN</label>
+            <input type="radio" class="loader-visually-hidden" name="loaderMethod" id="loadByPlayer" aria-controls="searchForm" />
+            <label for="loadByPlayer" data-i18n="loaderPlayer">Player search</label>
+          </fieldset>
+
+          <form class="loader-form" id="pasteForm">
+            <label for="pasteBox" data-i18n="pasteLabel">Game link or PGN</label>
+            <textarea id="pasteBox" rows="4" placeholder="chess.com/game/live/123456789" spellcheck="false" autocapitalize="off" aria-describedby="loaderIntro" required></textarea>
+            <div class="loader-actions">
+              <button class="btn primary" id="pasteGo" type="submit" data-i18n="analyze">Analyze</button>
+            </div>
+          </form>
+
+          <form class="loader-form" id="searchForm" hidden>
+            <div class="loader-search-fields">
+              <label><span data-i18n="siteSearch">Site</span>
+                <select id="userSite"><option value="chesscom">chess.com</option><option value="lichess">Lichess</option></select>
+              </label>
+              <label><span data-i18n="usernameLabel">Username</span>
+                <input id="userBox" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+              </label>
+            </div>
+            <div class="loader-actions">
+              <button class="btn primary" id="userGo" type="submit" data-i18n="findGames">Find games</button>
+            </div>
+            <p class="loader-feedback" id="searchStatus" role="status"></p>
+            <ul class="recent" id="recentList" aria-labelledby="searchStatus"></ul>
+          </form>
         </div>
-        <div class="or"><span data-i18n="or">or</span></div>
-        <div class="field">
-          <label for="userBox" data-i18n="pickLabel">Pick from a player's recent games</label>
-          <div class="inline">
-            <select id="userSite" aria-label="Site to search" data-i18n-aria-label="siteSearch"><option value="chesscom">chess.com</option><option value="lichess">Lichess</option></select>
-            <input id="userBox" type="text" placeholder="chess.com username" autocomplete="off" />
-            <button class="btn" id="userGo" type="button" data-i18n="findGames">Find games</button>
-          </div>
-          <ul class="recent" id="recentList"></ul>
-        </div>
-        <p class="muted" id="loaderStatus" role="status" hidden data-i18n="loading">Loading…</p>
-        <p class="error" id="loaderError" hidden></p>
-      </div>
+
+        <p class="loader-feedback" id="loaderStatus" role="status"></p>
+        <p class="loader-feedback error" id="loaderError" role="alert"></p>
+
+        <button class="loader-sample" id="sampleGame" type="button">
+          <span><span data-i18n="sampleTry">Try a famous game</span><small data-i18n="sampleDesc">Morphy's Opera Game, Paris 1858</small></span>
+          <span class="loader-sample-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
 
       <!-- Review -->
       <div id="reviewView" class="review" hidden>

@@ -153,43 +153,48 @@
     "message": "Zurück zur Analyse"
   },
   "loaderTitle": {
-    "message": "Analysiere jede Partie von chess.com oder Lichess kostenlos"
+    "message": "Partie laden"
   },
   "loaderSub": {
-    "message": "Stockfish 19 läuft direkt hier in deinem Browser. Nichts wird hochgeladen."
+    "message": "Analysiere eine beendete Partie von chess.com oder Lichess."
+  },
+  "loaderMethod": {
+    "message": "Quelle der Partie"
+  },
+  "loaderPaste": {
+    "message": "Link oder PGN"
+  },
+  "loaderPlayer": {
+    "message": "Spielersuche"
   },
   "sampleTry": {
     "message": "Eine berühmte Partie ausprobieren"
   },
   "sampleDesc": {
-    "message": "· Morphys Opernpartie, Paris 1858"
+    "message": "Morphys Opernpartie, Paris 1858"
   },
   "pasteLabel": {
-    "message": "Link zu einer Partie auf chess.com oder Lichess, oder PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— oder ein PGN einfügen —"
+    "message": "Partielink oder PGN"
   },
   "analyze": {
     "message": "Analysieren"
   },
-  "or": {
-    "message": "oder"
-  },
-  "pickLabel": {
-    "message": "Aus den letzten Partien eines Spielers wählen"
-  },
   "siteSearch": {
-    "message": "Zu durchsuchende Seite"
+    "message": "Plattform"
   },
-  "userChesscom": {
-    "message": "chess.com-Benutzername"
-  },
-  "userLichess": {
-    "message": "Lichess-Benutzername"
+  "usernameLabel": {
+    "message": "Benutzername"
   },
   "findGames": {
     "message": "Partien suchen"
+  },
+  "recentGamesFor": {
+    "message": "Letzte Partien von $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Gefällt dir Free Chess Review? Eine Bewertung hilft anderen Spielern, es zu finden."
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "Genauigkeit"
+  },
+  "materialAdvantage": {
+    "message": "Materialvorteil"
+  },
+  "materialImbalance": {
+    "message": "Materialunterschied"
   },
   "cls_brilliant": {
     "message": "Brillant"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "Wird geladen…"
+  },
+  "loadingGame": {
+    "message": "Partie wird geladen…"
   },
   "noRecent": {
     "message": "Keine aktuellen Standardpartien gefunden."

@@ -1,6 +1,24 @@
 import { Chess } from "../lib/chess.js";
 
 export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+export const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/** Unmatched pieces by side and material points in White's favor, from a FEN's piece placement. */
+export function materialBalance(placement) {
+  const difference = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+  for (const piece of placement) {
+    const type = piece.toLowerCase();
+    if (Object.hasOwn(difference, type)) difference[type] += piece === type ? -1 : 1;
+  }
+  const pieces = { w: [], b: [] };
+  let lead = 0;
+  for (const [type, count] of Object.entries(difference)) {
+    if (!count) continue;
+    pieces[count > 0 ? "w" : "b"].push({ type, count: Math.abs(count) });
+    lead += count * PIECE_VALUES[type];
+  }
+  return { pieces, lead };
+}
 
 /**
  * Replays a list of moves ({from,to,promotion} objects or SAN strings) from startFen.

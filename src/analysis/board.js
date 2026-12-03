@@ -1,8 +1,8 @@
 import { iconSvg } from "./icons.js";
 
 const FILES = "abcdefgh";
-const DEFAULT_PIECE_URL = (color, type) => `../img/pieces/${color}${type.toUpperCase()}.svg`;
-let PIECE_URL = DEFAULT_PIECE_URL;
+export const defaultPieceUrl = (color, type) => `../img/pieces/${color}${type.toUpperCase()}.svg`;
+let PIECE_URL = defaultPieceUrl;
 
 function parseFen(fen) {
   const pieces = [];
@@ -100,7 +100,7 @@ export class Board {
    * (light/dark are CSS colours sampled from the board image, used for coordinates).
    */
   setTheme(theme) {
-    PIECE_URL = theme && theme.pieceUrl ? theme.pieceUrl : DEFAULT_PIECE_URL;
+    PIECE_URL = theme && theme.pieceUrl ? theme.pieceUrl : defaultPieceUrl;
     this.el.classList.toggle("themed", !!(theme && theme.boardImage));
     this.squaresEl.style.backgroundImage = theme && theme.boardImage ? `url("${theme.boardImage}")` : "";
     const root = document.documentElement.style;
@@ -274,8 +274,8 @@ export class Board {
     // If a remote theme image can't load (offline), fall back to the bundled pieces.
     img.onerror = () => {
       const { color, type } = img.dataset;
-      if (img.src.endsWith(DEFAULT_PIECE_URL(color, type).slice(2))) return;
-      img.src = DEFAULT_PIECE_URL(color, type);
+      if (img.src.endsWith(defaultPieceUrl(color, type).slice(2))) return;
+      img.src = defaultPieceUrl(color, type);
     };
     return img;
   }

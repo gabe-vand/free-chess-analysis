@@ -153,43 +153,48 @@
     "message": "Retour à l'analyse"
   },
   "loaderTitle": {
-    "message": "Analysez gratuitement n'importe quelle partie chess.com ou Lichess"
+    "message": "Charger une partie"
   },
   "loaderSub": {
-    "message": "Stockfish 19 tourne directement dans votre navigateur. Rien n'est envoyé."
+    "message": "Analysez une partie terminée sur chess.com ou Lichess."
+  },
+  "loaderMethod": {
+    "message": "Source de la partie"
+  },
+  "loaderPaste": {
+    "message": "Lien ou PGN"
+  },
+  "loaderPlayer": {
+    "message": "Chercher un joueur"
   },
   "sampleTry": {
     "message": "Essayer une partie célèbre"
   },
   "sampleDesc": {
-    "message": "· La partie de l'Opéra de Morphy, Paris 1858"
+    "message": "La partie de l’Opéra de Morphy, Paris 1858"
   },
   "pasteLabel": {
-    "message": "Lien d'une partie chess.com ou Lichess, ou PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— ou collez un PGN —"
+    "message": "Lien de la partie ou PGN"
   },
   "analyze": {
     "message": "Analyser"
   },
-  "or": {
-    "message": "ou"
-  },
-  "pickLabel": {
-    "message": "Choisir parmi les parties récentes d'un joueur"
-  },
   "siteSearch": {
-    "message": "Site où chercher"
+    "message": "Site"
   },
-  "userChesscom": {
-    "message": "pseudo chess.com"
-  },
-  "userLichess": {
-    "message": "pseudo Lichess"
+  "usernameLabel": {
+    "message": "Nom d’utilisateur"
   },
   "findGames": {
     "message": "Chercher"
+  },
+  "recentGamesFor": {
+    "message": "Parties récentes de $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Free Chess Review vous plaît ? Une note aide d'autres joueurs à le découvrir."
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "Précision"
+  },
+  "materialAdvantage": {
+    "message": "Avantage matériel"
+  },
+  "materialImbalance": {
+    "message": "Déséquilibre matériel"
   },
   "cls_brilliant": {
     "message": "Brillant"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "Chargement…"
+  },
+  "loadingGame": {
+    "message": "Chargement de la partie…"
   },
   "noRecent": {
     "message": "Aucune partie standard récente trouvée."

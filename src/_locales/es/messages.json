@@ -153,43 +153,48 @@
     "message": "Volver al análisis"
   },
   "loaderTitle": {
-    "message": "Analiza gratis cualquier partida de chess.com o Lichess"
+    "message": "Cargar una partida"
   },
   "loaderSub": {
-    "message": "Stockfish 19 funciona aquí mismo, en tu navegador. No se sube nada."
+    "message": "Analiza una partida terminada de chess.com o Lichess."
+  },
+  "loaderMethod": {
+    "message": "Origen de la partida"
+  },
+  "loaderPaste": {
+    "message": "Enlace o PGN"
+  },
+  "loaderPlayer": {
+    "message": "Buscar jugador"
   },
   "sampleTry": {
     "message": "Prueba con una partida famosa"
   },
   "sampleDesc": {
-    "message": "· Partida de la Ópera de Morphy, París 1858"
+    "message": "La Partida de la Ópera de Morphy, París 1858"
   },
   "pasteLabel": {
-    "message": "Enlace de una partida de chess.com o Lichess, o PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— o pega un PGN —"
+    "message": "Enlace de la partida o PGN"
   },
   "analyze": {
     "message": "Analizar"
   },
-  "or": {
-    "message": "o"
-  },
-  "pickLabel": {
-    "message": "Elige entre las partidas recientes de un jugador"
-  },
   "siteSearch": {
-    "message": "Sitio donde buscar"
+    "message": "Sitio web"
   },
-  "userChesscom": {
-    "message": "usuario de chess.com"
-  },
-  "userLichess": {
-    "message": "usuario de Lichess"
+  "usernameLabel": {
+    "message": "Nombre de usuario"
   },
   "findGames": {
     "message": "Buscar partidas"
+  },
+  "recentGamesFor": {
+    "message": "Partidas recientes de $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "¿Te gusta Free Chess Review? Una valoración ayuda a que otros jugadores lo encuentren."
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "Precisión"
+  },
+  "materialAdvantage": {
+    "message": "Ventaja material"
+  },
+  "materialImbalance": {
+    "message": "Desequilibrio material"
   },
   "cls_brilliant": {
     "message": "Brillante"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "Cargando…"
+  },
+  "loadingGame": {
+    "message": "Cargando partida…"
   },
   "noRecent": {
     "message": "No se encontraron partidas estándar recientes."
