@@ -9,7 +9,7 @@
     "message": "Free Chess Review"
   },
   "extDescription": {
-    "message": "Бесплатный безлимитный разбор партий chess.com. Stockfish 19 прямо в браузере: точность, рейтинг за партию и оценка каждого хода."
+    "message": "Бесплатный безлимитный разбор партий на chess.com и Lichess. Stockfish 19 в браузере: точность, рейтинг партии, оценка каждого хода."
   },
   "actionTitle": {
     "message": "Настройки Free Chess Review"
