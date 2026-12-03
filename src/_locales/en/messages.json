@@ -12,7 +12,7 @@
     "description": "Short name: the brand, not translated."
   },
   "extDescription": {
-    "message": "Unlimited free game reviews for chess.com. Stockfish 19 runs in your browser: accuracy, game rating and every move classified.",
+    "message": "Unlimited free game reviews for chess.com and Lichess. Stockfish 19 runs in your browser: accuracy, game rating, every move rated.",
     "description": "Store summary and manifest description (132 characters max)."
   },
   "actionTitle": {

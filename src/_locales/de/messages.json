@@ -9,7 +9,7 @@
     "message": "Free Chess Review"
   },
   "extDescription": {
-    "message": "Unbegrenzte kostenlose Partieanalysen für chess.com. Stockfish 19 läuft im Browser: Genauigkeit, Partie-Elo, jeder Zug bewertet."
+    "message": "Unbegrenzte, kostenlose Partieanalysen für chess.com und Lichess. Stockfish 19 im Browser: Genauigkeit, Partie-Elo, jeder Zug."
   },
   "actionTitle": {
     "message": "Free Chess Review – Einstellungen"
