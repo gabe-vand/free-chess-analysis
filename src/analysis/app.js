@@ -1632,7 +1632,11 @@ if (self.SUPPORT_URL) {
 // Counts finished full-depth reviews (once per game) and, after the 5th, asks once for a store
 // rating in the review panel. "Not now" asks again after the 25th, then never. Never shown in the
 // overlay over chess.com/Lichess, with ?noprompt in the URL, or with "fgr:screenshotMode" set.
-const RATE_URL = "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
+// The store this copy came from: Firefox pages run at moz-extension:// (AMO finds the add-on by its
+// ID, the gecko id in tools/package-firefox.mjs).
+const RATE_URL = location.protocol === "moz-extension:"
+  ? "https://addons.mozilla.org/firefox/addon/free-chess-review@gabe-vand/reviews/"
+  : "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
 const RATE_FIRST = 5;
 const RATE_AGAIN = 25;
 const REVIEWED_KEYS_MAX = 200;
