@@ -19,7 +19,7 @@ chess.com tabs.
 ## Use
 
 - Open any finished game on chess.com and click **Free Review** in the sidebar, just above the
-  move controls, or click the extension's toolbar icon. The button only appears once the game is
+  move controls. The button only appears once the game is
   over (see Fair play). It's styled with chess.com's own button classes but kept out of
   chess.com's game-over window, so it isn't mistaken for their Game Review.
   If chess.com shows no review button at all, a small floating button appears bottom-right.
@@ -33,7 +33,9 @@ chess.com tabs.
   (overlay mode), so it's usually ready by the time you click. Only finished games are ever
   analysed; leaving the game page stops it. Turn it off with **Start reviewing as soon as a game
   ends** in ⚙ Settings.
-- Or open the review page with no game and paste a chess.com link or PGN, or type a
+- The **toolbar icon** opens a small settings popup (the same settings as ⚙ on the review page).
+  On a finished game it also offers "Open this review in a new tab".
+- Or open the review page with no game (popup → "Paste a PGN or find a player's games") and paste a chess.com link or PGN, or type a
   username to pick from their recent games.
 
 Reviews run on several CPU cores at once. A quick shallow pass makes the whole review usable within
@@ -138,7 +140,7 @@ The extension never analyses a game that's still being played:
   the page. Once chess.com's page shows the result, it confirms with chess.com's own game data
   (`isFinished: true`), then shows **Free Review** (and the game-over prompt) within about a second.
 - The review page runs the same check again before downloading any moves, so links and the
-  toolbar icon can't get around it.
+  toolbar popup can't get around it.
 - It never reads moves from the page itself. Games only come from chess.com's game data
   (finished games only), its public archive API (finished games only), or a PGN you paste in.
 
