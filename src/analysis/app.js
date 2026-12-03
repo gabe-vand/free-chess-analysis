@@ -660,23 +660,68 @@ function renderProgress(done, total, note) {
   p.querySelector(".ptext").textContent = note || t("progressFull", done, total, S.depth);
 }
 
-function renderSource() {
-  const g = S.game;
-  if (!g) return ($("#srcInfo").textContent = "");
-  const h = g.headers || {};
-  // PGN dates can be partly unknown ("1858.??.??"): show only the known part.
-  const date = h.Date && h.Date.replace(/(\.\?\?)+$/, "").replace(/\./g, "-");
-  const bits = [date && !date.includes("?") && date, h.TimeControl && fmtTc(h.TimeControl), h.Termination].filter(Boolean);
-  // In the overlay the user is already on the game's site, so no "View on chess.com" link there.
-  const siteName = g.source && parseLichessUrl(g.source) ? "Lichess" : "chess.com";
-  const link = g.source && window.top === window ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">${esc(t("viewOn", siteName))}</a> · ` : "";
-  $("#srcInfo").innerHTML = link + esc(bits.join(" · "));
+function renderGameHeader(game) {
+  const h = game.headers || {};
+  const termination = String(h.Termination ?? "").trim();
+  const outcome = /^(normal|unterminated|[-?]+)$/i.test(termination) ? "" : termination;
+  $("#gameTitle").textContent = outcome || t("vsPlayers", h.White || t("white"), h.Black || t("black"));
+
+  const score = !outcome && /^(1-0|0-1|1\/2-1\/2)$/.test(h.Result) ? h.Result.replaceAll("1/2", "½").replace("-", "–") : "";
+  const details = [
+    ["#gameDate", formatGameDate(h.Date || h.UTCDate)],
+    ["#gameClock", formatTimeControl(h.TimeControl)],
+    ["#gameScore", score],
+  ];
+  for (const [selector, value] of details) {
+    const field = $(selector);
+    field.textContent = value;
+    field.hidden = !value;
+  }
+
+  const source = $("#gameSource");
+  const showSource = !EMBEDDED && /^https?:\/\//i.test(game.source || "");
+  source.hidden = !showSource;
+  if (showSource) {
+    source.href = game.source;
+    source.textContent = t("viewOn", parseLichessUrl(game.source) ? "Lichess" : "chess.com");
+  } else {
+    source.removeAttribute("href");
+  }
+  $("#gameDetails").hidden = !showSource && details.every(([, value]) => !value);
+  $("#gameHeader").hidden = false;
 }
-function fmtTc(tc) {
+
+function formatGameDate(value) {
+  // PGN dates may only specify a year or a month. Use UTC so the date doesn't shift by time zone.
+  const parts = /^(\d{4})(?:[.-](\d{2}|\?\?)(?:[.-](\d{2}|\?\?))?)?$/.exec(value || "");
+  if (!parts) return "";
+  const [, year, rawMonth, rawDay] = parts;
+  const month = rawMonth === "??" ? "" : rawMonth;
+  const day = month && rawDay !== "??" ? rawDay : "";
+  const iso = `${year}-${month || "01"}-${day || "01"}`;
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return "";
+  const options = { year: "numeric", timeZone: "UTC" };
+  if (month) options.month = "short";
+  if (day) options.day = "numeric";
+  return new Intl.DateTimeFormat(document.documentElement.lang, options).format(date);
+}
+
+function formatTimeControl(value) {
+  const tc = String(value ?? "").trim();
+  if (!tc || /^[-?]+$/.test(tc)) return "";
   const m = /^(\d+)(?:\+(\d+))?$/.exec(tc);
-  if (!m) return tc.includes("/") ? t("daily") : tc;
+  if (!m) return /^1\/\d+$/.test(tc) ? t("daily") : tc;
   const base = +m[1];
-  return `${base >= 60 ? base / 60 + " min" : base + "s"}${m[2] ? " + " + m[2] + "s" : ""}`;
+  const increment = +(m[2] || 0);
+  const unit = (number, name) =>
+    new Intl.NumberFormat(document.documentElement.lang, { style: "unit", unit: name }).format(number);
+  const minutes = Math.floor(base / 60);
+  const seconds = base % 60;
+  const duration = [];
+  if (minutes) duration.push(unit(minutes, "minute"));
+  if (seconds || !minutes) duration.push(unit(seconds, "second"));
+  return duration.join(" ") + (increment ? ` + ${unit(increment, "second")}` : "");
 }
 
 // ---------------------------------------------------------------- navigation
@@ -893,6 +938,7 @@ async function startReview(game) {
   const runId = ++S.runId;
   // Cut short any review still running in the pool.
   if (mainEngine) mainEngine.then((pool) => pool.forEach((e) => e.stop())).catch(() => {});
+  if (S.game !== game) $("#rateBar").hidden = true;
   S.game = game;
   orientForUser(game);
   S.evals = [];
@@ -908,7 +954,7 @@ async function startReview(game) {
   S.done = false;
   showView("review");
   switchTab("report");
-  renderSource();
+  renderGameHeader(game);
   renderPlayers();
   renderMoveList();
   renderReport();
@@ -1022,6 +1068,7 @@ function showView(name) {
   const focusInLoader = loader.contains(document.activeElement);
   loader.hidden = !openingLoader;
   $("#reviewView").hidden = openingLoader;
+  if (openingLoader) $("#rateBar").hidden = true;
   document.body.classList.toggle("loader-open", openingLoader);
   if (!openingLoader && focusInLoader) $("#startReview").focus({ preventScroll: true });
 }
@@ -1469,6 +1516,7 @@ function returnToReview() {
   $("#loaderStatus").textContent = "";
   showView("review");
   $("#loadBtn").focus();
+  noteReviewDone(S.game);
 }
 $("#loaderBack").onclick = returnToReview;
 $("#loaderMethods").onchange = () => {
@@ -1721,15 +1769,13 @@ if (self.SUPPORT_URL) {
 }
 
 // ---------------------------------------------------------------- rating prompt
-// Ask after five distinct reviews the user opened and an analysis pass covered every move.
-// "Not now" asks again after the 25th, then never.
+// The background claims each rating milestone once across every review window.
 // The store this copy came from: Firefox pages run at moz-extension:// (AMO finds the add-on by its
 // ID, the gecko id in tools/package-firefox.mjs).
 const RATE_URL = location.protocol === "moz-extension:"
   ? "https://addons.mozilla.org/firefox/addon/free-chess-review@gabe-vand/reviews/"
   : "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
-const RATE_FIRST = 5;
-const RATE_AGAIN = 25;
+const rateBar = $("#rateBar");
 function reviewId(game) {
   if (game.key) return game.key;
   // Pasted PGNs have no key: identify them by their moves (a small string hash).
@@ -1742,29 +1788,32 @@ async function noteReviewDone(game) {
   if (!hasChrome || !reviewOpened || !S.done || !game) return;
   try {
     if (new URLSearchParams(location.search).has("noprompt") || await store.get("fgr:screenshotMode")) return;
-    const result = await chrome.runtime.sendMessage({ type: "record-reviewed-game", id: reviewId(game) });
-    if (result && S.game === game) await maybeShowRatePrompt(result.count);
+    const result = await chrome.runtime.sendMessage({
+      type: "record-reviewed-game",
+      id: reviewId(game),
+      canShowPrompt: S.game === game && canShowRatePrompt(),
+    });
+    if (result?.milestone && S.game === game && canShowRatePrompt()) rateBar.hidden = false;
   } catch {
     /* storage unavailable: no prompt */
   }
 }
-async function maybeShowRatePrompt(count) {
-  const bar = $("#rateBar");
-  if (!bar || !bar.hidden) return;
-  const state = (await store.get("fgr:ratePrompt")) || "new";
-  const due = (state === "new" && count >= RATE_FIRST) || (state === "snoozed" && count >= RATE_AGAIN);
-  if (!due) return;
-  bar.hidden = false;
-  $("#rateYes").onclick = () => {
-    store.set("fgr:ratePrompt", "rated");
-    bar.hidden = true;
-    chrome.tabs.create({ url: RATE_URL });
-  };
-  $("#rateNo").onclick = () => {
-    store.set("fgr:ratePrompt", state === "new" ? "snoozed" : "never");
-    bar.hidden = true;
-  };
+function canShowRatePrompt() {
+  return reviewVisible && !document.hidden && !$("#reviewView").hidden && rateBar.hidden;
 }
+$("#rateYes").onclick = () => {
+  store.set("fgr:ratePrompt", "rated");
+  rateBar.hidden = true;
+  chrome.tabs.create({ url: RATE_URL });
+};
+$("#rateNo").onclick = () => { rateBar.hidden = true; };
+$("#rateNever").onclick = () => {
+  store.set("fgr:ratePrompt", "never");
+  rateBar.hidden = true;
+};
+document.addEventListener("visibilitychange", () => {
+  if (canShowRatePrompt()) noteReviewDone(S.game);
+});
 
 // ---------------------------------------------------------------- settings menu
 // "Review this game" prompt on chess.com after a game ends (on by default), and where
@@ -1801,6 +1850,7 @@ document.addEventListener("click", (e) => {
 // When shown over chess.com (in a frame), Esc closes the overlay.
 const EMBEDDED = window.top !== window;
 let reviewOpened = !EMBEDDED;
+let reviewVisible = !EMBEDDED;
 document.body.classList.toggle("embedded", EMBEDDED);
 const supportedParent = /^https:\/\/(www\.chess\.com|lichess\.org)$/;
 const framingOrigin = location.ancestorOrigins?.[0] || (document.referrer && new URL(document.referrer).origin);
@@ -1810,10 +1860,15 @@ function notifyParent(type) {
 }
 if (EMBEDDED) {
   window.addEventListener("message", (event) => {
-    if (event.source !== window.parent || !supportedParent.test(event.origin) || event.data?.type !== "fgr-review-opened") return;
-    parentOrigin = event.origin;
-    reviewOpened = true;
-    noteReviewDone(S.game);
+    if (event.source !== window.parent || !supportedParent.test(event.origin)) return;
+    if (event.data?.type === "fgr-review-opened") {
+      parentOrigin = event.origin;
+      reviewOpened = reviewVisible = true;
+      noteReviewDone(S.game);
+    } else if (event.data?.type === "fgr-review-closed") {
+      reviewVisible = false;
+      rateBar.hidden = true;
+    }
   });
 }
 function closeEmbedded() {

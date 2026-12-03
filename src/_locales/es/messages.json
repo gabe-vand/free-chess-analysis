@@ -205,6 +205,9 @@
   "notNow": {
     "message": "Ahora no"
   },
+  "rateNever": {
+    "message": "No volver a preguntar"
+  },
   "graphTitle": {
     "message": "Haz clic para ir a una jugada"
   },

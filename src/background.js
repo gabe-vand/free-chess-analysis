@@ -34,17 +34,34 @@ async function openReview(payload, tab, mode) {
   });
 }
 
-// Serialize writes from the review tabs and overlays so they share one count.
+const RATING_MILESTONES = [10, 65, 250];
+const LAST_RATING_MILESTONE = RATING_MILESTONES.at(-1);
+
+// Serialize writes from review tabs and overlays so only one can claim each milestone.
 let reviewCountQueue = Promise.resolve();
-async function recordReviewedGame(id) {
-  const stored = await chrome.storage.local.get(["fgr:reviewedKeys", "fgr:reviewsDone"]);
+async function recordReviewedGame(id, canShowPrompt) {
+  const stored = await chrome.storage.local.get([
+    "fgr:reviewedKeys", "fgr:reviewsDone", "fgr:ratePrompt", "fgr:ratePromptThrough",
+  ]);
   const keys = stored["fgr:reviewedKeys"] || [];
   let count = Math.max(stored["fgr:reviewsDone"] || 0, keys.length);
-  if (keys.includes(id)) return count;
-  keys.push(id);
-  count++;
-  await chrome.storage.local.set({ "fgr:reviewedKeys": keys.slice(-200), "fgr:reviewsDone": count });
-  return count;
+  const choice = stored["fgr:ratePrompt"];
+  // The count before this review is the upgrade baseline. Honor a deferral from the old schedule.
+  let through = stored["fgr:ratePromptThrough"] ?? Math.max(count, choice === "snoozed" ? RATING_MILESTONES[0] : 0);
+  const changes = {};
+  if (!keys.includes(id)) {
+    keys.push(id);
+    changes["fgr:reviewedKeys"] = keys.slice(-LAST_RATING_MILESTONE);
+    changes["fgr:reviewsDone"] = ++count;
+  }
+  let milestone = null;
+  if (canShowPrompt && choice !== "rated" && choice !== "never") {
+    milestone = RATING_MILESTONES.findLast((n) => n > through && n <= count) ?? null;
+    if (milestone) through = milestone;
+  }
+  if (through !== stored["fgr:ratePromptThrough"]) changes["fgr:ratePromptThrough"] = through;
+  if (Object.keys(changes).length) await chrome.storage.local.set(changes);
+  return { milestone };
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -59,9 +76,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === "record-reviewed-game" && typeof msg.id === "string"
       && sender.url?.startsWith(chrome.runtime.getURL("analysis/analysis.html"))) {
-    const recording = reviewCountQueue.then(() => recordReviewedGame(msg.id));
+    const recording = reviewCountQueue.then(() => recordReviewedGame(msg.id, msg.canShowPrompt === true));
     reviewCountQueue = recording.catch(() => {});
-    recording.then((count) => sendResponse({ count }), () => sendResponse(null));
+    recording.then(sendResponse, () => sendResponse(null));
     return true;
   }
 });

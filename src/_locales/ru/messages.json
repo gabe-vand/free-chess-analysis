@@ -205,6 +205,9 @@
   "notNow": {
     "message": "Не сейчас"
   },
+  "rateNever": {
+    "message": "Больше не спрашивать"
+  },
   "graphTitle": {
     "message": "Нажмите, чтобы перейти к ходу"
   },

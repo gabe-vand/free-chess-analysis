@@ -252,6 +252,10 @@
     } else {
       el.classList.add("fgr-hidden");
       el.setAttribute("aria-hidden", "true");
+      const iframe = el.querySelector("iframe");
+      if (iframe.hasAttribute("data-fgr-loaded")) {
+        iframe.contentWindow.postMessage({ type: "fgr-review-closed" }, EXT_ORIGIN);
+      }
       window.focus();
     }
   }

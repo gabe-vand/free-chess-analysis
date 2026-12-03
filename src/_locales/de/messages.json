@@ -205,6 +205,9 @@
   "notNow": {
     "message": "Nicht jetzt"
   },
+  "rateNever": {
+    "message": "Nicht mehr fragen"
+  },
   "graphTitle": {
     "message": "Klicken, um zu einem Zug zu springen"
   },
