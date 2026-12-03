@@ -2,7 +2,7 @@ import { Chess } from "../lib/chess.js";
 import { Board } from "./board.js";
 import { iconSvg, COLORS } from "./icons.js";
 import { createWorkerEngine } from "../core/engine.js";
-import { gameFromPgn, uciLineToSan } from "../core/game.js";
+import { gameFromPgn, uciLineToSan, START_FEN } from "../core/game.js";
 import { evaluateGame, classifyGame, summarize, makeBook, ANALYSIS_VERSION } from "../core/analyzer.js";
 import { LABELS, CLASSES, winProb, terminalEval, evalFromEngine, blendAccuracy } from "../core/classify.js";
 import { coachComment, describeMove } from "../core/coach.js";
@@ -890,6 +890,7 @@ async function startReview(game) {
   await getBook();
   const cacheKey = game.key ? `${game.key}:d${S.depth}` : null;
   const cached = cacheKey && (await cacheGet(cacheKey));
+  if (runId !== S.runId) return;
   if (cached && cached.evals.length === game.positions.length) {
     S.evals = cached.evals;
     finishAnalysis();
@@ -998,7 +999,7 @@ function showLoader(err) {
   const e = $("#loaderError");
   e.hidden = !err;
   e.textContent = err || "";
-  if (!S.game) board.render({ fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", interactive: false });
+  if (!S.game) board.render({ fen: START_FEN, interactive: false });
 }
 
 /**
@@ -1011,44 +1012,46 @@ function setSite(site) {
   applyTheme();
 }
 
-/** A Lichess game from its link; the side in the link (/black) is the fallback orientation. */
-async function loadLichess(ref) {
-  setSite("lichess");
-  if (ref.color === "black" && !S.orientHint) S.orientHint = "b";
-  return fetchLichessGame(ref); // re-checks with Lichess that the game is over
-}
-
-async function loadFromPayload(payload) {
-  if (payload.pgn) return gameFromPgn(payload.pgn);
-  const li = payload.url ? parseLichessUrl(payload.url) : null;
-  if (li) return loadLichess(li);
-  const ref = payload.url ? parseGameUrl(payload.url) : null;
-  if (ref) return fetchGame(ref, { players: [payload.me, ...(payload.players || []), S.me] });
-  throw new Error(t("errNoGame"));
-}
-
-async function loadText(text) {
+let loadRun = 0;
+/** Loads links from Free Review and Load game through the same finished-game checks. */
+async function loadText(text, { url, players = [], flipped = false, confirmedFinished = false } = {}) {
   text = text.trim();
   if (!text) return;
+  const run = ++loadRun;
+  const status = $("#loaderStatus");
   $("#loaderError").hidden = true;
+  status.hidden = false;
   try {
     let game;
+    let site = S.site;
+    let orientHint = flipped ? "b" : null;
     if (/^(https?:\/\/)?([\w-]+\.)?lichess\.org\//i.test(text)) {
       const ref = parseLichessUrl(/^https?:/i.test(text) ? text : "https://" + text);
       if (!ref) throw new Error(t("errNotLichess"));
-      game = await loadLichess(ref);
-    } else if (/^https?:\/\//.test(text)) {
+      game = await fetchLichessGame(ref);
+      site = "lichess";
+      if (ref.color === "black") orientHint = "b";
+    } else if (url || /^https?:\/\//.test(text)) {
       const ref = parseGameUrl(text);
-      if (!ref) throw new Error(t("errNotLink"));
-      setSite("chesscom");
-      game = await fetchGame(ref, { players: [S.me] });
+      if (!ref) throw new Error(t(url ? "errNoGame" : "errNotLink"));
+      game = await fetchGame(ref, { players: [S.me, ...players], confirmedFinished });
+      site = "chesscom";
     } else {
       game = gameFromPgn(text);
-      if (!game.plies.length) throw new Error(t("errNoMoves"));
     }
-    startReview(game);
+    if (run !== loadRun) return;
+    if (!game.plies.length) throw new Error(t("errNoMoves"));
+    status.hidden = true;
+    setSite(site);
+    S.orientHint = orientHint;
+    S.searched = null;
+    await startReview(game);
   } catch (e) {
+    if (run !== loadRun) return;
+    status.hidden = true;
+    if (url && !$("#pasteBox").value) $("#pasteBox").value = url;
     showLoader(e.message || String(e));
+    return false;
   }
 }
 
@@ -1098,6 +1101,8 @@ async function findUserGames() {
         } catch (e) {
           return showLoader(e.message || String(e));
         }
+        ++loadRun;
+        $("#loaderStatus").hidden = true;
         setSite(item.site === "lichess" ? "lichess" : "chesscom");
         // The searched player goes at the bottom.
         S.orientHint = games[+b.dataset.i].black.username.toLowerCase() === name.toLowerCase() ? "b" : "w";
@@ -1721,11 +1726,14 @@ document.addEventListener("click", (e) => {
 // When shown over chess.com (in a frame), Esc closes the overlay.
 const EMBEDDED = window.top !== window;
 document.body.classList.toggle("embedded", EMBEDDED);
-function closeEmbedded() {
+function notifyParent(type) {
   // The page we're framed in: chess.com or Lichess (only those two may receive the message).
-  const parent = (location.ancestorOrigins && location.ancestorOrigins[0]) || "";
+  const parent = location.ancestorOrigins?.[0] || (document.referrer && new URL(document.referrer).origin);
   const origin = /^https:\/\/(www\.chess\.com|lichess\.org)$/.test(parent) ? parent : "https://www.chess.com";
-  window.parent.postMessage({ type: "fgr-close" }, origin);
+  window.parent.postMessage({ type }, origin);
+}
+function closeEmbedded() {
+  notifyParent("fgr-close");
 }
 
 async function boot() {
@@ -1752,18 +1760,10 @@ async function boot() {
   S.me = (!fromLichess && payload && payload.me) || (await store.get("fgr:me")) || null;
   S.meLichess = (fromLichess && payload.me) || (await store.get("fgr:meLichess")) || null;
   if (fromLichess) setSite("lichess");
-  S.orientHint = payload && payload.flipped ? "b" : null;
-  if (!payload || (!payload.url && !payload.pgn)) {
-    showLoader();
-    return;
-  }
-  board.render({ fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" });
-  try {
-    const game = await loadFromPayload(payload);
-    startReview(game);
-  } catch (e) {
-    showLoader(e.message || String(e));
-  }
+  showLoader();
+  if (!payload || (!payload.url && !payload.pgn)) return;
+  const loaded = await loadText(payload.pgn || payload.url, payload);
+  if (loaded === false && payload.confirmedFinished && EMBEDDED) notifyParent("fgr-load-failed");
 }
 
 boot();

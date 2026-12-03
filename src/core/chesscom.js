@@ -42,16 +42,28 @@ export class FairPlayError extends Error {}
  * First the game data chess.com's own game page uses; if that fails (changed, blocked, down),
  * the game is looked up in the players' monthly archives on chess.com's public API instead.
  * `players`: usernames to try for that (the logged-in user and the two players on the page).
+ * `confirmedFinished`: retry briefly when review was opened from a page with a verified result.
  */
-export async function fetchGame(ref, { players = [] } = {}) {
-  try {
-    return await fetchGameFromCallback(ref);
-  } catch (e) {
-    if (e instanceof FairPlayError || /Variant/.test(e.message)) throw e;
-    const fromApi = await fetchGameFromArchives(ref, players).catch(() => null);
-    if (fromApi) return fromApi;
-    throw e;
+export async function fetchGame(ref, { players = [], confirmedFinished = false } = {}) {
+  let emptyGame;
+  let lastError;
+  // Right after a result appears, the callback can briefly have no moves yet.
+  for (const delay of confirmedFinished ? [0, 300, 1000] : [0]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      const game = await fetchGameFromCallback(ref);
+      if (game.plies.length || !confirmedFinished) return game;
+      emptyGame = game;
+      lastError = null;
+    } catch (e) {
+      if (/Variant/.test(e.message)) throw e;
+      lastError = e;
+    }
   }
+  if (lastError instanceof FairPlayError) throw lastError;
+  const fromApi = await fetchGameFromArchives(ref, players).catch(() => null);
+  if (fromApi || emptyGame) return fromApi || emptyGame;
+  throw lastError;
 }
 
 /**
@@ -83,22 +95,23 @@ async function fetchGameFromCallback(ref) {
   let lastErr = "Game not found";
   for (const t of types) {
     try {
-      const res = await fetch(`https://www.chess.com/callback/${t}/game/${ref.id}`, { credentials: "include" });
+      const res = await fetch(`https://www.chess.com/callback/${t}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
       if (!res.ok) {
         lastErr = `chess.com returned ${res.status}`;
         continue;
       }
       const json = await res.json();
       const g = json.game;
-      if (!g || g.moveList == null) continue;
+      if (!g) continue;
+      // Fair play: never analyse a game that is still being played.
+      if (g.isFinished !== true) {
+        throw new FairPlayError("This game is still in progress. Come back for a review once it's over.");
+      }
+      if (typeof g.moveList !== "string") continue;
       const headers = { ...(g.pgnHeaders || {}) };
       const variant = (g.typeName || "").toLowerCase();
       if (variant && !/standard|chess$/.test(variant) && variant !== "chess") {
         throw new Error(`Variant games (${g.typeName}) aren't supported.`);
-      }
-      // Fair play: never analyse a game that is still being played.
-      if (g.isFinished !== true) {
-        throw new FairPlayError("This game is still in progress. Come back for a review once it's over.");
       }
       const moves = decodeTCN(g.moveList);
       // Key and link by the game's number even when it was opened by UUID, so both share a cache.

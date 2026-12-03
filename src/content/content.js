@@ -133,10 +133,17 @@
   // ---------------------------------------------------------------- UI
   async function openReview(forceMode) {
     if (!alive()) return shutDown(); // the extension was reloaded: this copy can't open anything
+    const ref = gameRef();
+    if (!isFinishedHere(ref)) return;
     removePopup();
     const payload = reviewPayload();
     const mode = forceMode || (await openMode());
-    if (mode === "overlay") return showOverlay(payload);
+    if (!isFinishedHere(ref)) return;
+    if (mode === "overlay") {
+      const wrap = await ensureOverlay(ref, payload);
+      if (wrap && wrap.isConnected && isFinishedHere(ref)) revealOverlay(wrap);
+      return;
+    }
     chrome.runtime.sendMessage({ type: "open-review", payload, mode });
   }
   // "overlay" or "newtab" (anything else, such as the old "sametab", means the default: overlay).
@@ -159,7 +166,7 @@
     if (me) chrome.storage.local.set({ [SITE ? SITE.meKey : "fgr:me"]: me });
     const board = document.querySelector("wc-chess-board, chess-board");
     const flipped = SITE ? SITE.boardFlipped() : !!(board && board.classList.contains("flipped"));
-    return { url: location.href, me, players: pagePlayers(), flipped };
+    return { url: location.href, me, players: pagePlayers(), flipped, confirmedFinished: true };
   }
 
   // ---- review overlay: the extension's review page in a frame over chess.com
@@ -168,20 +175,31 @@
   // Closing hides it, so reopening is instant; leaving the game page removes it.
   let savedOverflow = null;
   let overlayFor = null; // game id the overlay belongs to
-  async function showOverlay(payload) {
+  let pendingOverlay = null;
+  function ensureOverlay(ref, payload) {
     const existing = document.getElementById(OVERLAY_ID);
-    if (existing && overlayFor === (gameRef() || {}).id) return revealOverlay(existing);
-    if (existing) existing.remove();
-    const wrap = await buildOverlay(payload);
-    if (wrap) revealOverlay(wrap);
+    if (existing && overlayFor === ref.id) return existing;
+    if (existing) closeOverlay(true);
+    if (pendingOverlay?.id === ref.id) return pendingOverlay.promise;
+
+    // A click can arrive while the background is creating the hidden overlay. Both callers
+    // get the same frame so the click can reveal it as soon as it's ready.
+    const pending = { id: ref.id };
+    pendingOverlay = pending;
+    pending.promise = chrome.runtime.sendMessage({ type: "prepare-review", payload })
+      .then(({ key }) => {
+        if (pendingOverlay !== pending || !isFinishedHere(ref)) return null;
+        return buildOverlay(ref.id, key);
+      })
+      .finally(() => {
+        if (pendingOverlay === pending) pendingOverlay = null;
+      });
+    return pending.promise;
   }
-  async function preloadOverlay() {
-    const ref = gameRef();
-    if (!ref || document.getElementById(OVERLAY_ID)) return;
+  async function preloadOverlay(ref) {
     if ((await openMode()) !== "overlay") return;
     if ((await chrome.storage.local.get("fgr:preAnalyse"))["fgr:preAnalyse"] === false) return;
-    const wrap = await buildOverlay(reviewPayload());
-    if (wrap && (gameRef() || {}).id !== ref.id) closeOverlay(true); // navigated away meanwhile
+    if (isFinishedHere(ref)) await ensureOverlay(ref, reviewPayload());
   }
   function revealOverlay(wrap) {
     if (!wrap.classList.contains("fgr-hidden")) return;
@@ -192,11 +210,8 @@
     wrap.querySelector("iframe").focus();
   }
   /** Creates the overlay, hidden. */
-  async function buildOverlay(payload) {
-    const ref = gameRef();
-    const { key } = await chrome.runtime.sendMessage({ type: "prepare-review", payload });
-    if (document.getElementById(OVERLAY_ID)) return null; // another call got there first
-    overlayFor = ref && ref.id;
+  function buildOverlay(id, key) {
+    overlayFor = id;
     const wrap = document.createElement("div");
     wrap.id = OVERLAY_ID;
     wrap.className = "fgr-hidden";
@@ -233,9 +248,13 @@
       window.focus();
     }
   }
-  // The review page asks to close itself (its Esc key / close button).
+  // A failed preload should get a fresh attempt when the user opens it.
   window.addEventListener("message", (e) => {
-    if (e.origin === EXT_ORIGIN && e.data && e.data.type === "fgr-close") closeOverlay();
+    if (e.origin !== EXT_ORIGIN || !e.data) return;
+    const iframe = document.querySelector(`#${OVERLAY_ID} iframe`);
+    if (!iframe || e.source !== iframe.contentWindow) return;
+    if (e.data.type === "fgr-close") closeOverlay();
+    if (e.data.type === "fgr-load-failed" && !overlayOpen()) closeOverlay(true);
   });
   document.addEventListener(
     "keydown",
@@ -553,7 +572,13 @@
   let retries = 0; // "not finished yet" answers for the current game
   let checking = false;
   let finishedHere = false; // the current game is confirmed finished
+  function isFinishedHere(ref) {
+    if (!ref || !finishedHere || ref.id !== lastGame) return false;
+    const current = gameRef();
+    return !!current && current.id === ref.id && current.type === ref.type;
+  }
   function clearUi() {
+    pendingOverlay = null;
     removeEl(BTN_ID);
     removePopup();
     removeNativeButtons();
@@ -621,7 +646,9 @@
       finishedHere = true;
       syncButtons();
       // Only games that ended while (or just before) the user was here get a head start.
-      if (seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS)) preloadOverlay();
+      if (seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS)) {
+        preloadOverlay(ref).catch(() => {}); // the button can still open the review
+      }
       await maybePrompt(ref, status);
     } finally {
       checking = false;
