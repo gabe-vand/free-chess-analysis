@@ -153,43 +153,48 @@
     "message": "Voltar à análise"
   },
   "loaderTitle": {
-    "message": "Analise de graça qualquer partida do chess.com ou do Lichess"
+    "message": "Carregar uma partida"
   },
   "loaderSub": {
-    "message": "O Stockfish 19 roda aqui mesmo no seu navegador. Nada é enviado."
+    "message": "Analise uma partida concluída no chess.com ou no Lichess."
+  },
+  "loaderMethod": {
+    "message": "Origem da partida"
+  },
+  "loaderPaste": {
+    "message": "Link ou PGN"
+  },
+  "loaderPlayer": {
+    "message": "Buscar jogador"
   },
   "sampleTry": {
     "message": "Experimente uma partida famosa"
   },
   "sampleDesc": {
-    "message": "· Partida da Ópera de Morphy, Paris 1858"
+    "message": "Partida da Ópera de Morphy, Paris 1858"
   },
   "pasteLabel": {
-    "message": "Link de uma partida do chess.com ou do Lichess, ou PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— ou cole um PGN —"
+    "message": "Link da partida ou PGN"
   },
   "analyze": {
     "message": "Analisar"
   },
-  "or": {
-    "message": "ou"
-  },
-  "pickLabel": {
-    "message": "Escolha entre as partidas recentes de um jogador"
-  },
   "siteSearch": {
-    "message": "Site onde buscar"
+    "message": "Site"
   },
-  "userChesscom": {
-    "message": "usuário do chess.com"
-  },
-  "userLichess": {
-    "message": "usuário do Lichess"
+  "usernameLabel": {
+    "message": "Nome de usuário"
   },
   "findGames": {
     "message": "Buscar partidas"
+  },
+  "recentGamesFor": {
+    "message": "Partidas recentes de $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Está gostando do Free Chess Review? Uma avaliação ajuda outros jogadores a encontrá-lo."
@@ -307,6 +312,12 @@
   },
   "accuracy": {
     "message": "Precisão"
+  },
+  "materialAdvantage": {
+    "message": "Vantagem material"
+  },
+  "materialImbalance": {
+    "message": "Desequilíbrio material"
   },
   "cls_brilliant": {
     "message": "Brilhante"
@@ -607,6 +618,9 @@
   },
   "loading": {
     "message": "Carregando…"
+  },
+  "loadingGame": {
+    "message": "Carregando partida…"
   },
   "noRecent": {
     "message": "Nenhuma partida padrão recente encontrada."

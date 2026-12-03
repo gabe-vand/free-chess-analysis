@@ -162,43 +162,48 @@
     "message": "Back to the review"
   },
   "loaderTitle": {
-    "message": "Review any chess.com or Lichess game for free"
+    "message": "Load a game"
   },
   "loaderSub": {
-    "message": "Stockfish 19 runs right here in your browser. Nothing is uploaded."
+    "message": "Review a finished game from chess.com or Lichess."
+  },
+  "loaderMethod": {
+    "message": "Game source"
+  },
+  "loaderPaste": {
+    "message": "Link or PGN"
+  },
+  "loaderPlayer": {
+    "message": "Player search"
   },
   "sampleTry": {
     "message": "Try a famous game"
   },
   "sampleDesc": {
-    "message": "· Morphy's Opera Game, Paris 1858"
+    "message": "Morphy's Opera Game, Paris 1858"
   },
   "pasteLabel": {
-    "message": "chess.com or Lichess game link, or PGN"
-  },
-  "pastePlaceholder": {
-    "message": "https://www.chess.com/game/live/123456789\nhttps://lichess.org/abcd1234\n— or paste a PGN —"
+    "message": "Game link or PGN"
   },
   "analyze": {
     "message": "Analyze"
   },
-  "or": {
-    "message": "or"
-  },
-  "pickLabel": {
-    "message": "Pick from a player's recent games"
-  },
   "siteSearch": {
-    "message": "Site to search"
+    "message": "Site"
   },
-  "userChesscom": {
-    "message": "chess.com username"
-  },
-  "userLichess": {
-    "message": "Lichess username"
+  "usernameLabel": {
+    "message": "Username"
   },
   "findGames": {
     "message": "Find games"
+  },
+  "recentGamesFor": {
+    "message": "Recent games for $PLAYER$",
+    "placeholders": {
+      "player": {
+        "content": "$1"
+      }
+    }
   },
   "rateText": {
     "message": "Enjoying Free Chess Review? A rating helps other players find it."
@@ -317,6 +322,12 @@
   },
   "accuracy": {
     "message": "Accuracy"
+  },
+  "materialAdvantage": {
+    "message": "Material advantage"
+  },
+  "materialImbalance": {
+    "message": "Material imbalance"
   },
   "cls_brilliant": {
     "message": "Brilliant"
@@ -623,6 +634,9 @@
   },
   "loading": {
     "message": "Loading…"
+  },
+  "loadingGame": {
+    "message": "Loading game…"
   },
   "noRecent": {
     "message": "No recent standard games found."

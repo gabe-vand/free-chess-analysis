@@ -1,4 +1,5 @@
 import { Chess } from "../lib/chess.js";
+import { PIECE_VALUES as VALUE } from "./game.js";
 
 /*
  * Move classification modelled on chess.com's published "expected points" system:
@@ -38,7 +39,6 @@ export const LABELS = {
   miss: "Miss", blunder: "Blunder", forced: "Forced",
 };
 
-const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 export const THRESHOLDS = { excellent: 0.02, good: 0.05, inaccuracy: 0.1, mistake: 0.2 };
 

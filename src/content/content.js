@@ -39,7 +39,7 @@
   const BTN_ID = "fgr-review-btn";
   const POP_ID = "fgr-review-pop";
   const OVERLAY_ID = "fgr-review-overlay";
-  const EXT_ORIGIN = new URL(chrome.runtime.getURL("")).origin;
+  const EXT_ORIGIN = chrome.runtime.getURL("").replace(/\/$/, "");
   // Once the page shows a result, chess.com's game data can still say "not finished" for a moment
   // (its server catches up a little after the page, especially on time-outs): re-check quickly at
   // every second or so for half a minute, then back off.
@@ -207,7 +207,13 @@
     wrap.removeAttribute("aria-hidden");
     savedOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    wrap.querySelector("iframe").focus();
+    focusReviewFrame(wrap.querySelector("iframe"));
+  }
+  function focusReviewFrame(iframe) {
+    iframe.focus();
+    if (iframe.hasAttribute("data-fgr-loaded")) {
+      iframe.contentWindow.postMessage({ type: "fgr-review-opened" }, EXT_ORIGIN);
+    }
   }
   /** Creates the overlay, hidden. */
   function buildOverlay(id, key) {
@@ -223,7 +229,8 @@
     const iframe = wrap.querySelector("iframe");
     iframe.src = chrome.runtime.getURL("analysis/analysis.html") + "#" + key;
     iframe.addEventListener("load", () => {
-      if (!wrap.classList.contains("fgr-hidden")) iframe.focus();
+      iframe.setAttribute("data-fgr-loaded", "");
+      if (!wrap.classList.contains("fgr-hidden")) focusReviewFrame(iframe);
     });
     wrap.querySelector(".fgr-ov-close").addEventListener("click", () => closeOverlay());
     wrap.addEventListener("mousedown", (e) => { if (e.target === wrap) closeOverlay(); }); // click the backdrop
