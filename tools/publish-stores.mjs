@@ -232,22 +232,27 @@ async function both(operations) {
   return results.map(result => result.value);
 }
 
-export async function publishStores(mode, version, env = process.env) {
+const STORES = { both: ['Chrome', 'Firefox'], chrome: ['Chrome'], firefox: ['Firefox'] };
+
+/** stores: 'both' (default), 'chrome' or 'firefox'. A store left out is not contacted at all. */
+export async function publishStores(mode, version, env = process.env, stores = 'both') {
   if (!['verify', 'submit'].includes(mode)) throw new Error('Expected verify or submit');
+  if (!STORES[stores]) throw new Error('Expected stores both, chrome or firefox');
   versionParts(version);
   const submitting = mode === 'submit';
-  const clients = [chromeClient(env), Promise.resolve().then(() => firefoxClient(env))];
-  const stores = await both(clients.map(async client => {
+  const names = STORES[stores];
+  const clients = names.map(name => Promise.resolve().then(() => (name === 'Chrome' ? chromeClient(env) : firefoxClient(env))));
+  const selected = await both(clients.map(async client => {
     const store = await client;
     return { store, accepted: await store.inspect(version, submitting) };
   }));
   if (!submitting) return;
 
-  // Validate both uploaded packages before asking either store to start review.
-  const uploads = await both(stores.map(({ store, accepted }) => accepted ? undefined : store.stage(version)));
-  await both(stores.map(({ store, accepted }, index) => {
+  // Validate every uploaded package before asking any store to start review.
+  const uploads = await both(selected.map(({ store, accepted }) => accepted ? undefined : store.stage(version)));
+  await both(selected.map(({ store, accepted }, index) => {
     if (accepted) {
-      console.log(`${index === 0 ? 'Chrome' : 'Firefox'} already accepted ${version}`);
+      console.log(`${names[index]} already accepted ${version}`);
       return;
     }
     return store.submit(version, uploads[index]);
@@ -256,7 +261,7 @@ export async function publishStores(mode, version, env = process.env) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    await publishStores(process.argv[2], process.argv[3]);
+    await publishStores(process.argv[2], process.argv[3], process.env, process.argv[4] || 'both');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
