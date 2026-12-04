@@ -5,3 +5,6 @@ tools/elo/*.log
 tools/book/data/
 store/promo/*.html
 __pycache__/
+
+# Local Chrome Web Store credentials
+.chrome-web-store.env

@@ -1617,7 +1617,13 @@ $("#board").addEventListener(
 );
 
 // ---------------------------------------------------------------- board theme
-const THEME_PREFIX = "https://images.chesscomfiles.com/chess-themes/";
+const CHESSCOM_ASSET = /^https:\/\/(?:images\.chesscomfiles\.com\/chess-themes|assets-themes\.chess\.com\/image)\/[\w./%-]+$/;
+// A review follows the tab it came from. Other open chess.com tabs may update the
+// saved fallback, but must never replace this review's appearance.
+let sourceAppearance = null;
+async function savedTheme(site, key) {
+  return sourceAppearance?.site === site ? sourceAppearance.value : (await store.get(key)) || {};
+}
 
 const boardColorCache = new Map(); // board image URL -> Promise<{light, dark} | {} | null>
 
@@ -1682,29 +1688,33 @@ async function applyTheme() {
   const run = ++themeRun;
   const mode = (await store.get("fgr:themeMode")) || "chesscom";
   const sel = $("#themeSel");
+  if (run !== themeRun) return;
   sel.value = mode;
   if (S.site === "lichess") {
     // A Lichess game: the user's Lichess board and pieces (no page background).
-    const lt = (await store.get("fgr:themeLichess")) || {};
+    const lt = await savedTheme("lichess", "fgr:themeLichess");
     const theme = mode === "chesscom" ? await lichessTheme(lt) : null;
     if (run !== themeRun) return;
     sel.options[0].textContent = themeText(lt.boardUrl || lt.pieces ? "lookLichess" : "lookLichessVisit");
     applyBackground(null);
     return board.setTheme(theme);
   }
-  const t = (await store.get("fgr:theme")) || {};
+  const t = await savedTheme("chesscom", "fgr:theme");
   if (run !== themeRun) return;
-  const has = !!(t.boardUrl || t.pieceTemplate || t.background);
+  const has = !!(t.boardUrl || t.pieces || t.pieceTemplate || t.background);
   sel.options[0].textContent = themeText(has ? "lookChesscom" : "lookChesscomVisit");
   applyBackground(mode === "chesscom" ? t.background : null);
   if (mode !== "chesscom" || !has) return board.setTheme(null);
   const theme = {};
-  if (t.pieceTemplate && t.pieceTemplate.startsWith(THEME_PREFIX)) {
+  const keys = ["w", "b"].flatMap((c) => ["p", "n", "b", "r", "q", "k"].map((r) => c + r));
+  if (t.pieces && keys.every((k) => CHESSCOM_ASSET.test(t.pieces[k] || ""))) {
+    theme.pieceUrl = (color, type) => t.pieces[color + type];
+  } else if (t.pieceTemplate && CHESSCOM_ASSET.test(t.pieceTemplate.replace("{p}", "wp"))) {
     theme.pieceUrl = (color, type) => t.pieceTemplate.replace("{p}", color + type);
   }
-  if (t.boardUrl && t.boardUrl.startsWith(THEME_PREFIX)) {
+  if (t.boardUrl && CHESSCOM_ASSET.test(t.boardUrl)) {
     // The colours only tint the coordinate labels; keep the board image even if sampling fails.
-    const colors = await sampleBoardColors(t.boardUrl);
+    const colors = cssColorOk(t.light) && cssColorOk(t.dark) ? { light: t.light, dark: t.dark } : await sampleBoardColors(t.boardUrl);
     Object.assign(theme, { boardImage: t.boardUrl }, colors || {});
   }
   if (run !== themeRun) return; // a newer call (e.g. the game turned out to be from Lichess) won
@@ -1715,8 +1725,8 @@ async function applyTheme() {
 function applyBackground(bg) {
   const st = document.body.style;
   const ok = (v, re) => (typeof v === "string" && re.test(v) ? v : null);
-  const image = bg && typeof bg.image === "string" && bg.image.startsWith(THEME_PREFIX + "backgrounds/") ? bg.image : null;
-  const color = bg && ok(bg.color, /^rgba?\([\d.,\s]+\)$/);
+  const image = bg && typeof bg.image === "string" && CHESSCOM_ASSET.test(bg.image) ? bg.image : null;
+  const color = bg && ok(bg.color, /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\))$/i);
   document.body.classList.toggle("has-bg", !!(image || color));
   st.setProperty("--user-bg-color", color || "");
   st.setProperty("--user-bg-image", image ? `url("${image}")` : "none");
@@ -1863,6 +1873,10 @@ if (EMBEDDED) {
     if (event.source !== window.parent || !supportedParent.test(event.origin)) return;
     if (event.data?.type === "fgr-review-opened") {
       parentOrigin = event.origin;
+      if (event.data.appearance) {
+        sourceAppearance = event.data.appearance;
+        applyTheme();
+      }
       reviewOpened = reviewVisible = true;
       noteReviewDone(S.game);
     } else if (event.data?.type === "fgr-review-closed") {
@@ -1876,7 +1890,6 @@ function closeEmbedded() {
 }
 
 async function boot() {
-  applyTheme();
   S.depth = (await store.get("fgr:depth")) || 16;
   $("#depth").value = String(S.depth);
   const params = new URLSearchParams(location.search);
@@ -1894,6 +1907,8 @@ async function boot() {
   }
   if (!payload && params.get("pgn")) payload = { pgn: params.get("pgn") };
   if (!payload && params.get("url")) payload = { url: params.get("url") };
+  sourceAppearance ||= payload?.appearance || null;
+  applyTheme();
   // The user's own username on each site (the payload's is for the site the game is from).
   const fromLichess = !!(payload && payload.url && parseLichessUrl(payload.url));
   S.me = (!fromLichess && payload && payload.me) || (await store.get("fgr:me")) || null;

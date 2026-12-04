@@ -119,7 +119,7 @@
     return /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\))$/i.test(v) ? v : null;
   };
   let lastTheme = "";
-  function captureTheme() {
+  async function captureTheme() {
     const cg = $(".is2d cg-board");
     if (!cg) return;
     const theme = {
@@ -145,9 +145,11 @@
     if (Object.keys(pieces).length === 12) theme.pieces = pieces;
     if (!theme.boardUrl && !theme.pieces) return;
     const json = JSON.stringify(theme);
-    if (json === lastTheme) return;
-    lastTheme = json;
-    chrome.storage.local.set({ "fgr:themeLichess": theme });
+    if (json !== lastTheme) {
+      await chrome.storage.local.set({ "fgr:themeLichess": theme });
+      lastTheme = json;
+    }
+    return theme;
   }
 
   window.__fgrLichessSite = {

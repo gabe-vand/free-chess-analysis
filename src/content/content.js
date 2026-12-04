@@ -136,7 +136,7 @@
     const ref = gameRef();
     if (!isFinishedHere(ref)) return;
     removePopup();
-    const payload = reviewPayload();
+    const payload = { ...reviewPayload(), appearance: await captureAppearance() };
     const mode = forceMode || (await openMode());
     if (!isFinishedHere(ref)) return;
     if (mode === "overlay") {
@@ -199,7 +199,8 @@
   async function preloadOverlay(ref) {
     if ((await openMode()) !== "overlay") return;
     if ((await chrome.storage.local.get("fgr:preAnalyse"))["fgr:preAnalyse"] === false) return;
-    if (isFinishedHere(ref)) await ensureOverlay(ref, reviewPayload());
+    const appearance = await captureAppearance();
+    if (isFinishedHere(ref)) await ensureOverlay(ref, { ...reviewPayload(), appearance });
   }
   function revealOverlay(wrap) {
     if (!wrap.classList.contains("fgr-hidden")) return;
@@ -209,10 +210,12 @@
     document.documentElement.style.overflow = "hidden";
     focusReviewFrame(wrap.querySelector("iframe"));
   }
-  function focusReviewFrame(iframe) {
+  async function focusReviewFrame(iframe) {
     iframe.focus();
+    const appearance = await captureAppearance();
+    if (!iframe.isConnected || !overlayOpen()) return;
     if (iframe.hasAttribute("data-fgr-loaded")) {
-      iframe.contentWindow.postMessage({ type: "fgr-review-opened" }, EXT_ORIGIN);
+      iframe.contentWindow.postMessage({ type: "fgr-review-opened", appearance }, EXT_ORIGIN);
     }
   }
   /** Creates the overlay, hidden. */
@@ -677,57 +680,63 @@
   });
 
   // ---------------------------------------------------------------- theme detection
-  // chess.com draws the board with WebGL, so instead of reading CSS we watch which theme
-  // images the page downloads.
-  const THEME_RE = /^https:\/\/images\.chesscomfiles\.com\/chess-themes\/(boards|pieces)\/([\w-]+)\//;
-  const found = {};
-  let saveTimer = null;
-  function noteResource(url) {
-    url = url.split("?")[0];
-    const m = THEME_RE.exec(url);
-    if (!m) return;
-    if (m[1] === "boards") {
-      found.board = m[2];
-      found.boardUrl = url;
-    } else {
-      const t = url.replace(/\/[wb][prnbqk]\.(png|webp|svg)$/, "/{p}.$1");
-      if (t === url) return;
-      found.pieces = m[2];
-      found.pieceTemplate = t;
+  // Read the selected theme from the same computed CSS variables the WebGL board uses.
+  // Resource timing is not a preference: previews, preloads and cached downloads can all
+  // arrive out of order, and newer themes use assets-themes.chess.com instead of the old CDN.
+  const THEME_ASSET = /^https:\/\/(?:images\.chesscomfiles\.com\/chess-themes|assets-themes\.chess\.com\/image)\/[\w./%-]+$/;
+  const cssThemeUrl = (value) => {
+    const m = /^url\(\s*["']?([^"')]+)["']?\s*\)$/.exec((value || "").trim());
+    return m && THEME_ASSET.test(m[1]) ? m[1] : null;
+  };
+  const cssThemeColor = (value) => {
+    value = (value || "").trim();
+    return /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\))$/i.test(value) ? value : null;
+  };
+  let themeQueue = Promise.resolve();
+  let savedThemeJson = "";
+  async function captureTheme() {
+    if (SITE) return SITE.captureTheme();
+    const el = document.querySelector("#board-single, wc-chess-board, chess-board");
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    const boardUrl = cssThemeUrl(cs.getPropertyValue("--theme-board-style-image"));
+    const pieces = {};
+    for (const c of ["w", "b"]) {
+      for (const t of ["p", "n", "b", "r", "q", "k"]) {
+        const url = cssThemeUrl(cs.getPropertyValue(`--theme-piece-set-${c}${t}`));
+        if (url) pieces[c + t] = url;
+      }
     }
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveTheme, 500);
+    // Never combine a partially loaded selection with pieces/boards from an older theme.
+    if (!boardUrl || Object.keys(pieces).length !== 12) return null;
+    const body = getComputedStyle(document.body);
+    const theme = {
+      boardUrl, pieces,
+      light: cssThemeColor(cs.getPropertyValue("--theme-board-style-coordinate-color-light")),
+      dark: cssThemeColor(cs.getPropertyValue("--theme-board-style-coordinate-color-dark")),
+      // A plain background explicitly clears a previously selected background image.
+      background: {
+        image: cssThemeUrl(body.backgroundImage),
+        color: cssThemeColor(body.backgroundColor),
+        size: body.backgroundSize, repeat: body.backgroundRepeat, position: body.backgroundPosition,
+      },
+    };
+    // Serialize this tab's writes; replace whole snapshots instead of racing read/merge/write.
+    const saving = themeQueue.catch(() => {}).then(async () => {
+      if (!alive()) return;
+      const json = JSON.stringify(theme);
+      if (json === savedThemeJson) return;
+      const prev = (await chrome.storage.local.get("fgr:theme"))["fgr:theme"];
+      if (json !== JSON.stringify(prev)) await chrome.storage.local.set({ "fgr:theme": theme });
+      savedThemeJson = json;
+    });
+    themeQueue = saving;
+    await saving;
+    return theme;
   }
-  // chess.com paints the user's chosen page background on <body class="theme-background">.
-  const BG_PREFIX = "https://images.chesscomfiles.com/chess-themes/backgrounds/";
-  function captureBackground() {
-    if (!document.body || !document.body.classList.contains("theme-background")) return;
-    const cs = getComputedStyle(document.body);
-    const m = /url\("?([^")]+)"?\)/.exec(cs.backgroundImage);
-    const url = m ? m[1].split("?")[0] : null;
-    const image = url && url.startsWith(BG_PREFIX) ? url : null;
-    const color = /^rgba?\([\d.,\s]+\)$/.test(cs.backgroundColor) ? cs.backgroundColor : null;
-    if (!image && !color) return;
-    const bg = { image, color, size: cs.backgroundSize, repeat: cs.backgroundRepeat, position: cs.backgroundPosition };
-    const dark = document.documentElement.classList.contains("dark-mode");
-    if (JSON.stringify(bg) === JSON.stringify(found.background) && dark === found.dark) return;
-    found.background = bg;
-    found.dark = dark;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveTheme, 500);
-  }
-  async function saveTheme() {
-    if (!alive()) return;
-    const prev = (await chrome.storage.local.get("fgr:theme"))["fgr:theme"] || {};
-    const next = { ...prev, ...found };
-    if (JSON.stringify(next) !== JSON.stringify(prev)) chrome.storage.local.set({ "fgr:theme": next });
-  }
-  let resourceObserver = null;
-  try {
-    resourceObserver = new PerformanceObserver((list) => list.getEntries().forEach((e) => noteResource(e.name)));
-    resourceObserver.observe({ type: "resource", buffered: true });
-  } catch {
-    /* PerformanceObserver unavailable */
+  async function captureAppearance() {
+    const value = await captureTheme();
+    return value ? { site: SITE ? "lichess" : "chesscom", value } : null;
   }
 
   // ---------------------------------------------------------------- lifetime
@@ -747,8 +756,6 @@
   function shutDown() {
     timers.forEach(clearInterval);
     if (observer) observer.disconnect();
-    clearTimeout(saveTimer);
-    if (resourceObserver) resourceObserver.disconnect();
     removeEl(BTN_ID);
     removePopup();
     removeNativeButtons();
@@ -786,6 +793,5 @@
     }, 100);
   });
   if (observer) observer.observe(document.documentElement, { childList: true, subtree: true });
-  if (SITE) every(5000, SITE.captureTheme); // the user's Lichess board and pieces
-  else every(5000, captureBackground);
+  every(1000, captureTheme); // also catches stylesheet loads, cached assets and SPA theme changes
 })();
