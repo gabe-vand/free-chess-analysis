@@ -44,8 +44,9 @@ after(() => {
   rmdirSync(directory);
 });
 
-function mockStores(t, { chromeAccepted = false, firefoxInvalid = false, firefoxDenied = false } = {}) {
+function mockStores(t, { chromeAccepted = false, firefoxInvalid = false, firefoxDenied = false, firefoxPending = false } = {}) {
   const events = [];
+  const current = { version: '1.1.1', file: { status: firefoxPending ? 'unreviewed' : 'public' } };
   t.mock.method(globalThis, 'fetch', async (url, { body, headers, method = 'GET' }) => {
     const path = new URL(url).pathname;
     events.push(`${method} ${path}`);
@@ -64,10 +65,10 @@ function mockStores(t, { chromeAccepted = false, firefoxInvalid = false, firefox
           } : undefined,
         });
       case `GET ${addon}`:
-        return Response.json({ guid, id: 123, current_version: { version: '1.1.1' } });
+        return Response.json({ guid, id: 123, current_version: current });
       case `GET ${addon}versions/`:
         if (firefoxDenied) return Response.json({ detail: 'Permission denied' }, { status: 403 });
-        return Response.json({ results: [] });
+        return Response.json({ results: [current] });
       case `POST /upload${resource}:upload`:
         assert.equal(await body.text(), 'free-chess-review');
         return Response.json({ uploadState: 'SUCCEEDED', crxVersion: version });
@@ -96,6 +97,15 @@ test('verify authenticates both listings without uploading or submitting', async
   const events = mockStores(t);
   await publishStores('verify', version, env);
   assert.deepEqual(events.filter(event => event.startsWith('POST')), ['POST /token']);
+});
+
+test('verify reports a first Firefox release awaiting review even if Chrome is unconfigured', async t => {
+  const events = mockStores(t, { firefoxPending: true });
+  const log = t.mock.method(console, 'log', () => {});
+  await assert.rejects(publishStores('verify', version, { ...env, CWS_SERVICE_ACCOUNT_JSON: '' }), /Configure CWS_SERVICE_ACCOUNT_JSON/);
+  assert.ok(events.includes(`GET ${addon}versions/`));
+  assert.ok(log.mock.calls.some(call => call.arguments[0] === 'Firefox published none, awaiting review 1.1.1'));
+  assert.ok(!events.some(event => event.startsWith('POST')));
 });
 
 test('submit waits for Firefox validation and includes the reviewer source', async t => {

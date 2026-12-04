@@ -177,14 +177,18 @@ function firefoxClient(env) {
       addonId = listing.id;
       const { results } = await amo('listed versions', `${addon}versions/?filter=all_without_unlisted&page_size=50`);
       if (!Array.isArray(results)) throw new Error('Firefox did not return a version list');
-      const published = listing.current_version?.version;
+      // Before first approval, AMO can return the in-review version as current_version.
+      const current = listing.current_version;
+      const published = current?.file?.status === 'public'
+        ? current.version
+        : results.find(entry => entry.file?.status === 'public')?.version;
       const pending = results.filter(entry => entry.file?.status === 'unreviewed');
       console.log(`Firefox published ${published ?? 'none'}, awaiting review ${pending.map(entry => entry.version).join(', ') || 'none'}`);
       if (!submitting) return;
       if (['deleted', 'disabled', 'rejected'].includes(listing.status)) {
         throw new Error(`Firefox listing status is ${listing.status}`);
       }
-      checkVersion('Firefox', version, [published, ...results.map(entry => entry.version)].filter(Boolean));
+      checkVersion('Firefox', version, [current?.version, ...results.map(entry => entry.version)].filter(Boolean));
       const existing = results.find(entry => entry.version === version);
       if (published === version || ['public', 'unreviewed'].includes(existing?.file?.status)) return true;
       if (existing) throw new Error(`Firefox already recorded ${version}; check its dashboard`);
@@ -232,14 +236,17 @@ export async function publishStores(mode, version, env = process.env) {
   if (!['verify', 'submit'].includes(mode)) throw new Error('Expected verify or submit');
   versionParts(version);
   const submitting = mode === 'submit';
-  const stores = await both([chromeClient(env), Promise.resolve().then(() => firefoxClient(env))]);
-  const accepted = await both(stores.map(store => store.inspect(version, submitting)));
+  const clients = [chromeClient(env), Promise.resolve().then(() => firefoxClient(env))];
+  const stores = await both(clients.map(async client => {
+    const store = await client;
+    return { store, accepted: await store.inspect(version, submitting) };
+  }));
   if (!submitting) return;
 
   // Validate both uploaded packages before asking either store to start review.
-  const uploads = await both(stores.map((store, index) => accepted[index] ? undefined : store.stage(version)));
-  await both(stores.map((store, index) => {
-    if (accepted[index]) {
+  const uploads = await both(stores.map(({ store, accepted }) => accepted ? undefined : store.stage(version)));
+  await both(stores.map(({ store, accepted }, index) => {
+    if (accepted) {
       console.log(`${index === 0 ? 'Chrome' : 'Firefox'} already accepted ${version}`);
       return;
     }
