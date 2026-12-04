@@ -1,54 +1,57 @@
-# Store listing: German (de)
+# Store listing for German (de)
 
-Name and summary match `src/_locales/de/messages.json` (`extName`, `extDescription`).
-Paste into the developer console under Store listing → language "German".
+The name and summary come from `src/_locales/de/messages.json` using `extName` and `extDescription`. Paste the Description below into the matching store locale.
 
 ## Name
-Free Chess Review: Unbegrenzte Stockfish-Partieanalyse
+
+Free Chess Review: unbegrenzte Stockfish-Analyse
 
 ## Summary
+
 Unbegrenzte, kostenlose Partieanalysen für chess.com und Lichess. Stockfish 19 im Browser: Genauigkeit, Partie-Elo, jeder Zug.
 
 ## Description
 
-Analysiere jede Partie, die du auf chess.com und Lichess spielst. Kostenlos, unbegrenzt und ohne Konto.
+Analysiere jede Partie, die du auf chess.com und Lichess spielst – kostenlos, unbegrenzt und ohne Konto.
 
-Free Chess Review fügt jeder beendeten Partie auf chess.com und Lichess einen Button ★ Gratis-Analyse hinzu. Stockfish 19 läuft auf deinem eigenen Computer: kein Tageslimit, keine Mitgliedschaft, und nichts wird hochgeladen.
+Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiterung ist kostenlos und hat kein Analyselimit.
 
-⭐ EINE VOLLSTÄNDIGE PARTIEANALYSE
-• Jeder Zug bewertet: Brillant, Großartiger Zug, Bester Zug, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasste Chance und Patzer
-• Genauigkeit beider Spieler, so kalibriert, dass sie den Werten von chess.com entspricht
-• Partie-Elo: auf welchem Niveau jeder Spieler in dieser Partie tatsächlich gespielt hat
+⭐ VOLLSTÄNDIGE PARTIEANALYSE
+• Jeder Zug bewertet: Brillant, Großartig, Bester, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasst und Patzer
+• Genauigkeit für beide Spieler, so kalibriert, dass sie sich wie die Werte von chess.com liest
+• Partie-Elo: das Niveau, auf dem jeder Spieler in dieser Partie tatsächlich gespielt hat
 • Eigene Bewertungen für Eröffnung, Mittelspiel und Endspiel
 • Verständliche Erklärungen der wichtigsten Züge
 
 📈 SIEH, WAS PASSIERT IST
-• Bewertungsbalken, anklickbarer Bewertungsgraph, Engine-Varianten und Pfeile für den besten Zug
+• Bewertungsbalken, klickbarer Bewertungsgraph, Engine-Varianten und Pfeile für den besten Zug
 • Schlüsselmomente: spring direkt zu den Wendepunkten
-• Besten Zug zeigen: stell die Wahl der Engine statt deines Zugs aufs Brett und spiel die beste Variante Zug für Zug durch
+• Besten Zug zeigen: setzt die Wahl der Engine anstelle deines Zuges aufs Brett und spielt die beste Variante Zug für Zug ab
 
 🧠 WERDE BESSER
-• Aus Fehlern lernen: spiel deine verpassten Chancen, Fehler und Patzer nach und finde den besseren Zug, mit Tipps
-• Frei erkunden: zieh Figuren, um eigene Ideen zu testen, während die Engine sie live analysiert
-• Pfeile und Markierungen per Rechtsklick zeichnen
+• Aus Fehlern lernen: spiele deine Fehler und Ungenauigkeiten nach und finde den besseren Zug, mit Hinweisen
+• Frei erkunden: ziehe Figuren und die Engine analysiert deine Ideen live
+• Pfeile und Markierungen per Rechtsklick
 
 ⚡ SCHNELL UND VERTRAUT
-• Eine Schnellanalyse ist in Sekunden fertig und wird im Hintergrund auf volle Tiefe verfeinert
-• Die Analyse startet sofort nach Partieende und ist meist fertig, wenn du klickst
-• Das Analysebrett nutzt dein Brett- und Figurendesign von chess.com
+• Eine schnelle Analyse in Sekunden, die im Hintergrund bis zur vollen Tiefe verfeinert wird
+• Die Analyse startet, sobald die Partie endet, und ist meist fertig, wenn du klickst
+• Auf chess.com übernimmt das Brett dein Brett- und Figurendesign
 • Über 3.400 benannte Eröffnungen und ein Eröffnungsbuch mit über 11.000 Meisterstellungen
-• PGN einfügen oder einen beliebigen Benutzernamen eingeben und aus den letzten Partien wählen
+• PGN einfügen oder einen Benutzernamen eingeben und aus den letzten Partien wählen
 
 SO GEHT'S
 1. Beende eine Partie auf chess.com oder Lichess (oder öffne eine beliebige beendete Partie)
-2. Klicke unter der Zugliste auf ★ Gratis-Analyse
-3. Geh die Analyse mit den Pfeiltasten durch
+2. Klicke auf ★ Free Review
+3. Gehe die Analyse mit den Pfeiltasten durch
+
+Neu hier? Auf der Willkommensseite kannst du eine vollständige Analyse von Morphys berühmter Opernpartie ausprobieren.
 
 🛡️ FAIR PLAY
 Der Button erscheint erst, wenn die Partie vorbei ist. Laufende Partien werden nie analysiert.
 
 🔒 DATENSCHUTZ
-Die gesamte Analyse läuft auf deinem Computer. Es wird nichts gesammelt oder hochgeladen.
+Zum Laden beendeter Partien werden Partie-IDs und Spielersuchen an chess.com oder Lichess gesendet, auch bei Analysen im Hintergrund. Der Entwickler erhält keine Partie- oder Nutzungsdaten.
 
 Kostenlos und Open Source (GPLv3): github.com/gabe-vand/free-chess-analysis
 Nicht mit Chess.com oder Lichess verbunden.

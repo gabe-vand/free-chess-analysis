@@ -1,54 +1,57 @@
-# Store listing: Spanish (es)
+# Store listing for Spanish (es)
 
-Name and summary match `src/_locales/es/messages.json` (`extName`, `extDescription`).
-Paste into the developer console under Store listing → language "Spanish".
+The name and summary come from `src/_locales/es/messages.json` using `extName` and `extDescription`. Paste the Description below into the matching store locale.
 
 ## Name
-Free Chess Review: análisis de partidas ilimitado con Stockfish
+
+Free Chess Review: análisis ilimitado con Stockfish
 
 ## Summary
+
 Análisis ilimitados y gratis de partidas de chess.com y Lichess. Stockfish 19 en tu navegador: precisión, Elo de partida y jugadas.
 
 ## Description
 
-Analiza todas las partidas que juegas en chess.com y Lichess. Gratis, sin límites y sin necesidad de cuenta.
+Analiza cada partida que juegas en chess.com y Lichess. Gratis, sin límites y sin crear cuenta.
 
-Free Chess Review añade un botón ★ Análisis gratis a cada partida terminada en chess.com y Lichess. Stockfish 19 funciona en tu propio ordenador: sin límite diario, sin suscripción y sin subir nada.
+Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La extensión es gratis y no tiene límite de análisis.
 
-⭐ UN ANÁLISIS COMPLETO DE LA PARTIDA
-• Cada jugada clasificada: Brillante, Gran jugada, Mejor jugada, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
-• Precisión de ambos jugadores, calibrada para parecerse a las cifras de chess.com
-• Elo de la partida: el nivel al que jugó realmente cada jugador en esta partida
+⭐ ANÁLISIS COMPLETO DE LA PARTIDA
+• Cada jugada clasificada: Brillante, Genial, Mejor, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
+• Precisión de ambos jugadores, calibrada para parecerse a la de chess.com
+• Elo de la partida: el nivel al que jugó realmente cada jugador
 • Valoraciones separadas de apertura, medio juego y final
-• Explicaciones sencillas de las jugadas clave
+• Explicaciones claras de las jugadas clave
 
-📈 MIRA QUÉ PASÓ
-• Barra de evaluación, gráfico de evaluación clicable, variantes del motor y flechas de la mejor jugada
+📈 ENTIENDE LO QUE PASÓ
+• Barra de evaluación, gráfico de evaluación clicable, líneas del motor y flechas de mejor jugada
 • Momentos clave: salta directamente a los puntos de inflexión
-• Ver la mejor jugada: pon la elección del motor en el tablero en lugar de la tuya y reproduce la mejor variante jugada a jugada
+• Mostrar mejor jugada: coloca la elección del motor en lugar de la tuya y reproduce la mejor línea jugada a jugada
 
 🧠 MEJORA
-• Aprende de tus errores: repite tus oportunidades perdidas, errores y errores graves y encuentra la jugada mejor, con pistas
-• Explora libremente: arrastra las piezas para probar tus ideas mientras el motor las analiza en directo
-• Dibuja flechas y marca casillas con el clic derecho
+• Aprende de tus errores: repite tus errores e imprecisiones y encuentra la mejor jugada, con pistas
+• Explora libremente: mueve las piezas y el motor analiza tus ideas en directo
+• Dibuja flechas y marcas con clic derecho
 
 ⚡ RÁPIDO Y FAMILIAR
-• Un análisis rápido está listo en segundos y se sigue refinando a profundidad completa en segundo plano
-• El análisis empieza en cuanto termina la partida, así que suele estar listo cuando haces clic
-• El tablero del análisis usa tu tema de tablero y piezas de chess.com
-• Más de 3400 aperturas con nombre y un libro de aperturas de más de 11 000 posiciones de maestros
-• Pega un PGN o escribe cualquier nombre de usuario para elegir entre sus partidas recientes
+• Un análisis rápido en segundos que se afina en segundo plano hasta la profundidad completa
+• El análisis empieza al terminar la partida, así que suele estar listo cuando haces clic
+• En chess.com, el tablero usa tu tema de tablero y piezas
+• Más de 3.400 aperturas con nombre y un libro de más de 11.000 posiciones de maestros
+• Pega un PGN o escribe un nombre de usuario para elegir entre sus partidas recientes
 
 CÓMO SE USA
 1. Termina una partida en chess.com o Lichess (o abre cualquier partida terminada)
-2. Haz clic en ★ Análisis gratis, debajo de la lista de jugadas
+2. Haz clic en ★ Free Review
 3. Recorre el análisis con las flechas del teclado
+
+¿Eres nuevo? En la página de bienvenida puedes probar un análisis completo de la famosa Partida de la Ópera de Morphy.
 
 🛡️ JUEGO LIMPIO
 El botón solo aparece cuando la partida ha terminado. Las partidas en curso nunca se analizan.
 
 🔒 PRIVACIDAD
-Todo el análisis se hace en tu ordenador. No se recopila ni se sube nada.
+Los identificadores de partida y las búsquedas de jugadores se envían a chess.com o Lichess para cargar partidas terminadas, también en segundo plano. El desarrollador no recibe datos de partidas ni de uso.
 
 Gratis y de código abierto (GPLv3): github.com/gabe-vand/free-chess-analysis
-Sin relación con Chess.com ni Lichess.
+Sin afiliación con Chess.com ni Lichess.

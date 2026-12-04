@@ -1,54 +1,57 @@
-# Store listing: Portuguese, Brazil (pt_BR)
+# Store listing for Portuguese (Brazil) (pt_BR)
 
-Name and summary match `src/_locales/pt_BR/messages.json` (`extName`, `extDescription`).
-Paste into the developer console under Store listing → language "Portuguese (Brazil)".
+The name and summary come from `src/_locales/pt_BR/messages.json` using `extName` and `extDescription`. Paste the Description below into the matching store locale.
 
 ## Name
-Free Chess Review: análise de partidas ilimitada com Stockfish
+
+Free Chess Review: análise ilimitada com Stockfish
 
 ## Summary
+
 Análises grátis e ilimitadas das suas partidas no chess.com e Lichess. Stockfish 19 no navegador: precisão, rating e cada lance.
 
 ## Description
 
-Analise todas as partidas que você joga no chess.com e no Lichess. É grátis, ilimitado e não precisa de conta.
+Analise cada partida que você joga no chess.com e no Lichess. Grátis, ilimitado e sem precisar de conta.
 
-O Free Chess Review adiciona um botão ★ Análise grátis a cada partida terminada no chess.com e no Lichess. O Stockfish 19 roda no seu próprio computador: sem limite diário, sem assinatura e nada é enviado.
+O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extensão é grátis e não tem limite de análises.
 
-⭐ UMA ANÁLISE COMPLETA DA PARTIDA
-• Cada lance classificado: Brilhante, Ótimo lance, Melhor lance, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Erro grave
-• Precisão dos dois jogadores, calibrada para se parecer com os números do chess.com
-• Rating da partida: o nível em que cada jogador realmente jogou nesta partida
-• Avaliações separadas de abertura, meio-jogo e final
-• Explicações simples dos lances principais
+⭐ ANÁLISE COMPLETA DA PARTIDA
+• Cada lance classificado: Brilhante, Ótimo, Melhor, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
+• Precisão dos dois jogadores, calibrada para ficar parecida com a do chess.com
+• Rating da partida: o nível em que cada jogador realmente jogou
+• Notas separadas para abertura, meio-jogo e final
+• Explicações claras dos lances importantes
 
-📈 VEJA O QUE ACONTECEU
-• Barra de avaliação, gráfico de avaliação clicável, variantes do motor e setas do melhor lance
+📈 ENTENDA O QUE ACONTECEU
+• Barra de avaliação, gráfico de avaliação clicável, linhas do motor e setas de melhor lance
 • Momentos-chave: vá direto aos pontos de virada
-• Ver o melhor lance: coloque a escolha do motor no tabuleiro no lugar da sua e reproduza a melhor variante lance a lance
+• Mostrar melhor lance: coloca a escolha do motor no lugar da sua e reproduz a melhor linha lance a lance
 
 🧠 EVOLUA
-• Aprenda com seus erros: refaça suas chances perdidas, erros e erros graves e encontre o lance melhor, com dicas
-• Explore à vontade: arraste as peças para testar suas ideias enquanto o motor as analisa ao vivo
-• Desenhe setas e destaque casas com o botão direito
+• Aprenda com seus erros: refaça seus erros e imprecisões e encontre o lance melhor, com dicas
+• Explore à vontade: mova as peças e o motor analisa suas ideias ao vivo
+• Desenhe setas e marcações com o botão direito
 
 ⚡ RÁPIDO E FAMILIAR
-• Uma análise rápida fica pronta em segundos e continua sendo refinada em profundidade total em segundo plano
+• Uma análise rápida em segundos, refinada em segundo plano até a profundidade total
 • A análise começa assim que a partida termina, então costuma estar pronta quando você clica
-• O tabuleiro da análise usa o seu tema de tabuleiro e peças do chess.com
-• Mais de 3.400 aberturas com nome e um livro de aberturas com mais de 11.000 posições de mestres
-• Cole um PGN ou digite qualquer nome de usuário para escolher entre as partidas recentes
+• No chess.com, o tabuleiro usa o seu tema de tabuleiro e peças
+• Mais de 3.400 aberturas com nome e um livro com mais de 11.000 posições de mestres
+• Cole um PGN ou digite um nome de usuário para escolher entre as partidas recentes
 
 COMO USAR
-1. Termine uma partida no chess.com ou no Lichess (ou abra qualquer partida terminada)
-2. Clique em ★ Análise grátis, abaixo da lista de lances
-3. Percorra a análise com as setas do teclado
+1. Termine uma partida no chess.com ou no Lichess (ou abra qualquer partida encerrada)
+2. Clique em ★ Free Review
+3. Navegue pela análise com as setas do teclado
 
-🛡️ FAIR PLAY
+Primeira vez? Na página de boas-vindas você pode testar uma análise completa da famosa Partida da Ópera, de Morphy.
+
+🛡️ JOGO LIMPO
 O botão só aparece quando a partida termina. Partidas em andamento nunca são analisadas.
 
 🔒 PRIVACIDADE
-Toda a análise roda no seu computador. Nada é coletado ou enviado.
+Os identificadores das partidas e as buscas por jogadores vão para o chess.com ou o Lichess para carregar partidas concluídas, inclusive em segundo plano. O desenvolvedor não recebe dados de partidas nem de uso.
 
 Grátis e de código aberto (GPLv3): github.com/gabe-vand/free-chess-analysis
-Sem vínculo com o Chess.com ou o Lichess.
+Sem afiliação com o Chess.com ou o Lichess.

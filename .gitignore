@@ -4,6 +4,7 @@ tools/elo/data/
 tools/elo/*.log
 tools/book/data/
 store/promo/*.html
+/store/RELEASE_FLOW.md
 __pycache__/
 
 # Local Chrome Web Store credentials

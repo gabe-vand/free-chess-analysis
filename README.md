@@ -7,8 +7,9 @@
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf)**
 
-A Chrome extension that gives any chess.com game a full review for free, using Stockfish 19
-running locally in your browser. Nothing is uploaded and there are no limits.
+A Chrome and Firefox extension for free, unlimited reviews of finished standard games on
+chess.com and Lichess. Stockfish 19 runs on your device. The extension requests games from the
+chess services and keeps analysis in your browser. See the [privacy policy](PRIVACY.md).
 
 ## Install (for development)
 
@@ -226,54 +227,19 @@ The extension never analyses a game that's still being played:
   and only shows **Free Review** if the status is a finished one (not `created` / `started`).
   The review page checks the status again before it uses any moves.
 
-## Releasing to the Chrome Web Store
+## Releasing to Chrome and Firefox
 
-First release:
+Use [the store listing copy](store/STORE_LISTING.md) for the descriptions, assets and permission fields.
 
-1. `npm run package` → `dist/free-chess-review-<version>.zip`. The script checks that the
-   manifest's files exist and the description fits the store's 132 characters. It also adds
-   `LICENSE` and `THIRD_PARTY_NOTICES.md` to the zip.
-2. Smoke-test the zip: unzip it somewhere, **Load unpacked** that folder (with the development
-   copy disabled), open a finished chess.com game, click **Free Review**, and let the review
-   finish.
-3. Register at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
-   (one-time US$5 fee; account verification can take a little while).
-4. **Items → New item** → upload the zip.
-5. Fill in each tab from [store/STORE_LISTING.md](store/STORE_LISTING.md):
-   - **Store listing:** description, category, language, the store icon
-     (`store/store-icon-128.png`), the five framed screenshots and the two promo tiles in
-     `store/promo/` (see the table in STORE_LISTING.md). Regenerate them after new raw screenshots
-     with `python tools/store-assets/build.py` (needs `pip install playwright` and
-     `python -m playwright install chromium`).
-   - **Privacy practices:** single purpose, one justification per permission, "No" to remote
-     code, no data collected, the three certifications, and the privacy-policy URL.
-   - **Distribution:** Public (or Unlisted to try it first), all regions, free.
-6. **Submit for review.** Review usually takes a few days. Host permissions can make it a bit
-   longer. If it's rejected, the email names the policy and the fix.
-7. Once it's live, add the store link to this README.
+- `npm run package` builds `dist/free-chess-review-<version>.zip`.
+- `npm run package:firefox` builds `dist/free-chess-review-firefox-<version>.zip`.
+  It substitutes an MV3 Firefox background script, the ID `free-chess-review@gabe-vand`,
+  and the built-in data consent declaration for desktop Firefox 140 and later.
+- To refresh the store assets, run `python tools/store-assets/screenshots.py` and
+  `python tools/store-assets/build.py` with Playwright Chromium installed.
 
-Updates: bump `"version"` in `src/manifest.json` (and `package.json`), run `npm run package`,
-then upload the new zip under **Package** on the item's page and submit. Users update
-automatically.
-
-The repo must stay public. It hosts the privacy policy, and a public repo satisfies the GPL's
-source-availability requirement.
-
-### Firefox (AMO)
-
-`npm run package:firefox` → `dist/free-chess-review-firefox-<version>.zip`. It packs the same
-`src` files with a Firefox manifest: `background.scripts` (`support.js`, `background.js`) instead
-of the service worker, `browser_specific_settings.gecko` (id `free-chess-review@gabe-vand`,
-Firefox 121+, no data collected) and no `minimum_chrome_version`. Everything the extension uses
-(`storage.session`, `scripting`, `contextMenus`, the `'wasm-unsafe-eval'` CSP) exists in Firefox
-MV3 from version 121.
-
-1. Try it first: `about:debugging` → **This Firefox** → **Load Temporary Add-on** → pick
-   `manifest.json` inside the unzipped folder. Firefox treats MV3 host permissions as optional:
-   allow the site access (puzzle-piece menu or `about:addons` → Permissions) before testing.
-2. Upload the zip at [addons.mozilla.org/developers](https://addons.mozilla.org/developers/).
-   AMO asks for the source code because the engine is minified: link this repository (the
-   Stockfish build comes from the `stockfish` npm package, see `package.json`).
+For updates, keep the package, lockfile and manifest versions in sync. Keep the matching
+source and [privacy policy](PRIVACY.md) publicly accessible for each store release.
 
 ## Project layout
 

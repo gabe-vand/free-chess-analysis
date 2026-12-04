@@ -30,23 +30,8 @@ shots = [
  ("screenshot-2-brilliant.png","Every move rated, from <span style='color:#26c2a3'>Brilliant</span> to <span style='color:#fa412d'>Blunder</span>","Plain-language explanations, engine lines and a clickable eval graph."),
  ("screenshot-3-best-move.png","See the move you <span class=green>should</span> have played","Show best move swaps in Stockfish's choice, then plays the best line out move by move."),
  ("screenshot-4-learn.png","Learn from your <span class=gold>own mistakes</span>","Replay your misses, mistakes and blunders and find the better move, with hints."),
+ ("screenshot-5-load-game.png","<span class=green>Load any finished game</span>","Paste a chess.com or Lichess link, import a PGN, or search for a player's recent games."),
 ]
-
-feature_page = f"""<html><head>{BASE}</head><body style="width:1280px;height:800px;padding:120px 90px">
-<div style="display:flex;align-items:center;gap:22px"><div class=icon style="width:84px;height:84px">{ICON}</div>
-<div><div style="font-size:46px;font-weight:800;letter-spacing:-1px">Stockfish 19, running <span class=green>on your computer</span></div>
-<div style="font-size:22px;color:#c9c5bc;margin-top:6px">No servers, no account, nothing uploaded. Open source (GPLv3).</div></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:54px">
-""" + "".join(f"""<div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px 26px 28px">
-<div style="font-size:34px">{e}</div><div style="font-size:23px;font-weight:700;margin-top:12px">{h}</div>
-<div style="font-size:17px;color:#bdb8ae;margin-top:8px;line-height:1.45">{t}</div></div>""" for e,h,t in [
- ("♾️","Unlimited reviews","Review every game you play. There is no daily cap and no paywall."),
- ("🌍","In 7 languages","English, Spanish, Portuguese, German, French, Russian and Hindi."),
- ("🎯","Accuracy &amp; game rating","Accuracy calibrated to read like chess.com's, plus the level you played at."),
- ("🔒","Private by design","Analysis happens in your browser. No data is collected."),
- ("♟️","chess.com &amp; Lichess","A Free Review button appears on every finished game."),
- ("🛡️","Fair-play safe","Games in progress are never analysed."),
-]) + "</div></body></html>"
 
 marquee = f"""<html><head>{BASE}</head><body style="width:1400px;height:560px;position:relative">
 <div style="position:absolute;left:80px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center">
@@ -69,7 +54,6 @@ tile = f"""<html><head>{BASE}</head><body style="width:440px;height:280px;positi
 </body></html>"""
 
 pages = [(f"screenshot-{i+1}.png",screenshot_page(*s),1280,800) for i,s in enumerate(shots)]
-pages.append(("screenshot-5.png",feature_page,1280,800))
 pages += [("marquee-1400x560.png",marquee,1400,560),("small-tile-440x280.png",tile,440,280)]
 
 async def main():

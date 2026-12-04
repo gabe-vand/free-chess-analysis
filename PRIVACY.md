@@ -1,46 +1,47 @@
-# Privacy Policy — Free Chess Review (Stockfish)
+# Privacy Policy for Free Chess Review
 
-_Last updated: 3 December 2026_
+_Last updated December 3, 2026_
 
-Free Chess Review does not collect, sell, or share any personal data. It has no analytics, no
-tracking, and no servers of its own.
+Free Chess Review runs Stockfish in your browser. The developer receives no game data,
+analysis results, browsing history, or usage analytics from the extension.
 
-## What the extension accesses
+## Requests needed for game reviews
 
-- **chess.com game data.** When you ask for a review, the extension downloads that game's moves
-  and player names from chess.com, the same data chess.com shows on the game page. If you search
-  by username, it fetches that player's public game archive from chess.com's public API
-  (api.chess.com).
-- **Lichess game data.** The same for games on lichess.org: when you ask for a review, the
-  extension downloads that finished game from Lichess's public API (lichess.org/game/export). If
-  you search by username, it fetches that player's recent finished games (lichess.org/api/games/user).
-- **Your board theme.** On chess.com pages, the extension notes the names of the board and piece
-  theme images the page loads and the page background you selected, so the review page can match your chess.com look.
-  On Lichess pages it notes the addresses of the board and piece images your Lichess settings use,
-  for the same reason.
-- **Your username.** The chess.com or Lichess username you're signed in with, read from the page,
-  only to show your side of the board at the bottom of a review. It's kept in local extension
-  storage and never sent anywhere.
-- **Whether a game is finished.** Before showing the review button or the game-over prompt, the extension checks
-  chess.com's game data (on Lichess: the game's status from Lichess's API) to confirm the game is over. Games in progress are never analysed.
+- **Game status and moves.** On supported game pages, the extension sends the game ID to
+  chess.com or Lichess to confirm that the game has ended. It requests the finished game's
+  moves and player details from the same site when you open a review or when the automatic
+  background review starts. On chess.com, the browser may include that site's existing session
+  cookies in requests to chess.com. The extension does not read or store the cookie values.
+- **Player lookup.** When you search by username, the extension sends the name to the selected
+  site's public game API. If chess.com's game endpoint fails, the extension may send names
+  read from the chess.com page, including your signed-in username if available, to
+  `api.chess.com` to find the finished game in public archives.
+- **Themes and sounds.** The extension reads the board, pieces, and background used by the
+  supported site and may load the matching artwork or chess.com move sounds from chess.com's
+  asset hosts or Lichess's image hosts. It uses your chess.com or Lichess username locally to
+  put your side of the board at the bottom.
 
-## Where your data goes
+Game IDs and lookups go to the relevant chess service. Pasted PGNs and engine results stay
+in the browser. The extension has no developer-operated server or analytics.
 
-- All chess analysis runs **locally in your browser** using the bundled Stockfish engine. Games
-  are not uploaded anywhere.
-- The extension keeps a few things in your browser's local extension storage: cached analyses
-  (the 40 most recent games), your chosen engine depth, your detected board theme, and your display preferences (game-over prompt, where reviews open). They never
-  leave your computer, and removing the extension deletes them.
-- The only network requests go to www.chess.com, api.chess.com, images.chesscomfiles.com,
-  lichess.org and lichess1.org (Lichess's image server, for your Lichess board and pieces), which
-  are the sources of the data above.
-- If you click "Support me" (or the support link), the developer's Ko-fi page (ko-fi.com) opens in
-  a pop-up window. The extension sends nothing to it; anything you enter there is between you and
-  Ko-fi.
-- To decide when to ask once for a store rating, the extension counts finished reviews in local
-  extension storage. The count never leaves your computer.
-- When you uninstall, Chrome opens a short optional feedback form; nothing is sent unless you fill it in.
+## Local storage
 
-## Contact
+The extension stores settings, theme and player preferences, cached analyses for up to 40
+games, and the game keys and count used to space out store rating reminders. You can change
+the background review preference in Settings and opt out of future rating reminders from
+the rating banner. Removing the extension clears its local storage.
 
-Questions: open an issue on the project's repository.
+## Optional external pages
+
+The **Support me** link loads the developer's Ko-fi donation page only if you choose to open
+it. Ko-fi handles anything you enter there. The **Rate it** button opens the browser's add-on
+store. On uninstall, Chrome opens an optional GitHub feedback page. GitHub receives any
+feedback you choose to submit there.
+
+## Limited use and contact
+
+Free Chess Review uses information for the game-review features described above, consistent
+with the Chrome Web Store User Data Policy and its Limited Use requirements. The developer
+does not sell user data or use it for advertising.
+
+For privacy questions, use the [project issue tracker](https://github.com/gabe-vand/free-chess-analysis/issues).

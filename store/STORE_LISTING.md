@@ -1,17 +1,13 @@
-# Store listing v3: everything you paste into the stores
+# Store listing for Free Chess Review
 
-This file assumes everything in REPO_SUGGESTIONS.md is built: the new name, welcome page, sample game, rating prompt, uninstall survey, calmer Support button, Lichess support, 7 languages and the Firefox build.
+Use this copy for version 1.1.1.
 
-Every claim below must match the build you upload. RELEASE_FLOW.md, step 4, has the checks.
+## Part 1. Name and short description from the package
 
----
+Chrome reads `extName` and `extDescription` from the manifest's locale files. The English entries below also work for the Firefox listing.
 
-## Part 1. Text that comes from the package (`_locales/*/messages.json`)
-
-Once the extension is localized, the store reads the **name** and **summary** from the package, not from the console. The `appName` and `appDesc` messages in each `_locales/<lang>/messages.json` must hold the text below. Each summary is 132 characters or fewer.
-
-| Locale | appName | appDesc (summary) |
-|---|---|---|
+| Locale | Name | Short description |
+| --- | --- | --- |
 | en | Free Chess Review: Unlimited Stockfish Game Review | Unlimited free game reviews for chess.com and Lichess. Stockfish 19 runs in your browser: accuracy, game rating, every move rated. |
 | es | Free Chess Review: análisis ilimitado con Stockfish | Análisis ilimitados y gratis de partidas de chess.com y Lichess. Stockfish 19 en tu navegador: precisión, Elo de partida y jugadas. |
 | pt_BR | Free Chess Review: análise ilimitada com Stockfish | Análises grátis e ilimitadas das suas partidas no chess.com e Lichess. Stockfish 19 no navegador: precisão, rating e cada lance. |
@@ -20,27 +16,22 @@ Once the extension is localized, the store reads the **name** and **summary** fr
 | ru | Free Chess Review: безлимитный анализ Stockfish | Бесплатный безлимитный разбор партий на chess.com и Lichess. Stockfish 19 в браузере: точность, рейтинг партии, оценка каждого хода. |
 | hi | Free Chess Review: असीमित Stockfish गेम रिव्यू | chess.com और Lichess गेम्स का मुफ़्त, असीमित रिव्यू। Stockfish 19 आपके ब्राउज़र में: सटीकता, गेम रेटिंग और हर चाल का विश्लेषण। |
 
-I wrote the translations, and they haven't been checked by native speakers. Before you publish, have a native speaker read at least the Spanish and Portuguese, which are likely to be your largest audiences.
+## Part 2. Chrome Store listing
 
----
+Choose **Games** if the console offers it. Use **English** as the default language, then paste the corresponding sections for the other six locales. Individual copy files also live in [listing/](listing/).
 
-## Part 2. Chrome Web Store console: Store listing tab
-
-**Category:** Games. If it isn't offered, use Education.
-**Language:** English is the default. The other six languages appear in the console's language selector after the package is uploaded.
-
-### Description: English (default)
+### Description for English (default)
 
 Review every chess.com and Lichess game you play. It's free, unlimited and needs no account.
 
-Free Chess Review adds a ★ Free Review button to every finished game on chess.com and Lichess. Stockfish 19 runs on your own computer, so there is no daily limit, no membership and nothing gets uploaded.
+Stockfish 19 analyses finished standard games on your device. The extension is free and has no review limit. Click Free Review under the moves on chess.com or Lichess, or open Load game to paste a link or PGN.
 
 ⭐ A FULL GAME REVIEW
 • Every move classified: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss and Blunder
 • Accuracy for both players, calibrated to read like chess.com's numbers
 • Game rating, which shows the level each player actually played at in this game
 • Separate opening, middlegame and endgame ratings
-• Plain-language explanations of key moves
+• Material advantage with piece icons and plain-language explanations of key moves
 
 📈 SEE WHAT HAPPENED
 • Eval bar, a clickable evaluation graph, engine lines and best-move arrows
@@ -57,7 +48,7 @@ Free Chess Review adds a ★ Free Review button to every finished game on chess.
 • Reviews start as soon as a game ends, so they are usually ready by the time you click
 • On chess.com, the review board uses your board and piece theme
 • 3,400+ named openings and an opening book of 11,000+ master positions
-• Paste a PGN, or type a username to pick from their recent games
+• Paste a game link or PGN, or type a username to pick from their recent games
 • Available in English, Español, Português, Deutsch, Français, Русский and हिन्दी
 
 HOW TO USE IT
@@ -71,16 +62,16 @@ New to it? The welcome page lets you try a full review of Morphy's famous Opera 
 The button only appears once a game is over. Games in progress are never analysed.
 
 🔒 PRIVACY
-All analysis runs on your computer. Nothing is collected or uploaded.
+Game IDs and player lookups go to chess.com or Lichess to load finished games, including when a background review starts. The developer receives no game data or analytics.
 
 Free and open source (GPLv3): github.com/gabe-vand/free-chess-analysis
 Not affiliated with Chess.com or Lichess.
 
-### Description: Español (es)
+### Description for Español (es)
 
 Analiza cada partida que juegas en chess.com y Lichess. Gratis, sin límites y sin crear cuenta.
 
-Free Chess Review añade un botón ★ Free Review a cada partida terminada en chess.com y Lichess. Stockfish 19 se ejecuta en tu propio ordenador: sin límite diario, sin suscripción y sin subir nada.
+Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La extensión es gratis y no tiene límite de análisis.
 
 ⭐ ANÁLISIS COMPLETO DE LA PARTIDA
 • Cada jugada clasificada: Brillante, Genial, Mejor, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
@@ -117,16 +108,16 @@ CÓMO SE USA
 El botón solo aparece cuando la partida ha terminado. Las partidas en curso nunca se analizan.
 
 🔒 PRIVACIDAD
-Todo el análisis se hace en tu ordenador. No se recoge ni se sube nada.
+Los identificadores de partida y las búsquedas de jugadores se envían a chess.com o Lichess para cargar partidas terminadas, también en segundo plano. El desarrollador no recibe datos de partidas ni de uso.
 
 Gratis y de código abierto (GPLv3): github.com/gabe-vand/free-chess-analysis
 Sin afiliación con Chess.com ni Lichess.
 
-### Description: Português (pt_BR)
+### Description for Português (pt_BR)
 
 Analise cada partida que você joga no chess.com e no Lichess. Grátis, ilimitado e sem precisar de conta.
 
-O Free Chess Review adiciona um botão ★ Free Review a cada partida encerrada no chess.com e no Lichess. O Stockfish 19 roda no seu próprio computador: sem limite diário, sem assinatura e nada é enviado.
+O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extensão é grátis e não tem limite de análises.
 
 ⭐ ANÁLISE COMPLETA DA PARTIDA
 • Cada lance classificado: Brilhante, Ótimo, Melhor, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
@@ -163,16 +154,16 @@ Primeira vez? Na página de boas-vindas você pode testar uma análise completa 
 O botão só aparece quando a partida termina. Partidas em andamento nunca são analisadas.
 
 🔒 PRIVACIDADE
-Toda a análise acontece no seu computador. Nada é coletado ou enviado.
+Os identificadores das partidas e as buscas por jogadores vão para o chess.com ou o Lichess para carregar partidas concluídas, inclusive em segundo plano. O desenvolvedor não recebe dados de partidas nem de uso.
 
 Grátis e de código aberto (GPLv3): github.com/gabe-vand/free-chess-analysis
 Sem afiliação com o Chess.com ou o Lichess.
 
-### Description: Deutsch (de)
+### Description for Deutsch (de)
 
 Analysiere jede Partie, die du auf chess.com und Lichess spielst – kostenlos, unbegrenzt und ohne Konto.
 
-Free Chess Review fügt jeder beendeten Partie auf chess.com und Lichess einen ★ Free Review-Button hinzu. Stockfish 19 läuft auf deinem eigenen Computer: kein Tageslimit, kein Abo, und nichts wird hochgeladen.
+Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiterung ist kostenlos und hat kein Analyselimit.
 
 ⭐ VOLLSTÄNDIGE PARTIEANALYSE
 • Jeder Zug bewertet: Brillant, Großartig, Bester, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasst und Patzer
@@ -209,16 +200,16 @@ Neu hier? Auf der Willkommensseite kannst du eine vollständige Analyse von Morp
 Der Button erscheint erst, wenn die Partie vorbei ist. Laufende Partien werden nie analysiert.
 
 🔒 DATENSCHUTZ
-Die gesamte Analyse läuft auf deinem Computer. Es wird nichts gesammelt oder hochgeladen.
+Zum Laden beendeter Partien werden Partie-IDs und Spielersuchen an chess.com oder Lichess gesendet, auch bei Analysen im Hintergrund. Der Entwickler erhält keine Partie- oder Nutzungsdaten.
 
 Kostenlos und Open Source (GPLv3): github.com/gabe-vand/free-chess-analysis
 Nicht mit Chess.com oder Lichess verbunden.
 
-### Description: Français (fr)
+### Description for Français (fr)
 
 Analysez chaque partie que vous jouez sur chess.com et Lichess. Gratuit, illimité et sans compte.
 
-Free Chess Review ajoute un bouton ★ Free Review à chaque partie terminée sur chess.com et Lichess. Stockfish 19 tourne sur votre propre ordinateur : pas de limite quotidienne, pas d'abonnement, et rien n'est envoyé.
+Stockfish 19 analyse les parties standard terminées sur votre appareil. L’extension est gratuite et le nombre d’analyses est illimité.
 
 ⭐ UNE ANALYSE COMPLÈTE
 • Chaque coup classé : Brillant, Excellent coup, Meilleur, Excellent, Bon, Théorie, Imprécision, Erreur, Occasion manquée et Gaffe
@@ -255,16 +246,16 @@ Nouveau ? La page d'accueil vous permet d'essayer une analyse complète de la c�
 Le bouton n'apparaît qu'une fois la partie terminée. Les parties en cours ne sont jamais analysées.
 
 🔒 CONFIDENTIALITÉ
-Toute l'analyse se fait sur votre ordinateur. Rien n'est collecté ni envoyé.
+Les identifiants de parties et les recherches de joueurs sont envoyés à chess.com ou Lichess pour charger les parties terminées, y compris en arrière-plan. Le développeur ne reçoit aucune donnée de partie ni d’utilisation.
 
 Gratuit et open source (GPLv3) : github.com/gabe-vand/free-chess-analysis
 Non affilié à Chess.com ni à Lichess.
 
-### Description: Русский (ru)
+### Description for Русский (ru)
 
 Разбирайте каждую партию, сыгранную на chess.com и Lichess. Бесплатно, без ограничений и без регистрации.
 
-Free Chess Review добавляет кнопку ★ Free Review к каждой завершённой партии на chess.com и Lichess. Stockfish 19 работает на вашем компьютере: никаких дневных лимитов, подписок и загрузки данных.
+Stockfish 19 анализирует завершённые стандартные партии на вашем устройстве. Расширение бесплатно и не ограничивает число разборов.
 
 ⭐ ПОЛНЫЙ РАЗБОР ПАРТИИ
 • Оценка каждого хода: блестящий, отличный, лучший, превосходный, хороший, теория, неточность, ошибка, упущение и зевок
@@ -301,16 +292,16 @@ Free Chess Review добавляет кнопку ★ Free Review к каждо�
 Кнопка появляется только после окончания партии. Текущие партии никогда не анализируются.
 
 🔒 КОНФИДЕНЦИАЛЬНОСТЬ
-Весь анализ выполняется на вашем компьютере. Ничего не собирается и не загружается.
+Для загрузки завершённых партий их идентификаторы и запросы поиска игроков отправляются на chess.com или Lichess, в том числе при фоновом разборе. Разработчик не получает данные партий или использования.
 
 Бесплатно и с открытым исходным кодом (GPLv3): github.com/gabe-vand/free-chess-analysis
 Не связано с Chess.com или Lichess.
 
-### Description: हिन्दी (hi)
+### Description for हिन्दी (hi)
 
 chess.com और Lichess पर खेले गए हर गेम का रिव्यू करें। मुफ़्त, असीमित और बिना अकाउंट के।
 
-Free Chess Review, chess.com और Lichess के हर खत्म हुए गेम पर ★ Free Review बटन जोड़ता है। Stockfish 19 आपके अपने कंप्यूटर पर चलता है: कोई दैनिक सीमा नहीं, कोई सदस्यता नहीं, और कुछ भी अपलोड नहीं होता।
+Stockfish 19 आपके डिवाइस पर पूरे हो चुके स्टैंडर्ड गेम का विश्लेषण करता है। एक्सटेंशन मुफ़्त है और रिव्यू की कोई सीमा नहीं है।
 
 ⭐ पूरा गेम रिव्यू
 • हर चाल का वर्गीकरण: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss और Blunder
@@ -347,50 +338,68 @@ Free Chess Review, chess.com और Lichess के हर खत्म हुए
 बटन सिर्फ़ गेम खत्म होने के बाद दिखता है। चल रहे गेम्स का कभी विश्लेषण नहीं होता।
 
 🔒 प्राइवेसी
-सारा विश्लेषण आपके कंप्यूटर पर होता है। कुछ भी इकट्ठा या अपलोड नहीं किया जाता।
+पूरे हो चुके गेम लोड करने के लिए गेम आईडी और खिलाड़ी खोज chess.com या Lichess को भेजी जाती हैं। यह बैकग्राउंड रिव्यू पर भी लागू होता है। डेवलपर को गेम या इस्तेमाल का डेटा नहीं मिलता।
 
 मुफ़्त और ओपन सोर्स (GPLv3): github.com/gabe-vand/free-chess-analysis
 Chess.com या Lichess से संबद्ध नहीं।
 
-### Images (upload once under English. Every language reuses them unless you add language-specific images)
-Upload them in the order of the numbered files in `store-upload-v3.zip`:
-1–5. Screenshots, 1280×800
-6. Small promo tile, 440×280
-7. Marquee promo tile, 1400×560
+### Images
 
----
+Use the five full-size app screenshots in this order, with square corners and no added framing. Chrome and Firefox can use the same English screenshots.
 
-## Part 3. Chrome Web Store console: Privacy practices tab
+| Slot | File |
+| --- | --- |
+| Screenshot 1 | `store/screenshot-1-report.png` |
+| Screenshot 2 | `store/screenshot-2-brilliant.png` |
+| Screenshot 3 | `store/screenshot-3-best-move.png` |
+| Screenshot 4 | `store/screenshot-4-learn.png` |
+| Screenshot 5 | `store/screenshot-5-load-game.png` |
+| Chrome small promo tile | `store/promo/small-tile-440x280.png` |
+| Chrome marquee promo tile | `store/promo/marquee-1400x560.png` |
+| Listing icon, if prompted | `store/store-icon-128.png` |
+
+The framed copies under `store/promo/screenshot-1.png` to `screenshot-5.png` are promotional assets. Firefox's listing uses screenshots and an icon.
+
+## Part 3. Chrome Privacy practices
 
 **Single purpose**
-Provides free engine-based post-game reviews of finished chess.com and Lichess games.
 
-**Permission justifications** (one box each)
-- **storage:** Saves finished analyses so a reopened game loads instantly, and remembers the user's settings (engine depth, board theme, language). All data stays on the device.
-- **scripting:** When the extension is installed or updated, adds the "Free Review" button to chess.com and Lichess tabs that are already open, so they don't need to be reloaded. It only runs on those two sites.
-- **contextMenus:** Adds one item, "Support this extension", to the right-click menu of the extension's toolbar icon.
-- **Host permission https://www.chess.com/\*:** Adds the "Free Review" button to chess.com game pages, shows the review over the page, checks that a game has finished, downloads the finished game's moves for analysis, and detects the user's board and piece theme.
-- **Host permission https://api.chess.com/\*:** Fetches a player's public game archive when the user searches by username.
-- **Host permission https://lichess.org/\*:** Adds the "Free Review" button to finished Lichess game pages and downloads the finished game's moves from Lichess's public game export, for analysis on the device.
+Provides local Stockfish reviews of finished standard chess games from chess.com and Lichess.
 
-**Remote code:** No. All code, including the WebAssembly engine, is bundled in the package. 'wasm-unsafe-eval' in the content security policy is needed only to run the bundled Stockfish WebAssembly.
+**Permission justifications**
 
-**Data usage:** Collects no user data, so leave every category unticked. Tick all three certifications.
+- **storage:** Saves engine reviews, board themes, and user settings in the browser. It also keeps the local count and preference for rating reminders.
+- **scripting:** Adds the review feature to supported chess.com and Lichess tabs that were already open when the extension was installed or updated.
+- **contextMenus:** Adds the optional Support this extension command to the toolbar icon's context menu.
+- **Host permission `https://www.chess.com/*`:** Adds Free Review to finished chess.com games, checks game status, downloads finished-game data, and reads the selected board and piece theme. Requests can use the chess.com session already in the browser.
+- **Host permission `https://api.chess.com/*`:** Looks up public game archives for username searches and as a fallback when loading a finished chess.com game.
+- **Host permission `https://lichess.org/*`:** Adds Free Review to finished Lichess games, checks status, downloads finished-game data and the selected theme, and finds recent games by username.
+
+**Remote code:** Select **No**. The extension ships its JavaScript and Stockfish WebAssembly in the ZIP. It fetches game data and media to display.
+
+**Data usage:** Disclose **Personally identifiable information** for usernames, **Authentication information** for the site's existing session on authenticated requests, **Web history** for the supported game being reviewed, and **Website content** for game data and theme information. These are limited to the review features. The developer receives no telemetry or review data. Complete the limited-use certifications to reflect that use.
 
 **Privacy policy URL:** https://github.com/gabe-vand/free-chess-analysis/blob/main/PRIVACY.md
-PRIVACY.md must now mention Lichess and the optional uninstall survey.
 
----
+## Part 4. Firefox Add-ons listing
 
-## Part 4. Firefox Add-ons (addons.mozilla.org) listing
+- **Name:** Use the English name in Part 1.
+- **Summary:** Use the English short description in Part 1.
+- **Description:** Use the English description in Part 2. Add that this build requires desktop Firefox 140 or later.
+- **Add-on URL slug:** Use `free-chess-review` if available. If it is already taken, choose another descriptive slug. Leave the packaged add-on ID `free-chess-review@gabe-vand` in place.
+- **Categories:** Games & Entertainment.
+- **Support website:** https://github.com/gabe-vand/free-chess-analysis/issues
+- **Homepage:** https://github.com/gabe-vand/free-chess-analysis
+- **License:** GNU General Public License v3.0.
+- **Privacy policy:** Select **This add-on has a privacy policy** and paste [PRIVACY.md](../PRIVACY.md) into the policy field.
+- **Payment or non-free service required:** Leave this unchecked. Optional Ko-fi donations do not unlock features.
 
-- **Name:** Free Chess Review: Unlimited Stockfish Game Review
-- **Summary (250 characters max):** Use the English summary above.
-- **Description:** Use the English description above. AMO supports a limited set of Markdown, and the plain text works as it is.
-- **Categories:** Games & Entertainment
-- **Support site:** https://github.com/gabe-vand/free-chess-analysis/issues
-- **License:** GNU General Public License v3.0
-- **Privacy policy:** Paste the text of PRIVACY.md.
-- **Screenshots:** Screenshots 1–5 (1280×800 works on AMO). AMO has no promo tiles.
-- **Notes to reviewer:**
-  > Stockfish 19 lite (src/engine/stockfish-19-lite-single.js and .wasm) is the unmodified build from the stockfish npm package by Nathan Rugg (GPLv3), https://github.com/nmrugg/stockfish.js. chess.js 1.4 is unmodified. All other code is unminified source. The extension analyses finished games only, and makes no network requests other than to chess.com and lichess.org for finished-game data.
+## Notes for reviewers
+
+**Test steps for either store**
+
+> No login is needed for the bundled sample. On the welcome page choose **Try a famous game**. Wait for the report, choose **Start review**, and use the arrow keys to step through the game. To test site integration, open https://www.chess.com/game/live/129688175007 or https://lichess.org/DEOIN4qT and choose **Free Review**. Both games are finished. To test importing a game, open **Load game**, paste one of those links or the sample PGN, then choose **Analyze**. The extension only reviews finished games.
+
+**Add to the Firefox reviewer notes**
+
+> First-party JavaScript is shipped as readable source. The engine files are Stockfish.js 19.0.1, unmodified from the npm artifact at https://registry.npmjs.org/stockfish/-/stockfish-19.0.1.tgz. The readable engine source is https://github.com/nmrugg/stockfish.js/tree/v19.0.1. The other bundled library is the unmodified ESM build of chess.js 1.4.0, from https://registry.npmjs.org/chess.js/-/chess.js-1.4.0.tgz. Its readable source is https://github.com/jhlywa/chess.js/tree/v1.4.0. The reviewer source archive includes build instructions in README-AMO.md. Game requests go to the supported chess services and matching asset hosts. Engine analysis stays on-device. The optional support action opens Ko-fi.

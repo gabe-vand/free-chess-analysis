@@ -65,6 +65,13 @@ async def main():
         await page.wait_for_timeout(1200)
         await page.mouse.move(0, 0)
         await page.screenshot(path=str(OUT / "screenshot-4-learn.png"))
+
+        # 5. Import a game by link, PGN, or player search.
+        await page.click("#loadBtn")
+        await page.locator("#pasteBox").wait_for(state="visible")
+        await page.locator("#loadByLink").blur()
+        await page.mouse.move(0, 0)
+        await page.screenshot(path=str(OUT / "screenshot-5-load-game.png"))
         await b.close()
     httpd.shutdown()
 
