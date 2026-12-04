@@ -4,9 +4,9 @@
 // Same files as the Chrome zip, with the manifest adapted for Firefox MV3:
 //  - background: an event page listing support.js then background.js (Firefox has no
 //    background service workers; background.js only calls importScripts when it exists)
-//  - browser_specific_settings.gecko: add-on id, minimum version (121: MV3 + storage.session,
-//    scripting, contextMenus "action" all available), and the data-collection declaration AMO
-//    asks of new add-ons (none)
+//  - browser_specific_settings.gecko: add-on id and Firefox 140+ built-in data consent for
+//    requests to the chess sites. Analysis, settings and review history stay on the device.
+//  - private windows are excluded because the extension persists review data.
 //  - minimum_chrome_version dropped. The CSP (with 'wasm-unsafe-eval') stays as it is.
 import fs from "fs";
 import path from "path";
@@ -23,11 +23,12 @@ const ff = { ...manifest };
 delete ff.minimum_chrome_version;
 delete ff.cross_origin_embedder_policy; // Chrome-only key (lets Stockfish's worker run inside Lichess's isolated pages)
 ff.background = { scripts: ["support.js", "background.js"] };
+ff.incognito = "not_allowed";
 ff.browser_specific_settings = {
   gecko: {
     id: "free-chess-review@gabe-vand",
-    strict_min_version: "121.0",
-    data_collection_permissions: { required: ["none"] },
+    strict_min_version: "140.0",
+    data_collection_permissions: { required: ["browsingActivity", "websiteContent", "authenticationInfo"] },
   },
 };
 if (!ff.content_security_policy || !/wasm-unsafe-eval/.test(ff.content_security_policy.extension_pages || "")) {

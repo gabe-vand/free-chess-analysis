@@ -1782,9 +1782,7 @@ if (self.SUPPORT_URL) {
 // The background claims each rating milestone once across every review window.
 // The store this copy came from: Firefox pages run at moz-extension:// (AMO finds the add-on by its
 // ID, the gecko id in tools/package-firefox.mjs).
-const RATE_URL = location.protocol === "moz-extension:"
-  ? "https://addons.mozilla.org/firefox/addon/free-chess-review@gabe-vand/reviews/"
-  : "https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf/reviews";
+const FIREFOX_REVIEWS = "https://addons.mozilla.org/firefox/addon/free-chess-review@gabe-vand/reviews/";
 const rateBar = $("#rateBar");
 function reviewId(game) {
   if (game.key) return game.key;
@@ -1814,7 +1812,10 @@ function canShowRatePrompt() {
 $("#rateYes").onclick = () => {
   store.set("fgr:ratePrompt", "rated");
   rateBar.hidden = true;
-  chrome.tabs.create({ url: RATE_URL });
+  const url = location.protocol === "moz-extension:"
+    ? FIREFOX_REVIEWS
+    : `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+  chrome.tabs.create({ url });
 };
 $("#rateNo").onclick = () => { rateBar.hidden = true; };
 $("#rateNever").onclick = () => {

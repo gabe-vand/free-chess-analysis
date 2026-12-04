@@ -108,7 +108,7 @@
     "message": "Free Chess Review ist bereit"
   },
   "welcomeLead": {
-    "message": "Unbegrenzte Partieanalysen mit Stockfish 19, direkt hier in deinem Browser. Kein Konto, kein Tageslimit, nichts wird hochgeladen. Funktioniert auf chess.com und Lichess."
+    "message": "Stockfish 19 läuft im Browser. Zum Laden der Partien werden Partie-IDs und Spielersuchen an chess.com oder Lichess gesendet. Die Analyse bleibt auf deinem Gerät."
   },
   "step1Title": {
     "message": "Beende eine Partie"

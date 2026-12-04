@@ -115,7 +115,7 @@
     "message": "Free Chess Review is ready"
   },
   "welcomeLead": {
-    "message": "Unlimited game reviews with Stockfish 19, running right here in your browser. No account, no daily limit, nothing uploaded. Works on chess.com and Lichess."
+    "message": "Stockfish 19 runs in your browser. Game IDs and player lookups go to chess.com or Lichess to load games. Your analysis stays on this device."
   },
   "step1Title": {
     "message": "Finish a game"

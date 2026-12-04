@@ -108,7 +108,7 @@
     "message": "O Free Chess Review está pronto"
   },
   "welcomeLead": {
-    "message": "Análises de partidas ilimitadas com o Stockfish 19, rodando aqui mesmo no seu navegador. Sem conta, sem limite diário, nada é enviado. Funciona no chess.com e no Lichess."
+    "message": "O Stockfish 19 roda no seu navegador. Os identificadores das partidas e as buscas por jogadores vão para o chess.com ou o Lichess para carregar as partidas. A análise fica no seu dispositivo."
   },
   "step1Title": {
     "message": "Termine uma partida"

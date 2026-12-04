@@ -2,6 +2,7 @@ dist/
 node_modules/
 tools/book/data/
 store/promo/*.html
+/store/RELEASE_FLOW.md
 __pycache__/
 
 # Local Chrome Web Store credentials

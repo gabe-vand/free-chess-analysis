@@ -1,6 +1,6 @@
 {
   "name": "free-chess-review",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Chrome extension: free Stockfish game reviews for finished chess.com games",
   "license": "GPL-3.0-or-later",
