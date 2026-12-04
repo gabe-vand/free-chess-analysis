@@ -268,6 +268,7 @@
     const iframe = document.querySelector(`#${OVERLAY_ID} iframe`);
     if (!iframe || e.source !== iframe.contentWindow) return;
     if (e.data.type === "fgr-close") closeOverlay();
+    if (e.data.type === "fgr-game-changed") overlayFor = null; // reopening rebuilds it for this page's game
     if (e.data.type === "fgr-load-failed" && !overlayOpen()) closeOverlay(true);
   });
   document.addEventListener(
@@ -314,6 +315,8 @@
     b.removeAttribute("href");
     b.removeAttribute("id");
     b.removeAttribute("data-cy");
+    b.removeAttribute("aria-label"); // else screen readers announce chess.com's "Game Review"
+    b.removeAttribute("aria-labelledby");
     b.setAttribute(NATIVE_ATTR, "1");
     b.setAttribute("role", "button");
     b.tabIndex = 0;
