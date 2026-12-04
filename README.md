@@ -238,8 +238,19 @@ Use [the store listing copy](store/STORE_LISTING.md) for the descriptions, asset
 - To refresh the store assets, run `python tools/store-assets/screenshots.py` and
   `python tools/store-assets/build.py` with Playwright Chromium installed.
 
-For updates, keep the package, lockfile and manifest versions in sync. Keep the matching
-source and [privacy policy](PRIVACY.md) publicly accessible for each store release.
+The **Extension stores** GitHub Actions workflow builds both packages and the Firefox
+reviewer source from the same commit. Its `verify` mode checks store access and its
+`submit` mode sends the release to both stores for review. `tools/release-version.mjs`
+keeps the manifest, package and lockfile versions in sync.
+
+### Reproducing the Firefox package
+
+Extract the reviewer source and run `npm run package:firefox` from its root with Node.js 22
+and Info-ZIP `zip` on Linux, or the system `tar.exe` on Windows. The script uses the checked-in
+files in `src`, adjusts the Firefox manifest and writes the upload ZIP under `dist/`. The
+Stockfish and chess.js build inputs and upstream sources are documented in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The [privacy policy](PRIVACY.md) is included
+in the reviewer source.
 
 ## Project layout
 
