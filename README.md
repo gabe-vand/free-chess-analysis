@@ -1,11 +1,11 @@
 # Free Chess Review (Stockfish)
 
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/caljddjfimfifhnogjkcagkdflkofhgf?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf)
-[![Users](https://img.shields.io/chrome-web-store/users/caljddjfimfifhnogjkcagkdflkofhgf?label=users)](https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/lgfhbdndeodkkllcghljilljicjiimdm?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/free-chess-review-unlimit/lgfhbdndeodkkllcghljilljicjiimdm)
+[![Users](https://img.shields.io/chrome-web-store/users/lgfhbdndeodkkllcghljilljicjiimdm?label=users)](https://chromewebstore.google.com/detail/free-chess-review-unlimit/lgfhbdndeodkkllcghljilljicjiimdm)
 
-[![Free Chess Review: unlimited game reviews, free forever](store/promo/marquee-1400x560.png)](https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf)
+[![Free Chess Review: unlimited game reviews, free forever](store/promo/marquee-1400x560.png)](https://chromewebstore.google.com/detail/free-chess-review-unlimit/lgfhbdndeodkkllcghljilljicjiimdm)
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/caljddjfimfifhnogjkcagkdflkofhgf)**
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/free-chess-review-unlimit/lgfhbdndeodkkllcghljilljicjiimdm)**
 
 A Chrome and Firefox extension for free, unlimited reviews of finished standard games on
 chess.com and Lichess. Stockfish 19 runs on your device. The extension requests games from the
