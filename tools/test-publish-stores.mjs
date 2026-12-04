@@ -136,3 +136,17 @@ test('retry skips Chrome when it has already accepted this version', async t => 
   assert.ok(!events.includes(`POST ${resource}:publish`));
   assert.ok(events.includes(`POST ${addon}versions/`));
 });
+
+test('chrome only submits Chrome and never contacts Mozilla, even with Firefox awaiting review', async t => {
+  const events = mockStores(t, { firefoxPending: true });
+  await publishStores('submit', version, env, 'chrome');
+  assert.ok(events.includes(`POST ${resource}:publish`));
+  assert.ok(!events.some(event => event.includes(addon)));
+});
+
+test('firefox only submits Firefox without Chrome credentials', async t => {
+  const events = mockStores(t);
+  await publishStores('submit', version, { ...env, CWS_SERVICE_ACCOUNT_JSON: '' }, 'firefox');
+  assert.ok(events.includes(`POST ${addon}versions/`));
+  assert.ok(!events.includes(`POST ${resource}:publish`));
+});

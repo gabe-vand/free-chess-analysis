@@ -1,15 +1,21 @@
 name: Extension stores
-run-name: Extension stores | ${{ inputs.mode }} ${{ inputs.version }}
+run-name: Extension stores | ${{ inputs.mode }} ${{ inputs.version }} (${{ inputs.stores || 'both' }})
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Build packages, verify store access, or submit to both stores
+        description: Build packages, verify store access, or submit to the chosen stores
         required: true
         type: choice
         default: build
         options: [build, verify, submit]
+      stores:
+        description: Which stores to verify or submit to
+        required: false
+        type: choice
+        default: both
+        options: [both, chrome, firefox]
       version:
         description: Version in the manifest at the selected commit
         required: true
@@ -77,9 +83,10 @@ jobs:
         if: inputs.mode != 'build'
         env:
           MODE: ${{ inputs.mode }}
+          STORES: ${{ inputs.stores || 'both' }}
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
           CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
           AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
           AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
-        run: node tools/publish-stores.mjs "$MODE" "$VERSION"
+        run: node tools/publish-stores.mjs "$MODE" "$VERSION" "$STORES"
