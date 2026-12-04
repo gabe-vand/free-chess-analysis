@@ -1,0 +1,85 @@
+name: Extension stores
+run-name: Extension stores | ${{ inputs.mode }} ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Build packages, verify store access, or submit to both stores
+        required: true
+        type: choice
+        default: build
+        options: [build, verify, submit]
+      version:
+        description: Version in the manifest at the selected commit
+        required: true
+        type: string
+      commit:
+        description: Expected full commit SHA on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-stores
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'gabe-vand/free-chess-analysis' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.mode != 'build' && 'extension-stores' || '' }}
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check dispatch target
+        env:
+          EXPECTED_COMMIT: ${{ inputs.commit }}
+        run: |
+          if [[ "$EXPECTED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo 'main moved before this run was dispatched. Check the intended commit and dispatch again.'
+            exit 1
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Check release
+        run: |
+          node tools/release-version.mjs check "$VERSION"
+          node tools/check-locales.mjs
+          node tools/test-chesscom.mjs
+          node tools/test-lichess.mjs --offline
+          node tools/test-material.mjs
+          node tools/test-rating-milestones.mjs
+          node tools/test-theme.mjs
+          node --test tools/test-publish-stores.mjs
+      - name: Build Chrome, Firefox and Firefox reviewer source
+        run: |
+          npm run package
+          npm run package:firefox
+          git archive --format=zip --output="dist/source-$VERSION.zip" HEAD -- \
+            src tools/package.mjs tools/package-firefox.mjs tools/build-openings.mjs tools/openings-src \
+            tools/book package.json package-lock.json README.md PRIVACY.md LICENSE THIRD_PARTY_NOTICES.md
+      - name: Archive release packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: extension-stores-${{ inputs.version }}
+          path: dist/*.zip
+          if-no-files-found: error
+          overwrite: true
+      - name: Contact Chrome Web Store and Mozilla Add-ons
+        if: inputs.mode != 'build'
+        env:
+          MODE: ${{ inputs.mode }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: node tools/publish-stores.mjs "$MODE" "$VERSION"
