@@ -158,9 +158,23 @@ export function classifyPly(ply, before, after, ctx = {}) {
     result.epLoss = epLoss;
     result.cls = baseClass(epLoss);
   }
+  // Allowing a forced mate is never "Excellent", even when the game was already lost (win% barely
+  // moves at -8). Lichess's rule: a blunder, or a mistake/inaccuracy if you were already 7/10 pawns down.
+  const mateFloor = allowedMateClass(ply.color, before, after);
+  if (mateFloor && EP_CLASSES.has(result.cls) && SEVERITY.indexOf(result.cls) < SEVERITY.indexOf(mateFloor)) {
+    result.cls = mateFloor;
+  }
   return result;
 }
 const EP_CLASSES = new Set(["excellent", "good", "inaccuracy", "mistake", "blunder"]);
+const SEVERITY = ["excellent", "good", "inaccuracy", "mistake", "blunder"];
+function allowedMateClass(color, before, after) {
+  const sign = color === "w" ? 1 : -1;
+  const mateAgainst = (e) => e && e.mate != null && sign * e.mate < 0;
+  if (!mateAgainst(after) || mateAgainst(before) || before.cp == null) return null;
+  const cp = sign * before.cp;
+  return cp < -999 ? "inaccuracy" : cp < -700 ? "mistake" : "blunder";
+}
 
 function classifySpecialAndBase(ply, before, after, ctx) {
   const c = ply.color;

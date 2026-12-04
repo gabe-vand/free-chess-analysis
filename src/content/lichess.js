@@ -133,8 +133,9 @@
       theme.light = cssColor(cs.getPropertyValue("---cg-ccw"));
       theme.dark = cssColor(cs.getPropertyValue("---cg-ccb"));
     }
-    // Lichess sets its piece images as variables on :root (---white-pawn: url(...)).
-    const root = getComputedStyle(document.documentElement);
+    // Lichess sets its piece images as variables (---white-pawn: url(...)): on :root at page load,
+    // then on <body> when the user picks another set, so read them where <body> sees them.
+    const root = getComputedStyle(document.body);
     const pieces = {};
     for (const c of ["w", "b"]) {
       for (const [t, role] of Object.entries(ROLES)) {

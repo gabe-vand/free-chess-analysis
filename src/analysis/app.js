@@ -938,7 +938,12 @@ async function startReview(game) {
   const runId = ++S.runId;
   // Cut short any review still running in the pool.
   if (mainEngine) mainEngine.then((pool) => pool.forEach((e) => e.stop())).catch(() => {});
-  if (S.game !== game) $("#rateBar").hidden = true;
+  if (S.game !== game) {
+    $("#rateBar").hidden = true;
+    // Over chess.com/Lichess this frame now shows another game than the page's: Free Review must
+    // open a fresh frame next time instead of revealing this one.
+    if (EMBEDDED && booted) notifyParent("fgr-game-changed");
+  }
   S.game = game;
   orientForUser(game);
   S.evals = [];
@@ -1890,6 +1895,7 @@ function closeEmbedded() {
   notifyParent("fgr-close");
 }
 
+let booted = false; // the game Free Review opened this page for has loaded (or failed to)
 async function boot() {
   S.depth = (await store.get("fgr:depth")) || 16;
   $("#depth").value = String(S.depth);
@@ -1917,8 +1923,9 @@ async function boot() {
   if (fromLichess) setSite("lichess");
   const input = (payload?.pgn || payload?.url)?.trim();
   showLoader(null, { pending: !!input });
-  if (!input) return;
+  if (!input) return void (booted = true);
   const loaded = await loadText(input, payload);
+  booted = true;
   if (loaded === false && payload.confirmedFinished && EMBEDDED) notifyParent("fgr-load-failed");
 }
 
