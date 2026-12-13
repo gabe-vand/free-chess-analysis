@@ -24,6 +24,37 @@ bindCheck("autoPopup", "fgr:autoPopup");
 bindCheck("sounds", "fgr:sounds");
 bindCheck("preAnalyse", "fgr:preAnalyse");
 
+// Low-time warnings (content/clock.js): off by default; when on, pick when they start (3–15 s)
+// and how they warn. At least one way stays ticked.
+const lowTime = $("#lowTime");
+function showLowTime(on) {
+  lowTime.setAttribute("aria-pressed", String(on));
+  $("#lowTimeOptions").hidden = !on;
+}
+get("fgr:lowTime").then((v) => showLowTime(v === true));
+lowTime.onclick = () => {
+  const on = lowTime.getAttribute("aria-pressed") !== "true";
+  showLowTime(on);
+  set("fgr:lowTime", on);
+};
+const at = $("#lowTimeAt");
+const showAt = () => ($("#lowTimeAtValue").textContent = at.value + "s");
+get("fgr:lowTimeAt").then((v) => {
+  at.value = String(Math.min(15, Math.max(3, Number(v) || 10)));
+  showAt();
+});
+at.oninput = showAt;
+at.onchange = () => set("fgr:lowTimeAt", Number(at.value));
+const WAYS = [["lowTimeFlash", true], ["lowTimeNumber", false], ["lowTimeVoice", false]];
+for (const [id, fallback] of WAYS) {
+  const el = $("#" + id);
+  get("fgr:" + id).then((v) => (el.checked = typeof v === "boolean" ? v : fallback));
+  el.onchange = () => {
+    if (!WAYS.some(([w]) => $("#" + w).checked)) el.checked = true;
+    set("fgr:" + id, el.checked);
+  };
+}
+
 // On a finished chess.com or Lichess game: offer the review in a new tab (in-progress games never get one).
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

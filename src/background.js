@@ -99,7 +99,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     for (const tab of tabs) {
       const target = { tabId: tab.id };
       // On Lichess, content/lichess.js goes first (as in the manifest).
-      const js = /^https:\/\/lichess\.org\//.test(tab.url || "") ? ["content/lichess.js", "content/content.js"] : ["content/content.js"];
+      const js = /^https:\/\/lichess\.org\//.test(tab.url || "") ? ["content/lichess.js", "content/content.js", "content/clock.js"] : ["content/content.js", "content/clock.js"];
       chrome.scripting.insertCSS({ target, files: ["content/content.css"] }).catch(() => {});
       chrome.scripting.executeScript({ target, files: js }).catch(() => {});
     }

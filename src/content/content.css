@@ -260,3 +260,27 @@ body #fgr-review-btn.fgr-site-lichess {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--c-border, rgba(255, 255, 255, 0.12));
 }
 body #fgr-review-btn.fgr-site-lichess:hover { background: var(--c-primary, #3692e7); color: #fff; }
+
+/* Low-time warning (content/clock.js): a red flash around the screen and a number over the board. */
+#fgr-lowtime-flash {
+  position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 6px rgba(229, 57, 53, 0.95), inset 0 0 90px 30px rgba(229, 57, 53, 0.55);
+}
+#fgr-lowtime-flash.fgr-go { animation: fgr-lowtime-flash 450ms ease-out; }
+@keyframes fgr-lowtime-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+#fgr-lowtime-num {
+  position: fixed; z-index: 2147483647; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%);
+  font: 800 140px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  color: #fff; text-shadow: 0 0 6px #000, 0 4px 18px rgba(229, 57, 53, 0.9);
+}
+#fgr-lowtime-num.fgr-go { animation: fgr-lowtime-num 700ms ease-out; }
+@keyframes fgr-lowtime-num {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  20% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fgr-lowtime-num.fgr-go { animation-name: fgr-lowtime-fade; }
+  @keyframes fgr-lowtime-fade { 0%, 40% { opacity: 0.75; } 100% { opacity: 0; } }
+}

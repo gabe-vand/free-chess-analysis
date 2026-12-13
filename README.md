@@ -216,6 +216,9 @@ The extension never analyses a game that's still being played:
   result, the extension asks Lichess's game export API for the game's status (without its moves)
   and only shows **Free Review** if the status is a finished one (not `created` / `started`).
   The review page checks the status again before it uses any moves.
+- The optional low-time warning (off by default; toolbar popup) is the one thing that runs during a
+  game. It reads only the time on your own clock as the site shows it, makes no requests, and never
+  looks at the moves or the position.
 
 ## Releasing to Chrome and Firefox
 

@@ -47,8 +47,11 @@ UTILISATION
 
 Nouveau ? La page d'accueil vous permet d'essayer une analyse complète de la célèbre partie de l'Opéra de Morphy.
 
+⏱️ ALERTES DE TEMPS FAIBLE
+Facultatives et désactivées par défaut. Activez-les depuis le bouton de la barre d'outils, choisissez quand elles commencent (de 3 à 15 secondes) et comment elles vous alertent : un flash rouge, les secondes affichées sur l'échiquier ou un compte à rebours vocal.
+
 🛡️ FAIR-PLAY
-Le bouton n'apparaît qu'une fois la partie terminée. Les parties en cours ne sont jamais analysées.
+Le bouton n'apparaît qu'une fois la partie terminée. Les parties en cours ne sont jamais analysées. L'alerte facultative de temps faible ne lit que votre propre pendule. Elle ne regarde jamais les coups ni la position.
 
 🔒 CONFIDENTIALITÉ
 Les identifiants de parties et les recherches de joueurs sont envoyés à chess.com ou Lichess pour charger les parties terminées, y compris en arrière-plan. Le développeur ne reçoit aucune donnée de partie ni d’utilisation.

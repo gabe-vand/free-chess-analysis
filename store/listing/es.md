@@ -47,8 +47,11 @@ CÓMO SE USA
 
 ¿Eres nuevo? En la página de bienvenida puedes probar un análisis completo de la famosa Partida de la Ópera de Morphy.
 
+⏱️ AVISOS DE POCO TIEMPO
+Opcionales y desactivados por defecto. Actívalos desde el botón de la barra de herramientas, elige cuándo empiezan (de 3 a 15 segundos) y cómo te avisan: un destello rojo, los segundos sobre el tablero o una cuenta atrás hablada.
+
 🛡️ JUEGO LIMPIO
-El botón solo aparece cuando la partida ha terminado. Las partidas en curso nunca se analizan.
+El botón solo aparece cuando la partida ha terminado. Las partidas en curso nunca se analizan. El aviso opcional de poco tiempo solo lee tu propio reloj. Nunca mira las jugadas ni la posición.
 
 🔒 PRIVACIDAD
 Los identificadores de partida y las búsquedas de jugadores se envían a chess.com o Lichess para cargar partidas terminadas, también en segundo plano. El desarrollador no recibe datos de partidas ni de uso.

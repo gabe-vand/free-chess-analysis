@@ -89,6 +89,24 @@
   "settingPreAnalyse": {
     "message": "Lancer l'analyse dès la fin de la partie"
   },
+  "settingLowTime": {
+    "message": "Alertes de temps faible"
+  },
+  "settingLowTimeAt": {
+    "message": "Alerter à partir de"
+  },
+  "settingLowTimeHow": {
+    "message": "M'alerter par"
+  },
+  "lowTimeFlash": {
+    "message": "Flash rouge"
+  },
+  "lowTimeNumber": {
+    "message": "Secondes affichées"
+  },
+  "lowTimeVoice": {
+    "message": "Compte à rebours vocal"
+  },
   "tipPrompt": {
     "message": "Proposer d'analyser la partie sur chess.com ou Lichess quand elle se termine"
   },

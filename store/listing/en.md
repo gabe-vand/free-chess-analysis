@@ -48,8 +48,11 @@ HOW TO USE IT
 
 New to it? The welcome page lets you try a full review of Morphy's famous Opera Game before you play.
 
+⏱️ LOW-TIME WARNINGS
+Optional and off by default. Turn it on from the toolbar button, pick when it starts (3 to 15 seconds) and how it warns you: a red flash, the seconds popping up over the board, or a spoken countdown.
+
 🛡️ FAIR PLAY
-The button only appears once a game is over. Games in progress are never analysed.
+The button only appears once a game is over. Games in progress are never analysed. The optional low-time warning reads only your own clock. It never looks at the moves or the position.
 
 🔒 PRIVACY
 Game IDs and player lookups go to chess.com or Lichess to load finished games, including when a background review starts. The developer receives no game data or analytics.

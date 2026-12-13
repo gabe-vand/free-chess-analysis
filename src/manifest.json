@@ -38,7 +38,8 @@
         "https://www.chess.com/*"
       ],
       "js": [
-        "content/content.js"
+        "content/content.js",
+        "content/clock.js"
       ],
       "css": [
         "content/content.css"
@@ -51,7 +52,8 @@
       ],
       "js": [
         "content/lichess.js",
-        "content/content.js"
+        "content/content.js",
+        "content/clock.js"
       ],
       "css": [
         "content/content.css"

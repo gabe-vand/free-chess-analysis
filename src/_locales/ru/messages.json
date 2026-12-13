@@ -89,6 +89,24 @@
   "settingPreAnalyse": {
     "message": "Начинать разбор сразу после партии"
   },
+  "settingLowTime": {
+    "message": "Предупреждение о нехватке времени"
+  },
+  "settingLowTimeAt": {
+    "message": "Предупреждать с"
+  },
+  "settingLowTimeHow": {
+    "message": "Как предупреждать"
+  },
+  "lowTimeFlash": {
+    "message": "Красная вспышка"
+  },
+  "lowTimeNumber": {
+    "message": "Секунды на экране"
+  },
+  "lowTimeVoice": {
+    "message": "Голосовой отсчёт"
+  },
   "tipPrompt": {
     "message": "Когда партия на chess.com или Lichess заканчивается, предлагать её разобрать"
   },

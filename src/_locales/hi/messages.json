@@ -89,6 +89,24 @@
   "settingPreAnalyse": {
     "message": "गेम ख़त्म होते ही रिव्यू शुरू करें"
   },
+  "settingLowTime": {
+    "message": "कम समय की चेतावनी"
+  },
+  "settingLowTimeAt": {
+    "message": "चेतावनी शुरू करें"
+  },
+  "settingLowTimeHow": {
+    "message": "चेतावनी का तरीका"
+  },
+  "lowTimeFlash": {
+    "message": "लाल चमक"
+  },
+  "lowTimeNumber": {
+    "message": "सेकंड दिखाएँ"
+  },
+  "lowTimeVoice": {
+    "message": "बोलकर उलटी गिनती"
+  },
   "tipPrompt": {
     "message": "गेम ख़त्म होने पर chess.com या Lichess पर 'इस गेम का रिव्यू करें' पूछें"
   },

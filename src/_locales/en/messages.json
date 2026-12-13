@@ -96,6 +96,24 @@
   "settingPreAnalyse": {
     "message": "Start reviewing as soon as a game ends"
   },
+  "settingLowTime": {
+    "message": "Low-time warnings"
+  },
+  "settingLowTimeAt": {
+    "message": "Start warning at"
+  },
+  "settingLowTimeHow": {
+    "message": "Warn me with"
+  },
+  "lowTimeFlash": {
+    "message": "Red flash"
+  },
+  "lowTimeNumber": {
+    "message": "Seconds popping up"
+  },
+  "lowTimeVoice": {
+    "message": "Spoken countdown"
+  },
   "tipPrompt": {
     "message": "Show a 'Review this game' prompt on chess.com or Lichess when a game ends"
   },

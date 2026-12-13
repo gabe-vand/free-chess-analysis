@@ -42,6 +42,22 @@
     <label class="check"><input type="checkbox" id="preAnalyse" /> <span data-i18n="settingPreAnalyse">Start reviewing as soon as a game ends</span></label>
   </section>
 
+  <section class="lowtime">
+    <button id="lowTime" class="toggle" type="button" aria-pressed="false">
+      <span data-i18n="settingLowTime">Low-time warnings</span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+    <div id="lowTimeOptions" class="lowtime-options" hidden>
+      <label class="range"><span><span data-i18n="settingLowTimeAt">Start warning at</span> <b id="lowTimeAtValue">10s</b></span>
+        <input type="range" id="lowTimeAt" min="3" max="15" step="1" value="10" />
+      </label>
+      <div class="how" data-i18n="settingLowTimeHow">Warn me with</div>
+      <label class="check"><input type="checkbox" id="lowTimeFlash" /> <span data-i18n="lowTimeFlash">Red flash</span></label>
+      <label class="check"><input type="checkbox" id="lowTimeNumber" /> <span data-i18n="lowTimeNumber">Seconds popping up</span></label>
+      <label class="check"><input type="checkbox" id="lowTimeVoice" /> <span data-i18n="lowTimeVoice">Spoken countdown</span></label>
+    </div>
+  </section>
+
   <footer>
     <a href="#" id="loadOther" data-i18n="popupLoadOther">Paste a PGN or find a player's games</a>
     <a href="#" id="support" class="support" hidden data-i18n="support">♥ Support</a>

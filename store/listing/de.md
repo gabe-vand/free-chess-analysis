@@ -47,8 +47,11 @@ SO GEHT'S
 
 Neu hier? Auf der Willkommensseite kannst du eine vollständige Analyse von Morphys berühmter Opernpartie ausprobieren.
 
+⏱️ WARNUNG BEI WENIG ZEIT
+Optional und standardmäßig aus. Schalte sie über den Toolbar-Button ein, wähle, ab wann sie warnt (3 bis 15 Sekunden), und wie: rotes Aufblinken, eingeblendete Sekunden über dem Brett oder ein gesprochener Countdown.
+
 🛡️ FAIR PLAY
-Der Button erscheint erst, wenn die Partie vorbei ist. Laufende Partien werden nie analysiert.
+Der Button erscheint erst, wenn die Partie vorbei ist. Laufende Partien werden nie analysiert. Die optionale Zeitwarnung liest nur deine eigene Uhr. Züge und Stellung schaut sie sich nie an.
 
 🔒 DATENSCHUTZ
 Zum Laden beendeter Partien werden Partie-IDs und Spielersuchen an chess.com oder Lichess gesendet, auch bei Analysen im Hintergrund. Der Entwickler erhält keine Partie- oder Nutzungsdaten.

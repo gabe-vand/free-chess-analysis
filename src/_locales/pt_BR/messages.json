@@ -89,6 +89,24 @@
   "settingPreAnalyse": {
     "message": "Começar a análise assim que a partida terminar"
   },
+  "settingLowTime": {
+    "message": "Avisos de pouco tempo"
+  },
+  "settingLowTimeAt": {
+    "message": "Começar a avisar em"
+  },
+  "settingLowTimeHow": {
+    "message": "Avisar com"
+  },
+  "lowTimeFlash": {
+    "message": "Flash vermelho"
+  },
+  "lowTimeNumber": {
+    "message": "Segundos na tela"
+  },
+  "lowTimeVoice": {
+    "message": "Contagem regressiva falada"
+  },
   "tipPrompt": {
     "message": "Mostrar um aviso para analisar a partida no chess.com ou no Lichess quando ela terminar"
   },
