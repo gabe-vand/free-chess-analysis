@@ -1599,8 +1599,10 @@ document.addEventListener("keydown", (e) => {
   if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!S.game || $("#reviewView").hidden) return;
   const k = e.key;
-  if (k === "ArrowRight") step(1);
-  else if (k === "ArrowLeft") step(-1);
+  if (k === "ArrowRight") {
+    if (!$("#tab-report").hidden) switchTab("moves");
+    step(1);
+  } else if (k === "ArrowLeft") step(-1);
   else if (k === "ArrowUp" || k === "Home") goto(0, false);
   else if (k === "ArrowDown" || k === "End") goto(Infinity, false);
   else if (k === "f" || k === "F") flip();
