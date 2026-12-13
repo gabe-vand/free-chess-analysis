@@ -6,12 +6,12 @@ import { buildGame, gameFromPgn, START_FEN } from "./game.js";
 // digits at the start of a UUID once loaded an unrelated game.
 const GAME_ID = "(\\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=/|$)";
 const GAME_PATHS = [
-  [new RegExp(`/game/(live|daily)/${GAME_ID}`, "i"), 1, 2],
+  [new RegExp(`/game/(live|daily|computer)/${GAME_ID}`, "i"), 1, 2],
   [new RegExp(`/(live|daily)/game/${GAME_ID}`, "i"), 1, 2],
   [new RegExp(`/game/${GAME_ID}`, "i"), 0, 1],
 ];
 
-/** Extracts { type: 'live'|'daily'|null, id } from a chess.com game path, or null. */
+/** Extracts { type: 'live'|'daily'|'computer'|null, id } from a chess.com game path, or null. */
 export function parseGamePath(path) {
   for (const [re, t, i] of GAME_PATHS) {
     const m = re.exec(path);
@@ -20,7 +20,7 @@ export function parseGamePath(path) {
   return null;
 }
 
-/** Extracts { type: 'live'|'daily'|null, id } from a chess.com game URL. */
+/** Extracts { type: 'live'|'daily'|'computer'|null, id } from a chess.com game URL. */
 export function parseGameUrl(url) {
   let u;
   try {
@@ -40,7 +40,7 @@ export class FairPlayError extends Error {}
 /**
  * Downloads a finished game from chess.com and turns it into our game model.
  * First the game data chess.com's own game page uses; if that fails (changed, blocked, down),
- * the game is looked up in the players' monthly archives on chess.com's public API instead.
+ * live and daily games are looked up in the players' monthly archives on chess.com's public API.
  * `players`: usernames to try for that (the logged-in user and the two players on the page).
  * `confirmedFinished`: retry briefly when review was opened from a page with a verified result.
  */
@@ -71,6 +71,8 @@ export async function fetchGame(ref, { players = [], confirmedFinished = false }
  * games. Tries this month and last month, for each username given.
  */
 export async function fetchGameFromArchives(ref, players) {
+  // Bot games aren't in the public archives, and their ids can overlap other game types.
+  if (ref.type === "computer") return null;
   const names = [...new Set(players.filter(Boolean).map((p) => String(p).trim().toLowerCase()))];
   const now = new Date();
   const months = [0, 1].map((back) => {
@@ -95,7 +97,8 @@ async function fetchGameFromCallback(ref) {
   let lastErr = "Game not found";
   for (const t of types) {
     try {
-      const res = await fetch(`https://www.chess.com/callback/${t}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
+      const path = t === "computer" ? "/computer/callback" : `/callback/${t}`;
+      const res = await fetch(`https://www.chess.com${path}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
       if (!res.ok) {
         lastErr = `chess.com returned ${res.status}`;
         continue;

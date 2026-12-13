@@ -37,6 +37,7 @@
   const FREE_REVIEW = tr("btnFreeReview", "Free Review");
 
   const BTN_ID = "fgr-review-btn";
+  const BOT_ROW_ID = "fgr-bot-review-row";
   const POP_ID = "fgr-review-pop";
   const OVERLAY_ID = "fgr-review-overlay";
   const EXT_ORIGIN = chrome.runtime.getURL("").replace(/\/$/, "");
@@ -48,14 +49,14 @@
   const JUST_ENDED_MS = 3 * 60 * 1000; // a game that ended this recently counts as "just finished"
 
   /**
-   * { type: 'live'|'daily'|null, id } for game URLs, else null. The id is the game's number or,
+   * { type: 'live'|'daily'|'computer'|null, id } for game URLs, else null. The id is the game's number or,
    * on pages like /analysis/game/live/<uuid>, its UUID: always the whole path segment
    * (matching only the digits at the start of a UUID once loaded an unrelated game).
    * Same rules as parseGamePath in core/chesscom.js.
    */
   const GAME_ID = "(\\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=/|$)";
   const GAME_PATHS = [
-    [new RegExp(`/game/(live|daily)/${GAME_ID}`, "i"), 1, 2],
+    [new RegExp(`/game/(live|daily|computer)/${GAME_ID}`, "i"), 1, 2],
     [new RegExp(`/(live|daily)/game/${GAME_ID}`, "i"), 1, 2],
     [new RegExp(`/game/${GAME_ID}`, "i"), 0, 1],
   ];
@@ -68,8 +69,10 @@
     return null;
   }
 
-  const finished = new Map(); // id -> { endTime, result } (finished games never change back)
-  const seenInProgress = new Set(); // ids we saw being played during this page visit
+  // Bot games have their own ids. Keep the same key for old and new URLs of other games.
+  const gameKey = (ref) => ref.type === "computer" ? `computer-${ref.id}` : ref.id;
+  const finished = new Map(); // game key -> { endTime, result }
+  const seenInProgress = new Set(); // games we saw being played during this page visit
 
   /** chess.com's page shows this game's result: the result row of the move list or the game-over window. */
   function pageShowsResult() {
@@ -106,22 +109,24 @@
 
   /** Returns { finished, endTime, result } or null if the game data couldn't be loaded. */
   async function gameStatus(ref) {
-    if (finished.has(ref.id)) return { finished: true, ...finished.get(ref.id) };
+    const key = gameKey(ref);
+    if (finished.has(key)) return { finished: true, ...finished.get(key) };
     if (SITE) {
       const s = await SITE.gameStatus(ref);
-      if (s && s.finished) finished.set(ref.id, { endTime: s.endTime, result: s.result });
+      if (s && s.finished) finished.set(key, { endTime: s.endTime, result: s.result });
       return s;
     }
     for (const t of ref.type ? [ref.type] : ["live", "daily"]) {
       try {
-        const res = await fetch(`/callback/${t}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
+        const path = t === "computer" ? "/computer/callback" : `/callback/${t}`;
+        const res = await fetch(`${path}/game/${ref.id}`, { credentials: "include", cache: "no-store" });
         if (!res.ok) continue;
         const json = await res.json();
         if (!json || !json.game) continue;
         const g = json.game;
         if (g.isFinished !== true) return { finished: false };
         const info = { endTime: typeof g.endTime === "number" ? g.endTime * 1000 : null, result: g.resultMessage || "" };
-        finished.set(ref.id, info);
+        finished.set(key, info);
         return { finished: true, ...info };
       } catch {
         /* network error: treat as unknown */
@@ -174,22 +179,23 @@
   // on the (finished) game before the user even clicks; "Free Review" then just reveals it.
   // Closing hides it, so reopening is instant; leaving the game page removes it.
   let savedOverflow = null;
-  let overlayFor = null; // game id the overlay belongs to
+  let overlayFor = null; // game key the overlay belongs to
   let pendingOverlay = null;
   function ensureOverlay(ref, payload) {
+    const game = gameKey(ref);
     const existing = document.getElementById(OVERLAY_ID);
-    if (existing && overlayFor === ref.id) return existing;
+    if (existing && overlayFor === game) return existing;
     if (existing) closeOverlay(true);
-    if (pendingOverlay?.id === ref.id) return pendingOverlay.promise;
+    if (pendingOverlay?.game === game) return pendingOverlay.promise;
 
     // A click can arrive while the background is creating the hidden overlay. Both callers
     // get the same frame so the click can reveal it as soon as it's ready.
-    const pending = { id: ref.id };
+    const pending = { game };
     pendingOverlay = pending;
     pending.promise = chrome.runtime.sendMessage({ type: "prepare-review", payload })
       .then(({ key }) => {
         if (pendingOverlay !== pending || !isFinishedHere(ref)) return null;
-        return buildOverlay(ref.id, key);
+        return buildOverlay(game, key);
       })
       .finally(() => {
         if (pendingOverlay === pending) pendingOverlay = null;
@@ -219,8 +225,8 @@
     }
   }
   /** Creates the overlay, hidden. */
-  function buildOverlay(id, key) {
-    overlayFor = id;
+  function buildOverlay(game, key) {
+    overlayFor = game;
     const wrap = document.createElement("div");
     wrap.id = OVERLAY_ID;
     wrap.className = "fgr-hidden";
@@ -411,6 +417,35 @@
     row.append(btn);
     return row;
   }
+
+  /** Keep bot reviews near the native CTA and outside the animated Play Bots panel. */
+  function syncBotButton() {
+    const sidebar = document.getElementById("board-layout-sidebar");
+    const review = sidebar?.querySelector('.game-review-buttons-component a[class*="cc-button-primary"]');
+    const controls = sidebar?.querySelector(".game-controls-controller-component, .game-icons-container-component");
+    const besideReview = !!review?.getClientRects().length;
+    const anchor = besideReview ? review : controls;
+    let row = document.getElementById(BOT_ROW_ID);
+    if (!anchor?.getClientRects().length) {
+      row?.remove();
+      showPill();
+      return;
+    }
+    if (!row) {
+      const button = makeOwnButton();
+      if (!button) return showPill();
+      button.classList.remove("fgr-pop");
+      row = inRow(button);
+      row.id = BOT_ROW_ID;
+    }
+    if (besideReview) {
+      if (review.nextElementSibling !== row) review.after(row);
+    } else if (controls.previousElementSibling !== row) {
+      controls.before(row);
+    }
+    removeEl(BTN_ID);
+  }
+
   /** A chess.com-style secondary button of our own, or null if chess.com's classes can't be found. */
   function makeOwnButton() {
     const h = ccHash();
@@ -584,13 +619,13 @@
   }
 
   // ---------------------------------------------------------------- main loop
-  let lastGame = null; // id of the game page we're on (chess.com rewrites the URL as you browse moves)
+  let lastGame = null; // game key (chess.com rewrites the URL as you browse moves)
   let lastCheck = 0;
   let retries = 0; // "not finished yet" answers for the current game
   let checking = false;
   let finishedHere = false; // the current game is confirmed finished
   function isFinishedHere(ref) {
-    if (!ref || !finishedHere || ref.id !== lastGame) return false;
+    if (!ref || !finishedHere || gameKey(ref) !== lastGame) return false;
     const current = gameRef();
     return !!current && current.id === ref.id && current.type === ref.type;
   }
@@ -606,8 +641,9 @@
    * Our pop-up when chess.com shows no game-over modal of its own; otherwise the row under
    * chess.com's move list; the floating pill only if chess.com shows no review button at all.
    */
-  function syncButtons() {
+  function syncButtons(ref) {
     if (!finishedHere) return;
+    if (ref.type === "computer") return syncBotButton();
     if (document.getElementById(POP_ID)) {
       // Our pop-up only stands in for chess.com's modal; if theirs appears, ours goes.
       if (!gameOverModalOpen()) {
@@ -630,19 +666,20 @@
       }
       return;
     }
-    if (ref.id !== lastGame) {
+    const key = gameKey(ref);
+    if (key !== lastGame) {
       // A different game (not just a different move or tab of the same one).
-      lastGame = ref.id;
+      lastGame = key;
       finishedHere = false;
       lastCheck = 0;
       retries = 0;
       clearUi();
     }
-    syncButtons();
+    syncButtons(ref);
     if (finishedHere || checking) return;
     // While the game is on, do nothing at all: no requests, no changes to the page.
     if (!pageShowsResult()) {
-      if (looksInProgress()) seenInProgress.add(ref.id);
+      if (looksInProgress()) seenInProgress.add(key);
       return;
     }
     if (Date.now() - lastCheck < (retries ? retryDelay(retries) : 0)) return;
@@ -652,7 +689,7 @@
       // chess.com's page says it's over; confirm with chess.com before showing anything.
       const status = await gameStatus(ref);
       const cur = gameRef();
-      if (!status || !cur || cur.id !== ref.id) return; // navigated away meanwhile
+      if (!status || !cur || gameKey(cur) !== key) return; // navigated away meanwhile
       if (!status.finished) {
         // Not over yet as far as chess.com's data goes (it lags the page, or a stale result row):
         // stay silent and ask again soon.
@@ -661,12 +698,12 @@
         return;
       }
       finishedHere = true;
-      syncButtons();
+      syncButtons(ref);
       // Only games that ended while (or just before) the user was here get a head start.
-      if (seenInProgress.has(ref.id) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS)) {
+      if (seenInProgress.has(key) || (status.endTime && Date.now() - status.endTime < JUST_ENDED_MS)) {
         preloadOverlay(ref).catch(() => {}); // the button can still open the review
       }
-      await maybePrompt(ref, status);
+      if (ref.type !== "computer") await maybePrompt(ref, status);
     } finally {
       checking = false;
     }
@@ -787,7 +824,7 @@
   // Cheap while a game is on: update() only reads the page then.
   let pending = false;
   if (alive()) observer = new MutationObserver(() => {
-    if (pending || finishedHere) return;
+    if (pending || (finishedHere && gameRef()?.type !== "computer")) return;
     pending = true;
     setTimeout(() => {
       pending = false;

@@ -570,7 +570,8 @@ function renderMoveList() {
     else if (i === 0) html += `<div class="num">${p.moveNumber}.</div><div></div>`;
     const r = S.results[i];
     const icon = r ? iconSvg(r.cls) : `<span class="noicon"></span>`;
-    html += `<button type="button" class="mv ${r ? "c-" + r.cls : ""}" data-k="${i + 1}" title="${r ? esc(clsLabel(r.cls)) : ""}">${icon}${esc(p.san)}</button>`;
+    const color = r ? `style="--move-color:${COLORS[r.cls]}"` : "";
+    html += `<button type="button" class="mv ${r ? "c-" + r.cls : ""}" ${color} data-k="${i + 1}" title="${r ? esc(clsLabel(r.cls)) : ""}">${icon}${esc(p.san)}</button>`;
   });
   el.innerHTML = html;
   el.querySelectorAll(".mv").forEach((b) => (b.onclick = () => goto(+b.dataset.k, false)));

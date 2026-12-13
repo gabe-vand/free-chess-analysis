@@ -26,11 +26,13 @@ chess.com tabs.
 
 ## Use
 
-- Open any finished game on chess.com and click **Free Review** in the sidebar, just above the
-  move controls. The button only appears once the game is
-  over (see Fair play). It's styled with chess.com's own button classes but kept out of
+- Open a finished game on chess.com, including a bot match, and click **Free Review** in the
+  sidebar, just above the move controls. The button only appears once the game is over (see Fair play).
+  It's styled with chess.com's own button classes but kept out of
   chess.com's game-over window, so it isn't mistaken for their Game Review.
   If chess.com shows no review button at all, a small floating button appears bottom-right.
+  Bot matches show **Free Review** in the sidebar's Game Review area, including while
+  chess.com's result popup is open.
 - **Lichess** works the same way: on a finished game at `lichess.org/<game id>`, **Free Review**
   appears under the moves (after Rematch / Analysis board when you've just played, or at the
   bottom of the moves panel on a finished game's page), drawn in Lichess's own colours. The
@@ -156,11 +158,10 @@ game rating estimates that performance from the moves of both players:
 - Each player's move quality is compared with what is typical for that matchup (their rating and
   their opponent's).
 - Comparing the two players of the same game cancels out how hard the game was.
-- The size of the swing is fitted so that the estimates explain real results.
-- The swing can never exceed the form that ratings show. A typical game rating lands within about
-  ±160-200 of the rating.
+- The review displays 120% of the fitted swing from the player's starting rating.
+- Above 90% accuracy, the moves-only estimate can raise the game rating. Its weight increases
+  with accuracy, reaching 45% at 100%.
 
-92% / 96% of the time in bullet / blitz / rapid. The higher pre-game rating wins only 55-61% of
 
 different scale (a Lichess blitz 1755 is about a chess.com blitz 1500). So a Lichess game's ratings
 are first converted to chess.com's scale for the game's time control, the game rating is worked out

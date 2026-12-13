@@ -1,4 +1,4 @@
-import { iconSvg } from "./icons.js";
+import { COLORS, iconSvg } from "./icons.js";
 
 const FILES = "abcdefgh";
 export const defaultPieceUrl = (color, type) => `../img/pieces/${color}${type.toUpperCase()}.svg`;
@@ -153,14 +153,16 @@ export class Board {
 
     // Highlights (the selection's highlight and dots are kept separately).
     let hl = "";
-    const addHl = (sq, cls) => {
+    const addHl = (sq, cls, color) => {
       const { x, y } = this.xy(sq);
-      hl += `<div class="hl ${cls}" style="transform:translate(${x * 100}%,${y * 100}%)"></div>`;
+      const tint = color ? `;--move-color:${color}` : "";
+      hl += `<div class="hl ${cls}" style="transform:translate(${x * 100}%,${y * 100}%)${tint}"></div>`;
     };
     if (state.lastMove) {
-      const tone = state.cls ? `cls-${state.cls}` : "plain";
-      addHl(state.lastMove.from, `last ${tone}`);
-      addHl(state.lastMove.to, `last ${tone}`);
+      const color = COLORS[state.cls];
+      const cls = color ? "last classified" : "last plain";
+      addHl(state.lastMove.from, cls, color);
+      addHl(state.lastMove.to, cls, color);
     }
     if (state.check) addHl(state.check, "check");
     this.hlEl.querySelectorAll(".hl:not(.sel)").forEach((n) => n.remove());

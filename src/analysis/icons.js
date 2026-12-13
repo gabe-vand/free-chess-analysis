@@ -1,15 +1,15 @@
-// Classification badges: our own simple round icons, in our own colour scheme.
+// Classification colors. Forced uses our neutral gray.
 export const COLORS = {
-  brilliant: "#1ba3d6",
-  great: "#8b7cf0",
-  best: "#2fae78",
-  excellent: "#67c29a",
-  good: "#8fa79b",
-  book: "#9a7b63",
-  inaccuracy: "#e3b341",
-  mistake: "#e57a35",
-  miss: "#d9608f",
-  blunder: "#c9343f",
+  brilliant: "#26c2a3",
+  great: "#749bbf",
+  best: "#81b64c",
+  excellent: "#81b64c",
+  good: "#95b776",
+  book: "#d5a47d",
+  inaccuracy: "#f7c631",
+  mistake: "#ffa459",
+  miss: "#ff7769",
+  blunder: "#fa412d",
   forced: "#8a8f98",
 };
 

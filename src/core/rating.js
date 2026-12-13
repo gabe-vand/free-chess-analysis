@@ -4,8 +4,9 @@
 // day), and the better performance wins. The game rating is the best estimate of that performance
 // from the moves of BOTH players: each player's move quality is measured against what is typical
 // for that matchup (your rating and your opponent's), and comparing the two players of the same
-// game cancels out how hard the game was. How big a swing the moves can justify is fitted so the
-// estimates explain real results, and can never exceed the game-to-game form that ratings show.
+// game cancels out how hard the game was. The fitted model predicts game-to-game form. The
+// displayed rating gives the form estimate more room and uses more evidence from the player's
+// own moves as their accuracy approaches 100%.
 //
 // Without ratings (e.g. a pasted PGN): a plain estimate from the moves alone, which is pulled
 // towards the middle (one game is weak evidence of someone's level).
@@ -129,7 +130,12 @@ export function gameRatings(g, timeControl, ratings = {}, result, opts = {}) {
       // White's moves score a little higher in an even game (first-move edge): split it evenly.
       const edge = c === "w" ? p.mu / 2 : -p.mu / 2;
       const perf = x[o] != null ? p.own * (x[c] - edge) + p.opp * (x[o] + edge) : p.solo * (x[c] - edge);
-      out[c] = round(fromCc(pre[c] + perf));
+      const estimate = pre[c] + 1.2 * perf;
+      // For clean games, let the moves-only model pull a low estimate up. Its influence
+      // increases from zero at 90% accuracy to 45% at 100%.
+      const moveWeight = 0.45 * Math.max(0, (Math.min(f[c].acc, 1) - 0.9) / 0.1);
+      const upside = Math.max(0, predictWith(model, f[c]) - estimate);
+      out[c] = round(fromCc(estimate + moveWeight * upside));
     }
     return out;
   }
