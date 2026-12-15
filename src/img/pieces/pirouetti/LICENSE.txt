@@ -1,0 +1,4 @@
+Chess piece images ("pirouetti" set) by pirouetti (https://lichess.org/@/pirouetti).
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later version: https://www.gnu.org/licenses/agpl-3.0.txt
+Obtained from https://github.com/lichess-org/lila/tree/master/public/piece/pirouetti
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)

@@ -92,6 +92,11 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   chrome.storage.local.get("fgr:openMode", (v) => {
     if (v && v["fgr:openMode"] === "sametab") chrome.storage.local.set({ "fgr:openMode": "overlay" });
   });
+  // 1.4.0 no longer reads chess.com themes: drop the saved one and rename the theme setting.
+  chrome.storage.local.remove("fgr:theme");
+  chrome.storage.local.get("fgr:themeMode", (v) => {
+    if (v && v["fgr:themeMode"] === "chesscom") chrome.storage.local.set({ "fgr:themeMode": "site" });
+  });
   // Chrome doesn't put content scripts into tabs that were already open, so after an install,
   // update or reload, chess.com tabs would have no Free Review button until refreshed. Add it now.
   // (Any copy left over from the previous version notices it's disconnected and removes itself.)

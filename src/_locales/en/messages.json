@@ -60,23 +60,47 @@
   "settingLook": {
     "message": "Look"
   },
-  "lookBothSites": {
-    "message": "My chess.com / Lichess theme"
-  },
   "lookClassic": {
     "message": "Classic"
-  },
-  "lookChesscom": {
-    "message": "My chess.com theme"
-  },
-  "lookChesscomVisit": {
-    "message": "My chess.com theme (visit chess.com first)"
   },
   "lookLichess": {
     "message": "My Lichess theme"
   },
   "lookLichessVisit": {
     "message": "My Lichess theme (visit lichess.org first)"
+  },
+  "settingBoard": {
+    "message": "Board"
+  },
+  "settingPieces": {
+    "message": "Pieces"
+  },
+  "boardWood": {
+    "message": "Wood"
+  },
+  "boardMaple": {
+    "message": "Maple"
+  },
+  "boardBlueMarble": {
+    "message": "Blue marble"
+  },
+  "boardGreenMarble": {
+    "message": "Green marble"
+  },
+  "boardBlue": {
+    "message": "Blue"
+  },
+  "boardOlive": {
+    "message": "Olive"
+  },
+  "boardTournament": {
+    "message": "Tournament"
+  },
+  "boardSlate": {
+    "message": "Slate"
+  },
+  "boardSeaGlass": {
+    "message": "Sea glass"
   },
   "settingOpen": {
     "message": "Open reviews"
@@ -118,7 +142,7 @@
     "message": "Show a 'Review this game' prompt on chess.com or Lichess when a game ends"
   },
   "tipSounds": {
-    "message": "chess.com's move, capture, castle and check sounds while you step through the game"
+    "message": "Move, capture, castle and check sounds while you step through the game"
   },
   "tipPreAnalyse": {
     "message": "When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed."
@@ -288,6 +312,9 @@
   },
   "creditPieces": {
     "message": "Pieces:"
+  },
+  "creditBoard": {
+    "message": "Board:"
   },
   "creditOpenings": {
     "message": "Openings:"

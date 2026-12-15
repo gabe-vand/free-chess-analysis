@@ -19,17 +19,34 @@ This extension (all files under `src/`) is distributed under the GNU General Pub
 - Source: https://github.com/jhlywa/chess.js
 - Licence: see `src/lib/LICENSE-chess.js.txt`
 
-## cburnett chess pieces (CC BY-SA 3.0)
+## Chess piece sets
 
-- Files: `src/img/pieces/*.svg`
-- By Colin M.L. Burnett, via https://github.com/lichess-org/lila
-- Licence: https://creativecommons.org/licenses/by-sa/3.0/ (see `src/img/pieces/LICENSE.txt`)
+All obtained from https://github.com/lichess-org/lila/tree/master/public/piece, licences as listed in
+lila's COPYING.md. Each folder `src/img/pieces/<set>/` has a `LICENSE.txt` with the details.
+
+- `merida`: Armando Hernandez Marroquin, GPL-2.0-or-later. The black pieces' fill is changed
+  from `#1f1a17` to `#27231f`.
+- `cburnett`: Colin M.L. Burnett, GPL-2.0-or-later
+- `chessnut`: Alexis Luengas, Apache-2.0
+- `fantasy`, `celtic`, `spatial`: Maurizio Monge, MIT
+- `pirouetti`: pirouetti, AGPL-3.0-or-later
+- `mpchess`: Maxime Chupin, GPL-3.0-or-later
+- `papercut`: Nikolay Anzarov, CC BY 4.0
+
+## Board images (AGPL-3.0-or-later)
+
+- Files: `src/img/board/wood4.jpg`, `maple2.jpg`, `blue-marble.jpg`, `marble.jpg`, `blue3.jpg`, `olive.jpg`
+- By the lila authors, via https://github.com/lichess-org/lila/tree/master/public/images/board
+- Licence: GNU AGPL version 3 or later, as listed in lila's COPYING.md:
+  https://www.gnu.org/licenses/agpl-3.0.txt. The images are unmodified; they are their complete source.
+- The Tournament, Slate and Sea glass boards are our own flat colours (`src/analysis/looks.js`).
 
 ## Extension icon (CC BY-SA 3.0)
 
 - Files: `src/img/icon16.png`, `src/img/icon48.png`, `src/img/icon128.png` (source: `store/icon-source/icon.svg`)
-- Built from the cburnett knight above (Colin M.L. Burnett, CC BY-SA 3.0) on our own tile and star,
-  so the icon is shared under the same licence: https://creativecommons.org/licenses/by-sa/3.0/
+- Built from the cburnett knight (Colin M.L. Burnett, CC BY-SA 3.0, via
+  https://github.com/lichess-org/lila) on our own tile and star, so the icon is shared under the
+  same licence: https://creativecommons.org/licenses/by-sa/3.0/
 
 ## Opening book positions (CC0)
 
@@ -44,6 +61,4 @@ This extension (all files under `src/`) is distributed under the GNU General Pub
 ## chess.com
 
 Not affiliated with, endorsed by, or sponsored by Chess.com, LLC. "chess.com" is used only to
-describe compatibility. Board and piece theme images are not bundled. When the user chooses
-"My chess.com theme", they are loaded from chess.com's image server for the theme already selected
-on that user's own account.
+describe compatibility. No chess.com images, sounds or other assets are bundled or loaded.

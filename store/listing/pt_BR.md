@@ -36,7 +36,7 @@ O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extens
 ⚡ RÁPIDO E FAMILIAR
 • Uma análise rápida em segundos, refinada em segundo plano até a profundidade total
 • A análise começa assim que a partida termina, então costuma estar pronta quando você clica
-• No chess.com, o tabuleiro usa o seu tema de tabuleiro e peças
+• 9 tabuleiros e 9 conjuntos de peças para escolher, ou o seu próprio tema no Lichess
 • Mais de 3.400 aberturas com nome e um livro com mais de 11.000 posições de mestres
 • Cole um PGN ou digite um nome de usuário para escolher entre as partidas recentes
 

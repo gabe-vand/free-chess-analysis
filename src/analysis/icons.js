@@ -1,4 +1,4 @@
-// Classification badges: a rounded tile per class, coloured from good (cool) to bad (warm).
+// Classification badges: a square-cornered tile per class, coloured from good (cool) to bad (warm).
 export const COLORS = {
   brilliant: "#9b5de5",
   great: "#3a86ff",
@@ -19,7 +19,7 @@ const INK = { inaccuracy: "#2a1d00" };
 const text = (s, size = 11.5, spacing = -1) =>
   `<text x="12" y="16.3" text-anchor="middle" font-size="${size}" font-weight="800" letter-spacing="${spacing}">${s}</text>`;
 const stroke = (d, w = 2.3) =>
-  `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="miter"/>`;
 
 const GLYPH = {
   brilliant: text("!!"),
@@ -40,5 +40,5 @@ const GLYPH = {
 
 export function iconSvg(cls) {
   const ink = INK[cls] || "#fff";
-  return `<svg class="cls-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="${COLORS[cls]}" stroke="rgba(0,0,0,.28)" stroke-width="1"/><g fill="${ink}" color="${ink}" font-family="system-ui,Segoe UI,sans-serif">${GLYPH[cls]}</g></svg>`;
+  return `<svg class="cls-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5" fill="${COLORS[cls]}" stroke="rgba(0,0,0,.28)" stroke-width="1"/><g fill="${ink}" color="${ink}" font-family="system-ui,Segoe UI,sans-serif">${GLYPH[cls]}</g></svg>`;
 }

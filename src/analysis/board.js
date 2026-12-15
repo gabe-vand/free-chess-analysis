@@ -1,7 +1,7 @@
 import { COLORS, iconSvg } from "./icons.js";
 
 const FILES = "abcdefgh";
-export const defaultPieceUrl = (color, type) => `../img/pieces/${color}${type.toUpperCase()}.svg`;
+export const defaultPieceUrl = (color, type) => `../img/pieces/merida/${color}${type.toUpperCase()}.svg`;
 let PIECE_URL = defaultPieceUrl;
 
 function parseFen(fen) {
@@ -101,7 +101,7 @@ export class Board {
    */
   setTheme(theme) {
     PIECE_URL = theme && theme.pieceUrl ? theme.pieceUrl : defaultPieceUrl;
-    this.el.classList.toggle("themed", !!(theme && theme.boardImage));
+    // Without a board image the CSS default (the built-in wood board) shows.
     this.squaresEl.style.backgroundImage = theme && theme.boardImage ? `url("${theme.boardImage}")` : "";
     const root = document.documentElement.style;
     if (theme && theme.light) {

@@ -1,0 +1,6 @@
+Board images by the lila authors, obtained unmodified from
+https://github.com/lichess-org/lila/tree/master/public/images/board
+Files: wood4.jpg, maple2.jpg, blue-marble.jpg, marble.jpg, blue3.jpg, olive.jpg
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later version:
+https://www.gnu.org/licenses/agpl-3.0.txt
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)

@@ -1,0 +1,4 @@
+Chess piece images ("cburnett" set) by Colin M.L. Burnett.
+Licensed under the GNU General Public License, version 2 or (at your option) any later version: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Obtained from https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)

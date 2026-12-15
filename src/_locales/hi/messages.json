@@ -53,23 +53,47 @@
   "settingLook": {
     "message": "लुक"
   },
-  "lookBothSites": {
-    "message": "मेरी chess.com / Lichess थीम"
-  },
   "lookClassic": {
     "message": "क्लासिक"
-  },
-  "lookChesscom": {
-    "message": "मेरी chess.com थीम"
-  },
-  "lookChesscomVisit": {
-    "message": "मेरी chess.com थीम (पहले chess.com खोलें)"
   },
   "lookLichess": {
     "message": "मेरी Lichess थीम"
   },
   "lookLichessVisit": {
     "message": "मेरी Lichess थीम (पहले lichess.org खोलें)"
+  },
+  "settingBoard": {
+    "message": "बोर्ड"
+  },
+  "settingPieces": {
+    "message": "मोहरे"
+  },
+  "boardWood": {
+    "message": "लकड़ी"
+  },
+  "boardMaple": {
+    "message": "मेपल"
+  },
+  "boardBlueMarble": {
+    "message": "नीला संगमरमर"
+  },
+  "boardGreenMarble": {
+    "message": "हरा संगमरमर"
+  },
+  "boardBlue": {
+    "message": "नीला"
+  },
+  "boardOlive": {
+    "message": "जैतूनी"
+  },
+  "boardTournament": {
+    "message": "टूर्नामेंट"
+  },
+  "boardSlate": {
+    "message": "स्लेट"
+  },
+  "boardSeaGlass": {
+    "message": "समुद्री काँच"
   },
   "settingOpen": {
     "message": "रिव्यू कहाँ खुले"
@@ -111,7 +135,7 @@
     "message": "गेम ख़त्म होने पर chess.com या Lichess पर 'इस गेम का रिव्यू करें' पूछें"
   },
   "tipSounds": {
-    "message": "गेम देखते समय चाल, कैप्चर, कैसलिंग और चेक की chess.com वाली आवाज़ें"
+    "message": "गेम देखते समय चाल, कैप्चर, कैसलिंग और चेक की आवाज़ें"
   },
   "tipPreAnalyse": {
     "message": "आपका खेला या देखा हुआ गेम ख़त्म होते ही रिव्यू बैकग्राउंड में शुरू हो जाता है, ताकि खोलते ही तैयार मिले। सिर्फ़ ख़त्म हो चुके गेम ही एनालाइज़ होते हैं।"
@@ -279,6 +303,9 @@
   },
   "creditPieces": {
     "message": "मोहरे:"
+  },
+  "creditBoard": {
+    "message": "बोर्ड:"
   },
   "creditOpenings": {
     "message": "ओपनिंग:"

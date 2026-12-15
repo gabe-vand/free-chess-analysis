@@ -56,7 +56,7 @@ draw arrows (Shift, Ctrl or Alt for green, red or blue).
 - A coach that explains each move in plain words: the tactic it plays or misses, what it allows,
   and what the best move would have done
 - Show best move / best line, key moments, and **Learn from mistakes** to retry your errors
-- Board, pieces and background can follow your site theme
+- 9 boards and 9 piece sets to choose from (wood and Merida by default), or your own Lichess theme on Lichess games
 - Engine depth: 12 (fast), 16 (standard) or 20 (deep)
 
 ## How it works
@@ -123,7 +123,7 @@ run `node tools/check-locales.mjs`. Store listing translations are in `store/lis
 ```
 src/                 the extension (load this folder)
   background.js      opens the review tab
-  content/           Free Review button and theme detection on chess.com and Lichess
+  content/           Free Review button on chess.com and Lichess, Lichess theme detection
   analysis/          review page UI
   core/              engine wrapper, classifier, coach, accuracy, game rating, game loaders
   engine/            Stockfish 19 lite (WASM)
@@ -140,7 +140,7 @@ Licensed under GPLv3 (`LICENSE`); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTIC
 
 - Stockfish.js by Nathan Rugg (GPLv3)
 - chess.js (BSD-2-Clause)
-- cburnett piece set (CC BY-SA 3.0)
+- Piece sets and board images from Lichess (GPL, AGPL, MIT, Apache 2.0, CC BY; see the notices); cburnett knight in the icon (CC BY-SA 3.0)
 - lichess-org/chess-openings and the Lichess game database (CC0)
 
 Not affiliated with chess.com or Lichess.

@@ -53,23 +53,47 @@
   "settingLook": {
     "message": "Apparence"
   },
-  "lookBothSites": {
-    "message": "Mon thème chess.com / Lichess"
-  },
   "lookClassic": {
     "message": "Classique"
-  },
-  "lookChesscom": {
-    "message": "Mon thème chess.com"
-  },
-  "lookChesscomVisit": {
-    "message": "Mon thème chess.com (ouvrez d'abord chess.com)"
   },
   "lookLichess": {
     "message": "Mon thème Lichess"
   },
   "lookLichessVisit": {
     "message": "Mon thème Lichess (ouvrez d'abord lichess.org)"
+  },
+  "settingBoard": {
+    "message": "Échiquier"
+  },
+  "settingPieces": {
+    "message": "Pièces"
+  },
+  "boardWood": {
+    "message": "Bois"
+  },
+  "boardMaple": {
+    "message": "Érable"
+  },
+  "boardBlueMarble": {
+    "message": "Marbre bleu"
+  },
+  "boardGreenMarble": {
+    "message": "Marbre vert"
+  },
+  "boardBlue": {
+    "message": "Bleu"
+  },
+  "boardOlive": {
+    "message": "Olive"
+  },
+  "boardTournament": {
+    "message": "Tournoi"
+  },
+  "boardSlate": {
+    "message": "Ardoise"
+  },
+  "boardSeaGlass": {
+    "message": "Verre de mer"
   },
   "settingOpen": {
     "message": "Ouvrir les analyses"
@@ -111,7 +135,7 @@
     "message": "Proposer d'analyser la partie sur chess.com ou Lichess quand elle se termine"
   },
   "tipSounds": {
-    "message": "Les sons de chess.com pour les coups, prises, roques et échecs quand vous parcourez la partie"
+    "message": "Sons des coups, prises, roques et échecs quand vous parcourez la partie"
   },
   "tipPreAnalyse": {
     "message": "Quand une partie que vous avez jouée ou regardée se termine, l'analyse démarre en arrière-plan et sera prête à l'ouverture. Seules les parties terminées sont analysées."
@@ -279,6 +303,9 @@
   },
   "creditPieces": {
     "message": "Pièces :"
+  },
+  "creditBoard": {
+    "message": "Plateau :"
   },
   "creditOpenings": {
     "message": "Ouvertures :"

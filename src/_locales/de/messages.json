@@ -53,23 +53,47 @@
   "settingLook": {
     "message": "Aussehen"
   },
-  "lookBothSites": {
-    "message": "Mein chess.com-/Lichess-Design"
-  },
   "lookClassic": {
     "message": "Klassisch"
-  },
-  "lookChesscom": {
-    "message": "Mein chess.com-Design"
-  },
-  "lookChesscomVisit": {
-    "message": "Mein chess.com-Design (erst chess.com besuchen)"
   },
   "lookLichess": {
     "message": "Mein Lichess-Design"
   },
   "lookLichessVisit": {
     "message": "Mein Lichess-Design (erst lichess.org besuchen)"
+  },
+  "settingBoard": {
+    "message": "Brett"
+  },
+  "settingPieces": {
+    "message": "Figuren"
+  },
+  "boardWood": {
+    "message": "Holz"
+  },
+  "boardMaple": {
+    "message": "Ahorn"
+  },
+  "boardBlueMarble": {
+    "message": "Blauer Marmor"
+  },
+  "boardGreenMarble": {
+    "message": "Grüner Marmor"
+  },
+  "boardBlue": {
+    "message": "Blau"
+  },
+  "boardOlive": {
+    "message": "Oliv"
+  },
+  "boardTournament": {
+    "message": "Turnier"
+  },
+  "boardSlate": {
+    "message": "Schiefer"
+  },
+  "boardSeaGlass": {
+    "message": "Meerglas"
   },
   "settingOpen": {
     "message": "Analysen öffnen"
@@ -111,7 +135,7 @@
     "message": "Nach Partieende auf chess.com oder Lichess anbieten, die Partie zu analysieren"
   },
   "tipSounds": {
-    "message": "Die Geräusche von chess.com für Züge, Schlagen, Rochade und Schach beim Durchgehen der Partie"
+    "message": "Geräusche für Züge, Schlagen, Rochade und Schach beim Durchgehen der Partie"
   },
   "tipPreAnalyse": {
     "message": "Wenn eine Partie, die du gespielt oder angesehen hast, endet, startet die Analyse im Hintergrund und ist fertig, wenn du sie öffnest. Analysiert werden nur beendete Partien."
@@ -279,6 +303,9 @@
   },
   "creditPieces": {
     "message": "Figuren:"
+  },
+  "creditBoard": {
+    "message": "Brett:"
   },
   "creditOpenings": {
     "message": "Eröffnungen:"

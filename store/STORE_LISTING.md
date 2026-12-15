@@ -46,7 +46,7 @@ Stockfish 19 analyses finished standard games on your device. The extension is f
 ⚡ FAST AND FAMILIAR
 • A quick review is ready in seconds and keeps refining to full depth in the background
 • Reviews start as soon as a game ends, so they are usually ready by the time you click
-• On chess.com, the review board uses your board and piece theme
+• 9 boards and 9 piece sets to choose from, or your own Lichess theme on Lichess
 • 3,400+ named openings and an opening book of 11,000+ master positions
 • Paste a game link or PGN, or type a username to pick from their recent games
 • Available in English, Español, Português, Deutsch, Français, Русский and हिन्दी
@@ -93,7 +93,7 @@ Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La ext
 ⚡ RÁPIDO Y FAMILIAR
 • Un análisis rápido en segundos que se afina en segundo plano hasta la profundidad completa
 • El análisis empieza al terminar la partida, así que suele estar listo cuando haces clic
-• En chess.com, el tablero usa tu tema de tablero y piezas
+• Tablero clásico de torneo con piezas Merida, o tu propio tema en Lichess
 • Más de 3.400 aperturas con nombre y un libro de más de 11.000 posiciones de maestros
 • Pega un PGN o escribe un nombre de usuario para elegir entre sus partidas recientes
 
@@ -139,7 +139,7 @@ O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extens
 ⚡ RÁPIDO E FAMILIAR
 • Uma análise rápida em segundos, refinada em segundo plano até a profundidade total
 • A análise começa assim que a partida termina, então costuma estar pronta quando você clica
-• No chess.com, o tabuleiro usa o seu tema de tabuleiro e peças
+• Tabuleiro clássico de torneio com peças Merida, ou o seu próprio tema no Lichess
 • Mais de 3.400 aberturas com nome e um livro com mais de 11.000 posições de mestres
 • Cole um PGN ou digite um nome de usuário para escolher entre as partidas recentes
 
@@ -185,7 +185,7 @@ Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiter
 ⚡ SCHNELL UND VERTRAUT
 • Eine schnelle Analyse in Sekunden, die im Hintergrund bis zur vollen Tiefe verfeinert wird
 • Die Analyse startet, sobald die Partie endet, und ist meist fertig, wenn du klickst
-• Auf chess.com übernimmt das Brett dein Brett- und Figurendesign
+• Klassisches Turnierbrett mit Merida-Figuren, auf Lichess auch dein eigenes Design
 • Über 3.400 benannte Eröffnungen und ein Eröffnungsbuch mit über 11.000 Meisterstellungen
 • PGN einfügen oder einen Benutzernamen eingeben und aus den letzten Partien wählen
 
@@ -231,7 +231,7 @@ Stockfish 19 analyse les parties standard terminées sur votre appareil. L’ext
 ⚡ RAPIDE ET FAMILIER
 • Une analyse rapide en quelques secondes, affinée en arrière-plan jusqu'à la profondeur complète
 • L'analyse démarre dès la fin de la partie, elle est donc souvent prête quand vous cliquez
-• Sur chess.com, l'échiquier reprend votre thème d'échiquier et de pièces
+• Échiquier de tournoi classique avec pièces Merida, ou votre propre thème sur Lichess
 • Plus de 3 400 ouvertures nommées et un livre de plus de 11 000 positions de maîtres
 • Collez un PGN ou saisissez un nom d'utilisateur pour choisir parmi ses parties récentes
 
@@ -277,7 +277,7 @@ Stockfish 19 анализирует завершённые стандартны�
 ⚡ БЫСТРО И ПРИВЫЧНО
 • Быстрый разбор за секунды, который уточняется в фоне до полной глубины
 • Разбор начинается сразу после окончания партии и обычно готов к моменту клика
-• На chess.com доска использует вашу тему доски и фигур
+• Классическая турнирная доска с фигурами Merida или ваша тема на Lichess
 • Более 3 400 дебютов с названиями и книга из 11 000+ позиций мастеров
 • Вставьте PGN или введите имя пользователя, чтобы выбрать из его последних партий
 
@@ -323,7 +323,7 @@ Stockfish 19 आपके डिवाइस पर पूरे हो चु�
 ⚡ तेज़ और जाना-पहचाना
 • कुछ ही सेकंड में तेज़ रिव्यू, जो बैकग्राउंड में पूरी गहराई तक बेहतर होता रहता है
 • गेम खत्म होते ही रिव्यू शुरू हो जाता है, इसलिए क्लिक करने तक आमतौर पर तैयार रहता है
-• chess.com पर, बोर्ड आपकी बोर्ड और मोहरों की थीम इस्तेमाल करता है
+• Merida मोहरों वाला क्लासिक टूर्नामेंट बोर्ड, या Lichess पर आपकी अपनी थीम
 • 3,400+ नाम वाली ओपनिंग्स और 11,000+ मास्टर पोज़िशन्स की ओपनिंग बुक
 • PGN पेस्ट करें, या यूज़रनेम लिखकर उसके हाल के गेम्स में से चुनें
 
@@ -371,7 +371,7 @@ Provides local Stockfish reviews of finished standard chess games from chess.com
 - **storage:** Saves engine reviews, board themes, and user settings in the browser. It also keeps the local count and preference for rating reminders.
 - **scripting:** Adds the review feature to supported chess.com and Lichess tabs that were already open when the extension was installed or updated.
 - **contextMenus:** Adds the optional Support this extension command to the toolbar icon's context menu.
-- **Host permission `https://www.chess.com/*`:** Adds Free Review to finished chess.com games, checks game status, downloads finished-game data, and reads the selected board and piece theme. Requests can use the chess.com session already in the browser.
+- **Host permission `https://www.chess.com/*`:** Adds Free Review to finished chess.com games, checks game status, and downloads finished-game data. Requests can use the chess.com session already in the browser.
 - **Host permission `https://api.chess.com/*`:** Looks up public game archives for username searches and as a fallback when loading a finished chess.com game.
 - **Host permission `https://lichess.org/*`:** Adds Free Review to finished Lichess games, checks status, downloads finished-game data and the selected theme, and finds recent games by username.
 

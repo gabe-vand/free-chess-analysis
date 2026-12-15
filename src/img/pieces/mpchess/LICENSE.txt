@@ -1,0 +1,4 @@
+Chess piece images ("mpchess" set) by Maxime Chupin (https://github.com/chupinmaxime).
+Licensed under the GNU General Public License, version 3 or (at your option) any later version: https://www.gnu.org/licenses/gpl-3.0.txt
+Obtained from https://github.com/lichess-org/lila/tree/master/public/piece/mpchess
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)

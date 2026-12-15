@@ -1,0 +1,4 @@
+Chess piece images ("papercut" set) by Nikolay Anzarov (https://nikoichu.itch.io/).
+Licensed under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+Obtained from https://github.com/lichess-org/lila/tree/master/public/piece/papercut
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)

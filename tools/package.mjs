@@ -13,7 +13,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(src, "manifest.json"), "ut
 // Sanity checks: every file the manifest/pages reference must exist.
 const required = [
   "background.js", "content/content.js", "content/content.css", "content/lichess.js", "content/clock.js", "core/lichess.js",
-  "analysis/analysis.html", "analysis/app.js", "engine/stockfish-19-lite-single.js",
+  "analysis/analysis.html", "analysis/app.js", "analysis/sounds.js", "analysis/looks.js", "img/board/wood4.jpg", "img/pieces/merida/wK.svg",
+  "engine/stockfish-19-lite-single.js",
   "engine/stockfish-19-lite-single.wasm", "engine/COPYING-stockfish.txt", "data/openings.json",
   "data/sample-opera-game.pgn", "welcome/welcome.html", "welcome/welcome.css", "welcome/welcome.js",
   "i18n.js", "_locales/en/messages.json",

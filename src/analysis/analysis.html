@@ -21,7 +21,11 @@
     </div>
     <div class="settings">
       <button class="btn kofi-btn" id="supportBtn" type="button" hidden aria-expanded="false" aria-controls="kofiPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h12.5a.5.5 0 0 1 .5.5V9h1a3 3 0 0 1 0 6h-1.35A6 6 0 0 1 11 19H9a6 6 0 0 1-6-6V8a1 1 0 0 1 1-1Zm13 4v1.9c0 .03 0 .07-.01.1H18a1 1 0 0 0 0-2h-1Zm-6.5 5.2 2.6-2.7a1.5 1.5 0 0 0-2.12-2.12l-.48.49-.48-.49a1.5 1.5 0 0 0-2.12 2.12l2.6 2.7Z"/></svg><span data-i18n="supportMe">Support me</span></button>
-      <button class="btn ghost" id="loadBtn" type="button" data-i18n="loadGame">Load game</button>
+      <div class="menu">
+        <button class="btn ghost" id="loadBtn" type="button" aria-expanded="false" aria-controls="loadPop" data-i18n="loadGame">Load game</button>
+        <!-- With a review open, #loaderView moves in here as a small menu; with none, it fills the panel. -->
+        <div class="load-pop" id="loadPop" hidden></div>
+      </div>
       <div class="menu">
         <button class="btn ghost" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPop" data-i18n="settings">⚙ Settings</button>
         <div class="settings-pop" id="settingsPop" hidden>
@@ -34,8 +38,34 @@
           </label>
           <label><span data-i18n="settingLook">Look</span>
             <select id="themeSel">
-              <option value="chesscom" data-i18n="lookChesscom">My chess.com theme</option>
+              <option value="site" data-i18n="lookLichess">My Lichess theme</option>
               <option value="classic" data-i18n="lookClassic">Classic</option>
+            </select>
+          </label>
+          <label><span data-i18n="settingBoard">Board</span>
+            <select id="boardSel">
+              <option value="wood4" data-i18n="boardWood">Wood</option>
+              <option value="maple2" data-i18n="boardMaple">Maple</option>
+              <option value="blue-marble" data-i18n="boardBlueMarble">Blue marble</option>
+              <option value="marble" data-i18n="boardGreenMarble">Green marble</option>
+              <option value="blue3" data-i18n="boardBlue">Blue</option>
+              <option value="olive" data-i18n="boardOlive">Olive</option>
+              <option value="tournament" data-i18n="boardTournament">Tournament</option>
+              <option value="slate" data-i18n="boardSlate">Slate</option>
+              <option value="seaglass" data-i18n="boardSeaGlass">Sea glass</option>
+            </select>
+          </label>
+          <label><span data-i18n="settingPieces">Pieces</span>
+            <select id="piecesSel">
+              <option value="merida">Merida</option>
+              <option value="cburnett">Cburnett</option>
+              <option value="chessnut">Chessnut</option>
+              <option value="fantasy">Fantasy</option>
+              <option value="celtic">Celtic</option>
+              <option value="spatial">Spatial</option>
+              <option value="pirouetti">Pirouetti</option>
+              <option value="mpchess">MPChess</option>
+              <option value="papercut">Papercut</option>
             </select>
           </label>
           <label><span data-i18n="settingOpen">Open reviews</span>
@@ -47,12 +77,27 @@
           <label class="check" title="Show a 'Review this game' prompt on chess.com or Lichess when a game ends" data-i18n-title="tipPrompt">
             <input type="checkbox" id="autoPopup" /> <span data-i18n="settingPrompt">Prompt me after games</span>
           </label>
-          <label class="check" title="chess.com's move, capture, castle and check sounds while you step through the game" data-i18n-title="tipSounds">
+          <label class="check" title="Move, capture, castle and check sounds while you step through the game" data-i18n-title="tipSounds">
             <input type="checkbox" id="moveSounds" /> <span data-i18n="settingSounds">Move sounds</span>
           </label>
           <label class="check" title="When a game you played or watched ends, start the review in the background so it's ready when you open it. Only finished games are ever analysed." data-i18n-title="tipPreAnalyse">
             <input type="checkbox" id="preAnalyse" /> <span data-i18n="settingPreAnalyse">Start reviewing as soon as a game ends</span>
           </label>
+          <section class="lowtime">
+            <button id="lowTime" class="toggle" type="button" aria-pressed="false">
+              <span data-i18n="settingLowTime">Low-time warnings</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <div id="lowTimeOptions" class="lowtime-options" hidden>
+              <label class="range"><span><span data-i18n="settingLowTimeAt">Start warning at</span> <b id="lowTimeAtValue">10s</b></span>
+                <input type="range" id="lowTimeAt" min="3" max="15" step="1" value="10" />
+              </label>
+              <div class="how" data-i18n="settingLowTimeHow">Warn me with</div>
+              <label class="check"><input type="checkbox" id="lowTimeFlash" /> <span data-i18n="lowTimeFlash">Red flash</span></label>
+              <label class="check"><input type="checkbox" id="lowTimeNumber" /> <span data-i18n="lowTimeNumber">Seconds popping up</span></label>
+              <label class="check"><input type="checkbox" id="lowTimeVoice" /> <span data-i18n="lowTimeVoice">Spoken countdown</span></label>
+            </div>
+          </section>
           <a class="support-link" id="supportSettings" target="_blank" rel="noopener" hidden data-i18n="supportExtension">♥ Support this extension</a>
         </div>
       </div>
@@ -198,7 +243,7 @@
 
   <footer class="credits">
     <span data-i18n="creditEngine">Engine:</span> <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPLv3) ·
-    <span data-i18n="creditPieces">Pieces:</span> cburnett (CC BY-SA 3.0) · <span data-i18n="creditOpenings">Openings:</span> lichess-org/chess-openings (CC0) ·
+    <span data-i18n="creditPieces">Pieces:</span> merida &amp; more, via lila (GPL/MIT/Apache/CC BY) · <span data-i18n="creditBoard">Board:</span> via lila (AGPLv3+) · <span data-i18n="creditOpenings">Openings:</span> lichess-org/chess-openings (CC0) ·
     <span data-i18n="notAffiliated">Not affiliated with chess.com.</span><span id="supportFooter" hidden> · <a class="support-link" target="_blank" rel="noopener" data-i18n="support">♥ Support</a></span>
   </footer>
 

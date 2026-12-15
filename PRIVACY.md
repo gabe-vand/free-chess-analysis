@@ -1,6 +1,6 @@
 # Privacy Policy for Free Chess Review
 
-_Last updated December 3, 2026_
+_Last updated December 14, 2026_
 
 Free Chess Review runs Stockfish in your browser. The developer receives no game data,
 analysis results, browsing history, or usage analytics from the extension.
@@ -16,10 +16,10 @@ analysis results, browsing history, or usage analytics from the extension.
   site's public game API. If chess.com's game endpoint fails, the extension may send names
   read from the chess.com page, including your signed-in username if available, to
   `api.chess.com` to find the finished game in public archives.
-- **Themes and sounds.** The extension reads the board, pieces, and background used by the
-  supported site and may load the matching artwork or chess.com move sounds from chess.com's
-  asset hosts or Lichess's image hosts. It uses your chess.com or Lichess username locally to
-  put your side of the board at the bottom.
+- **Themes.** On Lichess, if you choose "My Lichess theme", the extension reads the board and
+  pieces you use there and loads that artwork from Lichess's image hosts. It does not read
+  themes on chess.com. Move sounds are bundled with the extension. It uses your chess.com or
+  Lichess username locally to put your side of the board at the bottom.
 
 Game IDs and lookups go to the relevant chess service. Pasted PGNs and engine results stay
 in the browser. The extension has no developer-operated server or analytics.

@@ -53,23 +53,47 @@
   "settingLook": {
     "message": "Оформление"
   },
-  "lookBothSites": {
-    "message": "Моя тема chess.com / Lichess"
-  },
   "lookClassic": {
     "message": "Классика"
-  },
-  "lookChesscom": {
-    "message": "Моя тема chess.com"
-  },
-  "lookChesscomVisit": {
-    "message": "Моя тема chess.com (сначала зайдите на chess.com)"
   },
   "lookLichess": {
     "message": "Моя тема Lichess"
   },
   "lookLichessVisit": {
     "message": "Моя тема Lichess (сначала зайдите на lichess.org)"
+  },
+  "settingBoard": {
+    "message": "Доска"
+  },
+  "settingPieces": {
+    "message": "Фигуры"
+  },
+  "boardWood": {
+    "message": "Дерево"
+  },
+  "boardMaple": {
+    "message": "Клён"
+  },
+  "boardBlueMarble": {
+    "message": "Синий мрамор"
+  },
+  "boardGreenMarble": {
+    "message": "Зелёный мрамор"
+  },
+  "boardBlue": {
+    "message": "Синяя"
+  },
+  "boardOlive": {
+    "message": "Оливковая"
+  },
+  "boardTournament": {
+    "message": "Турнирная"
+  },
+  "boardSlate": {
+    "message": "Сланец"
+  },
+  "boardSeaGlass": {
+    "message": "Морское стекло"
   },
   "settingOpen": {
     "message": "Открывать разбор"
@@ -111,7 +135,7 @@
     "message": "Когда партия на chess.com или Lichess заканчивается, предлагать её разобрать"
   },
   "tipSounds": {
-    "message": "Звуки chess.com для ходов, взятий, рокировки и шаха при просмотре партии"
+    "message": "Звуки ходов, взятий, рокировки и шаха при просмотре партии"
   },
   "tipPreAnalyse": {
     "message": "Когда сыгранная или просмотренная партия заканчивается, разбор начинается в фоне и будет готов к открытию. Анализируются только завершённые партии."
@@ -279,6 +303,9 @@
   },
   "creditPieces": {
     "message": "Фигуры:"
+  },
+  "creditBoard": {
+    "message": "Доска:"
   },
   "creditOpenings": {
     "message": "Дебюты:"

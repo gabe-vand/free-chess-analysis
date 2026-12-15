@@ -1,0 +1,6 @@
+Chess piece images ("merida" set) by Armando Hernandez Marroquin.
+Licensed under the GNU General Public License, version 2 or (at your option) any later version:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Obtained from https://github.com/lichess-org/lila/tree/master/public/piece/merida
+(licence as listed in https://github.com/lichess-org/lila/blob/master/COPYING.md)
+Modified: the black pieces' fill is changed from #1f1a17 to #27231f.

@@ -8,8 +8,8 @@
   --muted: #9ba2ae;
   --accent: #49b98c;
   --accent-ink: #ffffff;
-  --sq-light: #e4e8ea;
-  --sq-dark: #7f95a5;
+  --sq-light: #ecd2a4; /* coordinate colours for the wood4 board */
+  --sq-dark: #7a4f2c;
   --radius: 10px;
   --board: min(calc(100vh - 200px), calc(100vw - 520px), 820px); /* 200 = top bar, padding, the two player rows and the credits line */
 }
@@ -59,6 +59,27 @@ a { color: #9cc7ff; }
 .settings-pop[hidden] { display: none; }
 .settings-pop label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 13px; }
 .settings-pop select { margin-left: 0; width: 100%; padding: 6px; }
+.settings-pop .lowtime { padding-top: 12px; border-top: 1px solid var(--line); }
+.settings-pop .toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.settings-pop .toggle:hover { border-color: var(--muted); }
+.settings-pop .switch {
+  position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--line); transition: background 0.15s;
+}
+.settings-pop .switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--muted); transition: transform 0.15s, background 0.15s;
+}
+.settings-pop .toggle[aria-pressed="true"] .switch { background: var(--accent); }
+.settings-pop .toggle[aria-pressed="true"] .switch::after { transform: translateX(14px); background: #fff; }
+.lowtime-options { display: flex; flex-direction: column; gap: 9px; margin-top: 11px; padding: 0 2px; font-size: 13px; }
+.lowtime-options[hidden] { display: none; }
+.lowtime-options .range b { color: var(--accent); }
+.lowtime-options input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+.lowtime-options .how { font-weight: 600; margin-top: 2px; }
 .settings .check { display: flex; flex-direction: row !important; align-items: center; gap: 8px; cursor: pointer; }
 /* Inside the page overlay: leave room for the overlay's close button. */
 body.embedded .topbar { padding-right: 60px; }
@@ -167,10 +188,9 @@ body.embedded .topbar { padding-right: 60px; }
 }
 .b-squares { position: absolute; inset: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
 .sq { position: relative; }
-.board.themed .b-squares { background-size: 100% 100%; }
-.board.themed .sq.light, .board.themed .sq.dark { background: transparent; }
-.sq.light { background: var(--sq-light); }
-.sq.dark { background: var(--sq-dark); }
+/* The built-in board is Lichess's "wood4" (AGPLv3+); a Lichess theme swaps in its own image. */
+.b-squares { background: url("../img/board/wood4.jpg") 0 0 / 100% 100%; }
+.board .b-squares { background-size: 100% 100%; }
 .c-rank, .c-file { position: absolute; font-size: calc(var(--board) / 50); font-weight: 700; }
 .c-rank { top: 3px; left: 4px; }
 .c-file { bottom: 2px; right: 5px; }
@@ -479,6 +499,26 @@ body.embedded .topbar { padding-right: 60px; }
 .loader-sample-arrow { color: var(--loader-focus); font-size: 20px; }
 .loader-sample:hover { color: var(--loader-focus); }
 
+/* With a review open, the loader sits in a small menu under "Load game". */
+.load-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 380px;
+  max-height: calc(100vh - 90px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 12px 30px #0008; color: var(--text);
+}
+.load-pop[hidden] { display: none; }
+.load-pop .loader { padding: 14px; }
+.load-pop .loader h1 { font-size: 16px; letter-spacing: 0; }
+.load-pop .loader-intro, .load-pop .loader-back { display: none !important; }
+.load-pop .loader-methods { margin-top: 12px; }
+.load-pop .loader-methods label { min-height: 34px; }
+.load-pop .loader-form:not([hidden]) { margin-top: 14px; }
+.load-pop .loader-form select { margin-left: 0; }
+.load-pop .loader-form :is(textarea, input, select) { min-height: 38px; padding: 7px 10px; }
+.load-pop .loader-actions .btn { min-height: 38px; }
+.load-pop .recent { max-height: 300px; overflow-y: auto; }
+.load-pop .loader-sample:not([hidden]) { margin-top: 14px; padding-top: 10px; }
+
 /* "Enjoying Free Chess Review?" rating prompt: small, dismissible, review panel only. */
 .rate-bar {
   margin: 10px 14px 0; padding: 9px 10px 9px 12px; display: grid;
@@ -523,19 +563,7 @@ body.embedded .topbar { padding-right: 60px; }
   .settings { gap: 2px; }
   .settings .btn.ghost { padding-inline: 6px; }
   .settings-pop { width: min(300px, calc(100vw - 70px)); }
+  .load-pop { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; }
   .loader-actions .btn { width: 100%; }
 }
 
-/* ---------- the user's site background ---------- */
-body.has-bg {
-  background-color: var(--user-bg-color, var(--bg));
-  background-image: var(--user-bg-image, none);
-  background-size: var(--user-bg-size, cover);
-  background-repeat: var(--user-bg-repeat, no-repeat);
-  background-position: var(--user-bg-position, center);
-  background-attachment: fixed;
-}
-body.has-bg .topbar { background: rgba(0, 0, 0, 0.35); border-bottom-color: rgba(255, 255, 255, 0.06); backdrop-filter: blur(6px); }
-body.has-bg .panel { background: rgba(30, 34, 41, 0.92); border-color: rgba(255, 255, 255, 0.06); backdrop-filter: blur(8px); }
-body.has-bg .player, body.has-bg .credits { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-body.has-bg .credits { color: rgba(255, 255, 255, 0.6); }

@@ -36,7 +36,7 @@ Stockfish 19 analyses finished standard games on your device. The extension is f
 ⚡ FAST AND FAMILIAR
 • A quick review is ready in seconds and keeps refining to full depth in the background
 • Reviews start as soon as a game ends, so they are usually ready by the time you click
-• On chess.com, the review board uses your board and piece theme
+• 9 boards and 9 piece sets to choose from, or your own Lichess theme on Lichess
 • 3,400+ named openings and an opening book of 11,000+ master positions
 • Paste a game link or PGN, or type a username to pick from their recent games
 • Available in English, Español, Português, Deutsch, Français, Русский and हिन्दी

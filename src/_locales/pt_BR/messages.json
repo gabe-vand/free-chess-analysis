@@ -53,23 +53,47 @@
   "settingLook": {
     "message": "Aparência"
   },
-  "lookBothSites": {
-    "message": "Meu tema do chess.com / Lichess"
-  },
   "lookClassic": {
     "message": "Clássico"
-  },
-  "lookChesscom": {
-    "message": "Meu tema do chess.com"
-  },
-  "lookChesscomVisit": {
-    "message": "Meu tema do chess.com (visite o chess.com antes)"
   },
   "lookLichess": {
     "message": "Meu tema do Lichess"
   },
   "lookLichessVisit": {
     "message": "Meu tema do Lichess (visite o lichess.org antes)"
+  },
+  "settingBoard": {
+    "message": "Tabuleiro"
+  },
+  "settingPieces": {
+    "message": "Peças"
+  },
+  "boardWood": {
+    "message": "Madeira"
+  },
+  "boardMaple": {
+    "message": "Bordo"
+  },
+  "boardBlueMarble": {
+    "message": "Mármore azul"
+  },
+  "boardGreenMarble": {
+    "message": "Mármore verde"
+  },
+  "boardBlue": {
+    "message": "Azul"
+  },
+  "boardOlive": {
+    "message": "Oliva"
+  },
+  "boardTournament": {
+    "message": "Torneio"
+  },
+  "boardSlate": {
+    "message": "Ardósia"
+  },
+  "boardSeaGlass": {
+    "message": "Vidro do mar"
   },
   "settingOpen": {
     "message": "Abrir as análises"
@@ -111,7 +135,7 @@
     "message": "Mostrar um aviso para analisar a partida no chess.com ou no Lichess quando ela terminar"
   },
   "tipSounds": {
-    "message": "Os sons do chess.com para lances, capturas, roques e xeques enquanto você percorre a partida"
+    "message": "Sons de lances, capturas, roques e xeques enquanto você percorre a partida"
   },
   "tipPreAnalyse": {
     "message": "Quando uma partida que você jogou ou assistiu termina, a análise começa em segundo plano e fica pronta quando você abrir. Só partidas terminadas são analisadas."
@@ -279,6 +303,9 @@
   },
   "creditPieces": {
     "message": "Peças:"
+  },
+  "creditBoard": {
+    "message": "Tabuleiro:"
   },
   "creditOpenings": {
     "message": "Aberturas:"

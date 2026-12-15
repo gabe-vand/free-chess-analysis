@@ -1,6 +1,8 @@
 import { Chess } from "../lib/chess.js";
 import { Board, defaultPieceUrl } from "./board.js";
+import { builtInLook } from "./looks.js";
 import { iconSvg, COLORS } from "./icons.js";
+import { playSound } from "./sounds.js";
 import { createWorkerEngine } from "../core/engine.js";
 import { gameFromPgn, materialBalance, uciLineToSan } from "../core/game.js";
 import { evaluateGame, classifyGame, summarize, makeBook, ANALYSIS_VERSION } from "../core/analyzer.js";
@@ -1068,16 +1070,27 @@ function finishAnalysis() {
 }
 
 // ---------------------------------------------------------------- loading games
+// The loader is a full page while no review is open, and a small menu under "Load game" once one is.
 function showView(name) {
   const loader = $("#loaderView");
   const openingLoader = name === "loader";
+  const asMenu = openingLoader && !!S.game;
   const focusInLoader = loader.contains(document.activeElement);
+  const home = asMenu ? $("#loadPop") : $(".panel");
+  if (loader.parentElement !== home) home.prepend(loader);
+  if (asMenu) {
+    $("#settingsPop").hidden = true;
+    $("#settingsBtn").setAttribute("aria-expanded", "false");
+  }
   loader.hidden = !openingLoader;
-  $("#reviewView").hidden = openingLoader;
+  $("#loadPop").hidden = !asMenu;
+  $("#loadBtn").setAttribute("aria-expanded", String(asMenu));
+  $("#reviewView").hidden = openingLoader && !asMenu;
   if (openingLoader) $("#rateBar").hidden = true;
-  document.body.classList.toggle("loader-open", openingLoader);
+  document.body.classList.toggle("loader-open", openingLoader && !asMenu);
   if (!openingLoader && focusInLoader) $("#startReview").focus({ preventScroll: true });
 }
+const loadMenuOpen = () => !$("#loadPop").hidden;
 
 function showLoader(err, { pending = false } = {}) {
   showView("loader");
@@ -1340,28 +1353,19 @@ function nextRetry() {
 }
 
 // ---------------------------------------------------------------- move sounds
-// chess.com's own move sounds, played from chess.com's servers (the same files its board uses),
-// whenever the position on the board changes: stepping through the game, playing lines, the
-// best-move comparison and moves you make. Off in Settings → "Move sounds".
-const SOUND_BASE = "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/";
-const sounds = {};
+// Played whenever the position on the board changes: stepping through the game, playing lines,
+// the best-move comparison and moves you make (sounds.js). Off in Settings → "Move sounds".
 let soundsOn = true;
 let lastSoundAt = 0;
-function sound(name) {
+function sound(kind) {
   if (!soundsOn) return;
   // Holding an arrow key would otherwise stack dozens of sounds.
   const now = performance.now();
   if (now - lastSoundAt < 45) return;
   lastSoundAt = now;
-  let a = sounds[name];
-  if (!a) {
-    a = sounds[name] = new Audio(SOUND_BASE + name + ".mp3");
-    a.preload = "auto";
-  }
-  a.currentTime = 0;
-  a.play().catch(() => {}); // offline, or no click on the page yet (browser autoplay rule)
+  playSound(kind);
 }
-/** Picks chess.com's sound for the move that takes the board from what it shows now to st. */
+/** Picks the sound for the move that takes the board from what it shows now to st. */
 function playMoveSound(st) {
   const prev = board.fen;
   if (!prev || prev === st.fen || !st.lastMove) return;
@@ -1375,11 +1379,17 @@ function playMoveSound(st) {
   };
   const moved = pieceAt(st.fen, st.lastMove.to);
   const before = pieceAt(prev, st.lastMove.from);
-  if (st.check) return sound("move-check");
+  if (st.check) {
+    let mate = false;
+    try {
+      mate = new Chess(st.fen).isCheckmate();
+    } catch {}
+    return sound(mate ? "end" : "check");
+  }
   if (st.castleRook) return sound("castle");
   if (before && moved && before.type === "p" && moved.type !== "p") return sound("promote");
   if (count(st.fen) < count(prev)) return sound("capture");
-  sound(moved && moved.color === S.left ? "move-self" : "move-opponent");
+  sound("move");
 }
 
 function renderRetryBoard(animate) {
@@ -1513,7 +1523,9 @@ $("#navEnd").onclick = () => goto(Infinity, false);
 $("#flipBtn").onclick = () => flip();
 $("#arrowBtn").onclick = () => toggleBest();
 $("#startReview").onclick = () => { switchTab("moves"); goto(1, true); };
-$("#loadBtn").onclick = () => {
+$("#loadBtn").onclick = (e) => {
+  e.stopPropagation();
+  if (loadMenuOpen()) return returnToReview();
   showLoader();
   $("#loaderMethods :checked").focus();
 };
@@ -1597,7 +1609,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("#loaderView").hidden && S.game) return returnToReview();
   if (e.key === "Escape" && EMBEDDED && !S.variation && !S.retry) return closeEmbedded();
   if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!S.game || $("#reviewView").hidden) return;
+  if (!S.game || $("#reviewView").hidden || loadMenuOpen()) return;
   const k = e.key;
   if (k === "ArrowRight") {
     if (!$("#tab-report").hidden) switchTab("moves");
@@ -1625,9 +1637,9 @@ $("#board").addEventListener(
 );
 
 // ---------------------------------------------------------------- board theme
-const CHESSCOM_ASSET = /^https:\/\/(?:images\.chesscomfiles\.com\/chess-themes|assets-themes\.chess\.com\/image)\/[\w./%-]+$/;
-// A review follows the tab it came from. Other open chess.com tabs may update the
-// saved fallback, but must never replace this review's appearance.
+// Our board and pieces by default ("Classic"). On Lichess games, "My Lichess theme" uses the
+// board and pieces the user picked on Lichess. A review follows the tab it came from: other
+// open Lichess tabs may update the saved fallback, but never this review's appearance.
 let sourceAppearance = null;
 async function savedTheme(site, key) {
   return sourceAppearance?.site === site ? sourceAppearance.value : (await store.get(key)) || {};
@@ -1691,58 +1703,35 @@ async function lichessTheme(t) {
   return theme.pieceUrl || theme.boardImage ? theme : null;
 }
 
-const themeText = (key) => t(key); // applyTheme's own "t" is the theme
+const themeText = (key) => t(key);
+/** "site" (the user's Lichess theme on Lichess games) or "classic". Older versions stored "chesscom". */
+const themeModeOf = (v) => (v === "classic" ? "classic" : "site");
 async function applyTheme() {
   const run = ++themeRun;
-  const mode = (await store.get("fgr:themeMode")) || "chesscom";
+  const mode = themeModeOf(await store.get("fgr:themeMode"));
   const sel = $("#themeSel");
   if (run !== themeRun) return;
   sel.value = mode;
-  if (S.site === "lichess") {
-    // A Lichess game: the user's Lichess board and pieces (no page background).
-    const lt = await savedTheme("lichess", "fgr:themeLichess");
-    const theme = mode === "chesscom" ? await lichessTheme(lt) : null;
-    if (run !== themeRun) return;
-    sel.options[0].textContent = themeText(lt.boardUrl || lt.pieces ? "lookLichess" : "lookLichessVisit");
-    applyBackground(null);
-    return board.setTheme(theme);
-  }
-  const t = await savedTheme("chesscom", "fgr:theme");
-  if (run !== themeRun) return;
-  const has = !!(t.boardUrl || t.pieces || t.pieceTemplate || t.background);
-  sel.options[0].textContent = themeText(has ? "lookChesscom" : "lookChesscomVisit");
-  applyBackground(mode === "chesscom" ? t.background : null);
-  if (mode !== "chesscom" || !has) return board.setTheme(null);
-  const theme = {};
-  const keys = ["w", "b"].flatMap((c) => ["p", "n", "b", "r", "q", "k"].map((r) => c + r));
-  if (t.pieces && keys.every((k) => CHESSCOM_ASSET.test(t.pieces[k] || ""))) {
-    theme.pieceUrl = (color, type) => t.pieces[color + type];
-  } else if (t.pieceTemplate && CHESSCOM_ASSET.test(t.pieceTemplate.replace("{p}", "wp"))) {
-    theme.pieceUrl = (color, type) => t.pieceTemplate.replace("{p}", color + type);
-  }
-  if (t.boardUrl && CHESSCOM_ASSET.test(t.boardUrl)) {
-    // The colours only tint the coordinate labels; keep the board image even if sampling fails.
-    const colors = cssColorOk(t.light) && cssColorOk(t.dark) ? { light: t.light, dark: t.dark } : await sampleBoardColors(t.boardUrl);
-    Object.assign(theme, { boardImage: t.boardUrl }, colors || {});
-  }
+  const lt = await savedTheme("lichess", "fgr:themeLichess");
+  const site = S.site === "lichess" && mode === "site" ? await lichessTheme(lt) : null;
+  const boardId = await store.get("fgr:board");
+  const pieces = await store.get("fgr:pieces");
   if (run !== themeRun) return; // a newer call (e.g. the game turned out to be from Lichess) won
-  board.setTheme(theme);
+  sel.options[0].textContent = themeText(lt.boardUrl || lt.pieces ? "lookLichess" : "lookLichessVisit");
+  $("#boardSel").value = builtInLook(boardId).id;
+  $("#piecesSel").value = builtInLook(null, pieces).set;
+  // The board and pieces picked in Settings, with the Lichess theme's parts (if any) on top.
+  board.setTheme({ ...builtInLook(boardId, pieces), ...(site || {}) });
 }
 
-/** Paints the user's chess.com page background behind the review (validated values only). */
-function applyBackground(bg) {
-  const st = document.body.style;
-  const ok = (v, re) => (typeof v === "string" && re.test(v) ? v : null);
-  const image = bg && typeof bg.image === "string" && CHESSCOM_ASSET.test(bg.image) ? bg.image : null;
-  const color = bg && ok(bg.color, /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\))$/i);
-  document.body.classList.toggle("has-bg", !!(image || color));
-  st.setProperty("--user-bg-color", color || "");
-  st.setProperty("--user-bg-image", image ? `url("${image}")` : "none");
-  st.setProperty("--user-bg-size", (bg && ok(bg.size, /^[\w\s.%-]+$/)) || "cover");
-  st.setProperty("--user-bg-repeat", (bg && ok(bg.repeat, /^[\w\s-]+$/)) || "no-repeat");
-  st.setProperty("--user-bg-position", (bg && ok(bg.position, /^[\w\s.%-]+$/)) || "center");
-}
-
+$("#boardSel").onchange = async (e) => {
+  await store.set("fgr:board", e.target.value);
+  applyTheme();
+};
+$("#piecesSel").onchange = async (e) => {
+  await store.set("fgr:pieces", e.target.value);
+  applyTheme();
+};
 $("#themeSel").onchange = async (e) => {
   await store.set("fgr:themeMode", e.target.value);
   applyTheme();
@@ -1750,7 +1739,7 @@ $("#themeSel").onchange = async (e) => {
 if (hasChrome && chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
-    if (changes["fgr:theme"] || changes["fgr:themeMode"] || changes["fgr:themeLichess"]) applyTheme();
+    if (changes["fgr:themeMode"] || changes["fgr:themeLichess"] || changes["fgr:board"] || changes["fgr:pieces"]) applyTheme();
     if (changes["fgr:ratePrompt"]) $("#rateBar").hidden = true;
   });
 }
@@ -1851,9 +1840,49 @@ document.addEventListener("visibilitychange", () => {
   mode.value = (await store.get("fgr:openMode")) === "newtab" ? "newtab" : "overlay";
   mode.onchange = () => store.set("fgr:openMode", mode.value);
 })();
+// Low-time warnings (content/clock.js), same keys and defaults as the toolbar popup: off by
+// default; when on, when they start (3-15 s) and how they warn. At least one way stays ticked.
+// Redrawn from storage on every change, so this menu and the popup always agree.
+const LOW_KEYS = ["fgr:lowTime", "fgr:lowTimeAt", "fgr:lowTimeFlash", "fgr:lowTimeNumber", "fgr:lowTimeVoice"];
+const LOW_WAYS = [["lowTimeFlash", true], ["lowTimeNumber", false], ["lowTimeVoice", false]];
+async function showLowTime() {
+  const v = {};
+  for (const k of LOW_KEYS) v[k] = await store.get(k);
+  const on = v["fgr:lowTime"] === true;
+  $("#lowTime").setAttribute("aria-pressed", String(on));
+  $("#lowTimeOptions").hidden = !on;
+  $("#lowTimeAt").value = String(Math.min(15, Math.max(3, Number(v["fgr:lowTimeAt"]) || 10)));
+  $("#lowTimeAtValue").textContent = $("#lowTimeAt").value + "s";
+  for (const [id, fallback] of LOW_WAYS) {
+    const w = v["fgr:" + id];
+    $("#" + id).checked = typeof w === "boolean" ? w : fallback;
+  }
+}
+showLowTime();
+$("#lowTime").onclick = () => {
+  const on = $("#lowTime").getAttribute("aria-pressed") !== "true";
+  $("#lowTime").setAttribute("aria-pressed", String(on));
+  $("#lowTimeOptions").hidden = !on;
+  store.set("fgr:lowTime", on);
+};
+$("#lowTimeAt").oninput = () => ($("#lowTimeAtValue").textContent = $("#lowTimeAt").value + "s");
+$("#lowTimeAt").onchange = () => store.set("fgr:lowTimeAt", Number($("#lowTimeAt").value));
+for (const [id] of LOW_WAYS) {
+  const el = $("#" + id);
+  el.onchange = () => {
+    if (!LOW_WAYS.some(([w]) => $("#" + w).checked)) el.checked = true;
+    store.set("fgr:" + id, el.checked);
+  };
+}
+if (hasChrome && chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && LOW_KEYS.some((k) => k in changes)) showLowTime();
+  });
+}
 const settingsBtn = $("#settingsBtn");
 const settingsPop = $("#settingsPop");
 function setSettingsOpen(open) {
+  if (open && loadMenuOpen()) returnToReview();
   settingsPop.hidden = !open;
   settingsBtn.setAttribute("aria-expanded", String(open));
 }
@@ -1862,7 +1891,8 @@ settingsBtn.onclick = (e) => {
   setSettingsOpen(settingsPop.hidden);
 };
 document.addEventListener("click", (e) => {
-  if (!settingsPop.hidden && !e.target.closest(".menu")) setSettingsOpen(false);
+  if (!settingsPop.hidden && !e.target.closest("#settingsPop, #settingsBtn")) setSettingsOpen(false);
+  if (loadMenuOpen() && e.target.isConnected && !e.target.closest("#loadPop, #loaderView")) returnToReview();
 });
 
 // ---------------------------------------------------------------- embedded in chess.com

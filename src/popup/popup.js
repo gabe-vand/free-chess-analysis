@@ -18,42 +18,54 @@ function bindCheck(id, key) {
 }
 
 bindSelect("depth", "fgr:depth", 16, Number);
-bindSelect("themeMode", "fgr:themeMode", "chesscom");
+bindSelect("themeMode", "fgr:themeMode", "site");
+bindSelect("board", "fgr:board", "wood4");
+bindSelect("pieces", "fgr:pieces", "merida");
 bindSelect("openMode", "fgr:openMode", "overlay");
 bindCheck("autoPopup", "fgr:autoPopup");
 bindCheck("sounds", "fgr:sounds");
 bindCheck("preAnalyse", "fgr:preAnalyse");
 
 // Low-time warnings (content/clock.js): off by default; when on, pick when they start (3–15 s)
-// and how they warn. At least one way stays ticked.
+// and how they warn. At least one way stays ticked. Redrawn from storage on every change, so
+// this and the review page's Settings menu always agree.
+const LOW_KEYS = ["fgr:lowTime", "fgr:lowTimeAt", "fgr:lowTimeFlash", "fgr:lowTimeNumber", "fgr:lowTimeVoice"];
+const WAYS = [["lowTimeFlash", true], ["lowTimeNumber", false], ["lowTimeVoice", false]];
 const lowTime = $("#lowTime");
-function showLowTime(on) {
+const at = $("#lowTimeAt");
+function showLowTimeOn(on) {
   lowTime.setAttribute("aria-pressed", String(on));
   $("#lowTimeOptions").hidden = !on;
 }
-get("fgr:lowTime").then((v) => showLowTime(v === true));
+const showAt = () => ($("#lowTimeAtValue").textContent = at.value + "s");
+async function showLowTime() {
+  const v = await chrome.storage.local.get(LOW_KEYS);
+  showLowTimeOn(v["fgr:lowTime"] === true);
+  at.value = String(Math.min(15, Math.max(3, Number(v["fgr:lowTimeAt"]) || 10)));
+  showAt();
+  for (const [id, fallback] of WAYS) {
+    const w = v["fgr:" + id];
+    $("#" + id).checked = typeof w === "boolean" ? w : fallback;
+  }
+}
+showLowTime();
 lowTime.onclick = () => {
   const on = lowTime.getAttribute("aria-pressed") !== "true";
-  showLowTime(on);
+  showLowTimeOn(on);
   set("fgr:lowTime", on);
 };
-const at = $("#lowTimeAt");
-const showAt = () => ($("#lowTimeAtValue").textContent = at.value + "s");
-get("fgr:lowTimeAt").then((v) => {
-  at.value = String(Math.min(15, Math.max(3, Number(v) || 10)));
-  showAt();
-});
 at.oninput = showAt;
 at.onchange = () => set("fgr:lowTimeAt", Number(at.value));
-const WAYS = [["lowTimeFlash", true], ["lowTimeNumber", false], ["lowTimeVoice", false]];
-for (const [id, fallback] of WAYS) {
+for (const [id] of WAYS) {
   const el = $("#" + id);
-  get("fgr:" + id).then((v) => (el.checked = typeof v === "boolean" ? v : fallback));
   el.onchange = () => {
     if (!WAYS.some(([w]) => $("#" + w).checked)) el.checked = true;
     set("fgr:" + id, el.checked);
   };
 }
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && LOW_KEYS.some((k) => k in changes)) showLowTime();
+});
 
 // On a finished chess.com or Lichess game: offer the review in a new tab (in-progress games never get one).
 (async () => {
