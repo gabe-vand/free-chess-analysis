@@ -344,10 +344,10 @@
     "message": "शानदार"
   },
   "cls_great": {
-    "message": "बढ़िया चाल"
+    "message": "एकमात्र चाल"
   },
   "cls_best": {
-    "message": "सबसे अच्छी चाल"
+    "message": "शीर्ष चाल"
   },
   "cls_excellent": {
     "message": "बेहतरीन"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ बढ़िया चाल है!",
+    "message": "$MOVE$ एकमात्र अच्छी चाल है!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ सबसे अच्छी चाल है",
+    "message": "$MOVE$ इंजन की शीर्ष चाल है",
     "placeholders": {
       "move": {
         "content": "$1"

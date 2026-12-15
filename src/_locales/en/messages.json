@@ -354,10 +354,10 @@
     "message": "Brilliant"
   },
   "cls_great": {
-    "message": "Great Move"
+    "message": "Only Move"
   },
   "cls_best": {
-    "message": "Best Move"
+    "message": "Top Move"
   },
   "cls_excellent": {
     "message": "Excellent"
@@ -375,7 +375,7 @@
     "message": "Mistake"
   },
   "cls_miss": {
-    "message": "Miss"
+    "message": "Missed Chance"
   },
   "cls_blunder": {
     "message": "Blunder"
@@ -393,7 +393,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ is a great move!",
+    "message": "$MOVE$ is the only good move!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -401,7 +401,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ is the best move",
+    "message": "$MOVE$ is the engine's top move",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -449,7 +449,7 @@
     }
   },
   "phrase_miss": {
-    "message": "$MOVE$ is a miss",
+    "message": "$MOVE$ misses the chance",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -787,7 +787,7 @@
     }
   },
   "retryWas_miss": {
-    "message": "In the game, $MOVE$ was a miss.",
+    "message": "In the game, $MOVE$ missed the chance.",
     "placeholders": {
       "move": {
         "content": "$1"

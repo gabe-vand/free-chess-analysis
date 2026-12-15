@@ -34,7 +34,7 @@ export function parseLichessUrl(url) {
 }
 
 /**
- * Lichess's clock as a chess.com-style TimeControl header (what the rating model reads):
+ * Lichess's clock as a PGN TimeControl header (what the rating model reads):
  * "300+3" / "180" for real-time games (seconds + increment), "1/<seconds per move>" for
  * correspondence, null when there's no clock.
  */

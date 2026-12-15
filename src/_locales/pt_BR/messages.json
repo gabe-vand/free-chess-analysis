@@ -344,10 +344,10 @@
     "message": "Brilhante"
   },
   "cls_great": {
-    "message": "Ótimo lance"
+    "message": "Lance único"
   },
   "cls_best": {
-    "message": "Melhor lance"
+    "message": "Primeira opção"
   },
   "cls_excellent": {
     "message": "Excelente"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ é um ótimo lance!",
+    "message": "$MOVE$ é o único bom lance!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ é o melhor lance",
+    "message": "$MOVE$ é a primeira opção do motor",
     "placeholders": {
       "move": {
         "content": "$1"

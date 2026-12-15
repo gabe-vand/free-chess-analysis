@@ -1,10 +1,10 @@
 :root {
-  --bg: #262421;
-  --panel-2: #33312e;
-  --line: #3d3a37;
+  --bg: #1e2229;
+  --panel-2: #292e38;
+  --line: #313843;
   --text: #ffffff;
-  --muted: #a7a6a2;
-  --accent: #81b64c;
+  --muted: #9ba2ae;
+  --accent: #49b98c;
 }
 * { box-sizing: border-box; }
 body {
@@ -24,7 +24,7 @@ header img { width: 24px; height: 24px; }
   border: 0; border-radius: 8px; background: var(--accent); color: #fff;
   font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #45753f;
 }
-.open-tab:hover { background: #95c95f; }
+.open-tab:hover { background: #5ccc9f; }
 .open-tab[hidden] { display: none; }
 .settings { display: flex; flex-direction: column; gap: 11px; }
 .settings label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }

@@ -344,10 +344,10 @@
     "message": "Brillant"
   },
   "cls_great": {
-    "message": "Großartiger Zug"
+    "message": "Einziger Zug"
   },
   "cls_best": {
-    "message": "Bester Zug"
+    "message": "Erste Wahl"
   },
   "cls_excellent": {
     "message": "Exzellent"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ ist ein großartiger Zug!",
+    "message": "$MOVE$ ist der einzige gute Zug!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ ist der beste Zug",
+    "message": "$MOVE$ ist die erste Wahl der Engine",
     "placeholders": {
       "move": {
         "content": "$1"

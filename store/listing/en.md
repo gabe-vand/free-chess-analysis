@@ -17,7 +17,7 @@ Review every chess.com and Lichess game you play. It's free, unlimited and needs
 Stockfish 19 analyses finished standard games on your device. The extension is free and has no review limit. Click Free Review under the moves on chess.com or Lichess, or open Load game to paste a link or PGN.
 
 ⭐ A FULL GAME REVIEW
-• Every move classified: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss and Blunder
+• Every move classified: Brilliant, Only Move, Top Move, Excellent, Good, Book, Inaccuracy, Mistake, Missed Chance and Blunder
 • Accuracy for both players
 • Game rating, which shows the level each player actually played at in this game
 • Separate opening, middlegame and endgame ratings

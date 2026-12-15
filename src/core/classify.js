@@ -4,7 +4,7 @@ import { PIECE_VALUES as VALUE } from "./game.js";
 /*
  * Move classification by expected points lost:
  *
- *   Best        engine's top move
+ *   Top Move    engine's top move
  *   Excellent   0.00 – 0.02 expected points lost
  *   Good        0.02 – 0.05
  *   Inaccuracy  0.05 – 0.10
@@ -16,9 +16,9 @@ import { PIECE_VALUES as VALUE } from "./game.js";
  *   Forced      only legal move
  *   Brilliant   best/near-best move that sacrifices material, when you weren't already
  *               completely winning without it, and the resulting position isn't bad
- *   Great       the only good move: the top engine move, with every alternative much worse,
+ *   Only Move   the only good move: the top engine move, with every alternative much worse,
  *               and it changes the outcome (alternative wasn't already winning)
- *   Miss        you failed to punish the opponent's mistake (gave their gift straight back)
+ *   Missed Chance  you failed to punish the opponent's mistake (gave their gift straight back)
  *
  * Expected points = win probability (draw = half a point). The fixed curve is the standard
  * logistic one from Lichess. The expected-points classes (Excellent … Blunder) use a curve that
@@ -32,9 +32,9 @@ export const CLASSES = [
 ];
 
 export const LABELS = {
-  brilliant: "Brilliant", great: "Great Move", best: "Best Move", excellent: "Excellent",
+  brilliant: "Brilliant", great: "Only Move", best: "Top Move", excellent: "Excellent",
   good: "Good", book: "Book", inaccuracy: "Inaccuracy", mistake: "Mistake",
-  miss: "Miss", blunder: "Blunder", forced: "Forced",
+  miss: "Missed Chance", blunder: "Blunder", forced: "Forced",
 };
 
 

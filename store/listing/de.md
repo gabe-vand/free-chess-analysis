@@ -17,7 +17,7 @@ Analysiere jede Partie, die du auf chess.com und Lichess spielst – kostenlos, 
 Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiterung ist kostenlos und hat kein Analyselimit.
 
 ⭐ VOLLSTÄNDIGE PARTIEANALYSE
-• Jeder Zug bewertet: Brillant, Großartig, Bester, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasst und Patzer
+• Jeder Zug bewertet: Brillant, Einziger Zug, Erste Wahl, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasste Chance und Patzer
 • Genauigkeit für beide Spieler
 • Partie-Elo: das Niveau, auf dem jeder Spieler in dieser Partie tatsächlich gespielt hat
 • Eigene Bewertungen für Eröffnung, Mittelspiel und Endspiel

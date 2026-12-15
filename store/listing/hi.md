@@ -17,7 +17,7 @@ chess.com और Lichess पर खेले गए हर गेम का र�
 Stockfish 19 आपके डिवाइस पर पूरे हो चुके स्टैंडर्ड गेम का विश्लेषण करता है। एक्सटेंशन मुफ़्त है और रिव्यू की कोई सीमा नहीं है।
 
 ⭐ पूरा गेम रिव्यू
-• हर चाल का वर्गीकरण: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss और Blunder
+• हर चाल का वर्गीकरण: Brilliant, Only Move, Top Move, Excellent, Good, Book, Inaccuracy, Mistake, Missed Chance और Blunder
 • दोनों खिलाड़ियों की सटीकता (accuracy)
 • गेम रेटिंग: इस गेम में हर खिलाड़ी ने असल में किस स्तर पर खेला
 • ओपनिंग, मिडिलगेम और एंडगेम की अलग रेटिंग

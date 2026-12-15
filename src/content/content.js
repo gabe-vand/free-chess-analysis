@@ -294,16 +294,16 @@
   }
   const removePopup = () => removeEl(POP_ID);
 
-  // ---------------------------------------------------------------- chess.com-native buttons
-  // chess.com's components use CSS-module classes with a build hash (cc-button-primary_b359d5b).
-  // We never hard-code them: we clone chess.com's own "Game Review" button at runtime and turn
-  // the copy into a secondary "Free Review" button, so it matches whatever their current design is.
+  // ---------------------------------------------------------------- Free Review buttons
+  // Always our own button (content.css .fgr-btn) with the extension's logo, so it's clearly
+  // part of this extension and not of the site.
   const NATIVE_ATTR = "data-fgr-native";
-  // A gold star: catches the eye and sets "Free Review" apart from chess.com's white Game Review star.
+  const LOGO = chrome.runtime.getURL("img/icon48.png");
+  // The gold star on every Free Review button.
   const BOLT = `<svg class="fgr-star" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fgr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#ffe08a"/><stop offset="1" style="stop-color:#f5a623"/></linearGradient></defs><path style="fill:url(#fgr-gold);stroke:#b97a0f;stroke-width:0.8px;stroke-linejoin:round" d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.29L12 17.03l-5.66 2.97 1.08-6.29L2.85 9.25l6.32-.92L12 2.6z"/></svg>`;
   const NATIVE_TITLE = tr("nativeTitle", "Free Chess Review extension: full Stockfish review that runs on your computer");
 
-  /** chess.com's own review buttons: in the game-over modal and under the move list. */
+  /** chess.com's review buttons (game-over modal and sidebar), used only to place ours nearby. */
   function findReviewCtas() {
     return [...document.querySelectorAll('a[class*="cc-button-primary"], button[class*="cc-button-primary"]')].filter(
       (b) =>
@@ -316,40 +316,8 @@
     );
   }
 
-  function makeNativeButton(cta) {
-    const b = cta.cloneNode(true);
-    b.removeAttribute("href");
-    b.removeAttribute("id");
-    b.removeAttribute("data-cy");
-    b.removeAttribute("aria-label"); // else screen readers announce chess.com's "Game Review"
-    b.removeAttribute("aria-labelledby");
-    b.setAttribute(NATIVE_ATTR, "1");
-    b.setAttribute("role", "button");
-    b.tabIndex = 0;
-    b.title = NATIVE_TITLE;
-    b.className = String(cta.className)
-      .replace(/cc-button-primary(_\w+)?/, (_m, h) => "cc-button-secondary" + (h || ""))
-      .replace(/\bgame-over-primary-cta\S*/g, "")
-      .trim();
-    b.classList.add("fgr-pop"); // entrance animation (content.css)
-    const svg = b.querySelector("svg");
-    if (svg) svg.outerHTML = BOLT;
-    // Replace the label text, keeping chess.com's text wrappers.
-    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (/\S/.test(n.nodeValue) && !n.parentElement.closest("svg")) texts.push(n);
-    }
-    if (texts.length) texts.forEach((n, i) => (n.nodeValue = i === 0 ? FREE_REVIEW : ""));
-    else b.append(FREE_REVIEW);
-    const go = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openReview();
-    };
-    b.addEventListener("click", go);
-    b.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && go(e));
-    // The modal stacks its buttons with a gap; elsewhere add our own spacing.
+  /** Spacing for our button placed straight under the site's review button. */
+  function spaced(b, cta) {
     const ps = getComputedStyle(cta.parentElement);
     if (!(ps.display.includes("flex") && ps.flexDirection === "column" && parseFloat(ps.rowGap) > 0)) {
       b.style.marginTop = "8px";
@@ -370,12 +338,9 @@
   const MOVE_LIST = "wc-mode-swap-move-list, wc-simple-move-list, .move-list-component, .move-list";
 
   /**
-   * Puts one "Free Review" in chess.com's sidebar. Never inside chess.com's game-over modal:
-   * right under their "Game Review" it reads as part of their product and invites confusion.
-   *  - chess.com shows a review button beside the move list: ours goes with it (a clone, so it
-   *    matches their design exactly).
-   *  - It doesn't (e.g. right after you finish a game): ours goes straight under the move list,
-   *    built from chess.com's own button classes.
+   * Puts one "Free Review" in chess.com's sidebar, never inside chess.com's game-over modal.
+   *  - chess.com shows a review button beside the move list: ours goes below it.
+   *  - It doesn't (e.g. right after you finish a game): ours goes straight under the move list.
    * Returns true if it's showing.
    */
   function ensureNativeButton() {
@@ -387,7 +352,7 @@
       // placed right under it is scrolled out of sight; then our row goes after the scrolling area.
       const scroller = scrollParent(cta);
       anchor = scroller || cta;
-      build = () => (scroller ? inRow(makeNativeButton(cta)) : makeNativeButton(cta));
+      build = () => (scroller ? inRow(makeOwnButton()) : spaced(makeOwnButton(), cta));
     } else {
       const list = [...document.querySelectorAll(MOVE_LIST)].find((l) => l.getClientRects().length > 0 && !l.closest(`#${OVERLAY_ID}`));
       if (!list) {
@@ -395,10 +360,7 @@
         return null;
       }
       anchor = scrollParent(list) || list;
-      build = () => {
-        const b = makeOwnButton();
-        return b && inRow(b);
-      };
+      build = () => inRow(makeOwnButton());
     }
     const next = anchor.nextElementSibling;
     const mine = next && next.hasAttribute(NATIVE_ATTR) ? next : null;
@@ -433,7 +395,6 @@
     }
     if (!row) {
       const button = makeOwnButton();
-      if (!button) return showPill();
       button.classList.remove("fgr-pop");
       row = inRow(button);
       row.id = BOT_ROW_ID;
@@ -446,16 +407,18 @@
     removeEl(BTN_ID);
   }
 
-  /** A chess.com-style secondary button of our own, or null if chess.com's classes can't be found. */
+  /** The label inside every Free Review button: logo, text, star. */
+  const buttonInner = () =>
+    `<img class="fgr-logo" src="${LOGO}" alt="" width="20" height="20"><span>${htm(FREE_REVIEW)}</span>${BOLT}`;
+
+  /** Our Free Review button. */
   function makeOwnButton() {
-    const h = ccHash();
-    if (h == null) return null;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = ["component", "secondary", "xx-large", "full"].map((c) => `cc-button-${c}${h}`).join(" ") + " fgr-own fgr-pop";
+    b.className = "fgr-btn fgr-pop";
     b.setAttribute(NATIVE_ATTR, "1");
     b.title = NATIVE_TITLE;
-    b.innerHTML = `${BOLT}<span>${htm(FREE_REVIEW)}</span>`;
+    b.innerHTML = buttonInner();
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -482,7 +445,7 @@
     b.className = "fgr-li-btn fgr-pop";
     b.setAttribute(NATIVE_ATTR, "1");
     b.title = NATIVE_TITLE;
-    b.innerHTML = `${BOLT}<span>${htm(FREE_REVIEW)}</span>`;
+    b.innerHTML = buttonInner();
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -503,13 +466,6 @@
   }
   const removeNativeButtons = () => document.querySelectorAll(`[${NATIVE_ATTR}]`).forEach((n) => n.remove());
 
-  /** The build hash chess.com's button classes currently use (e.g. "_b359d5b"), or null. */
-  function ccHash() {
-    const any = document.querySelector('[class*="cc-button-component"]');
-    const m = any && /cc-button-component(_\w+)?/.exec(any.className);
-    return m ? m[1] || "" : null;
-  }
-
   /** A short message in the corner (e.g. the toolbar icon was clicked during a game). */
   function showNotice(text) {
     removeEl("fgr-notice");
@@ -525,10 +481,10 @@
     if (document.getElementById(BTN_ID)) return;
     const btn = document.createElement("button");
     btn.id = BTN_ID;
-    btn.className = SITE ? "fgr-pop fgr-site-lichess" : "fgr-pop";
+    btn.className = SITE ? "fgr-btn fgr-pop fgr-site-lichess" : "fgr-btn fgr-pop";
     btn.type = "button";
     btn.title = NATIVE_TITLE;
-    btn.innerHTML = `<span class="fgr-ic">${BOLT}</span>${htm(FREE_REVIEW)}`;
+    btn.innerHTML = buttonInner();
     btn.addEventListener("click", () => openReview()); // (not the event: openReview's argument is the open mode)
     document.body.appendChild(btn);
   }
@@ -554,16 +510,11 @@
     if (SITE) pop.className = "fgr-site-lichess"; // Lichess colours (content.css)
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", tr("reviewThisGame", "Review this game"));
-    const h = ccHash();
-    const goCls =
-      h != null
-        ? `cc-button-component${h} cc-button-primary${h} cc-button-x-large${h} cc-button-full${h}`
-        : "fgr-go-fallback";
     pop.innerHTML = `
       <button type="button" class="fgr-x" aria-label="${htm(tr("close", "Close"))}">&times;</button>
       <div class="fgr-title">${htm(tr("gameOverTitle", "Game Over"))}</div>
       <div class="fgr-result"></div>
-      <button type="button" class="fgr-go fgr-pop ${goCls}"><span class="fgr-ic">${BOLT}</span><span>${htm(FREE_REVIEW)}</span></button>
+      <button type="button" class="fgr-go fgr-btn fgr-pop">${buttonInner()}</button>
       <div class="fgr-by">${htm(tr("popupBy", "Free Chess Review · Stockfish on your computer"))}</div>
       <div class="fgr-links">
         <button type="button" class="fgr-later">${htm(tr("notNow", "Not now"))}</button>

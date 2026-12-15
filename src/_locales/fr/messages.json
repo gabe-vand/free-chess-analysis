@@ -344,10 +344,10 @@
     "message": "Brillant"
   },
   "cls_great": {
-    "message": "Très bon coup"
+    "message": "Seul coup"
   },
   "cls_best": {
-    "message": "Meilleur coup"
+    "message": "Premier choix"
   },
   "cls_excellent": {
     "message": "Excellent"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ est un très bon coup !",
+    "message": "$MOVE$ est le seul bon coup !",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ est le meilleur coup",
+    "message": "$MOVE$ est le premier choix du moteur",
     "placeholders": {
       "move": {
         "content": "$1"

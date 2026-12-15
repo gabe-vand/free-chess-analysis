@@ -1,8 +1,8 @@
-// Converting ratings between Lichess and chess.com.
+// Converting ratings between sites.
 //
-// The game-rating model (rating.js) works on chess.com's rating scale. Lichess ratings run higher
-// at most levels, so a Lichess game's ratings are converted first, the game rating is worked out,
-// and the answer is converted back.
+// The game-rating model (rating.js) uses one reference rating scale for every site. Ratings from
+// the two sites differ at most levels, so a game's ratings are put on the reference scale first,
+// the game rating is worked out, and the answer is converted back to the site's own scale.
 //
 // Data: ChessGoals rating comparison, updated July 2026 (https://chessgoals.com/rating-comparison/),
 // from established ratings (RD < 150) of ~20,000 active players who play on both sites. Every
@@ -62,7 +62,7 @@ function interp(xs, ys, x) {
 }
 
 /**
- * Lichess's speed for a chess.com-style TimeControl ("300+3", "180", "1/86400"). Lichess uses its
+ * Lichess's speed for a PGN TimeControl ("300+3", "180", "1/86400"). Lichess uses its
  * own boundaries (estimated time = base + 40 × increment): under 3 min bullet, under 8 min blitz,
  * under 25 min rapid, else classical. Correspondence has no table of its own: classical is closest.
  */
@@ -74,14 +74,14 @@ export function lichessSpeed(timeControl) {
   return est < 180 ? "bullet" : est < 480 ? "blitz" : est < 1500 ? "rapid" : "classical";
 }
 
-/** A Lichess rating (in Lichess `speed`) as the chess.com rating in chess.com time class `ccClass`. */
-export function lichessToChesscom(rating, speed, ccClass) {
+/** A Lichess rating (in Lichess `speed`) on the reference scale for time class `ccClass`. */
+export function toReferenceScale(rating, speed, ccClass) {
   const blitz = interp(LICHESS[speed] || LICHESS.blitz, CC_BLITZ, rating);
   return CHESSCOM[ccClass] ? interp(CC_BLITZ, CHESSCOM[ccClass], blitz) : blitz;
 }
 
-/** The reverse: a chess.com rating (in `ccClass`) as a Lichess rating in `speed`. */
-export function chesscomToLichess(rating, ccClass, speed) {
+/** The reverse: a reference-scale rating (in `ccClass`) as a Lichess rating in `speed`. */
+export function fromReferenceScale(rating, ccClass, speed) {
   const blitz = CHESSCOM[ccClass] ? interp(CHESSCOM[ccClass], CC_BLITZ, rating) : rating;
   return interp(CC_BLITZ, LICHESS[speed] || LICHESS.blitz, blitz);
 }

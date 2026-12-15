@@ -1,5 +1,5 @@
-// Game ratings for real Lichess games, on Lichess's own scale (converted through chess.com's), next
-// to what the chess.com-scale model would say if the Lichess ratings were fed in as they are.
+// Game ratings for real Lichess games, on Lichess's own scale (converted through the reference
+// scale), next to what the model would say if the Lichess ratings were fed in unconverted.
 //   node tools/test-lichess-rating.mjs <dir containing node_modules/stockfish> [username] [games] [depth]
 import { createRequire } from "module";
 import { UciEngine } from "../src/core/engine.js";

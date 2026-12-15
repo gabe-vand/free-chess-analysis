@@ -27,7 +27,7 @@ Review every chess.com and Lichess game you play. It's free, unlimited and needs
 Stockfish 19 analyses finished standard games on your device. The extension is free and has no review limit. Click Free Review under the moves on chess.com or Lichess, or open Load game to paste a link or PGN.
 
 ⭐ A FULL GAME REVIEW
-• Every move classified: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss and Blunder
+• Every move classified: Brilliant, Only Move, Top Move, Excellent, Good, Book, Inaccuracy, Mistake, Missed Chance and Blunder
 • Accuracy for both players
 • Game rating, which shows the level each player actually played at in this game
 • Separate opening, middlegame and endgame ratings
@@ -74,7 +74,7 @@ Analiza cada partida que juegas en chess.com y Lichess. Gratis, sin límites y s
 Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La extensión es gratis y no tiene límite de análisis.
 
 ⭐ ANÁLISIS COMPLETO DE LA PARTIDA
-• Cada jugada clasificada: Brillante, Genial, Mejor, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
+• Cada jugada clasificada: Brillante, Única jugada, Primera opción, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
 • Precisión de ambos jugadores
 • Elo de la partida: el nivel al que jugó realmente cada jugador
 • Valoraciones separadas de apertura, medio juego y final
@@ -120,7 +120,7 @@ Analise cada partida que você joga no chess.com e no Lichess. Grátis, ilimitad
 O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extensão é grátis e não tem limite de análises.
 
 ⭐ ANÁLISE COMPLETA DA PARTIDA
-• Cada lance classificado: Brilhante, Ótimo, Melhor, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
+• Cada lance classificado: Brilhante, Lance único, Primeira opção, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
 • Precisão dos dois jogadores
 • Rating da partida: o nível em que cada jogador realmente jogou
 • Notas separadas para abertura, meio-jogo e final
@@ -166,7 +166,7 @@ Analysiere jede Partie, die du auf chess.com und Lichess spielst – kostenlos, 
 Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiterung ist kostenlos und hat kein Analyselimit.
 
 ⭐ VOLLSTÄNDIGE PARTIEANALYSE
-• Jeder Zug bewertet: Brillant, Großartig, Bester, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasst und Patzer
+• Jeder Zug bewertet: Brillant, Einziger Zug, Erste Wahl, Exzellent, Gut, Theorie, Ungenauigkeit, Fehler, Verpasste Chance und Patzer
 • Genauigkeit für beide Spieler
 • Partie-Elo: das Niveau, auf dem jeder Spieler in dieser Partie tatsächlich gespielt hat
 • Eigene Bewertungen für Eröffnung, Mittelspiel und Endspiel
@@ -212,7 +212,7 @@ Analysez chaque partie que vous jouez sur chess.com et Lichess. Gratuit, illimit
 Stockfish 19 analyse les parties standard terminées sur votre appareil. L’extension est gratuite et le nombre d’analyses est illimité.
 
 ⭐ UNE ANALYSE COMPLÈTE
-• Chaque coup classé : Brillant, Excellent coup, Meilleur, Excellent, Bon, Théorie, Imprécision, Erreur, Occasion manquée et Gaffe
+• Chaque coup classé : Brillant, Seul coup, Premier choix, Excellent, Bon, Théorie, Imprécision, Erreur, Occasion manquée et Gaffe
 • Précision des deux joueurs
 • Elo de la partie : le niveau auquel chaque joueur a réellement joué
 • Notes séparées pour l'ouverture, le milieu de partie et la finale
@@ -304,7 +304,7 @@ chess.com और Lichess पर खेले गए हर गेम का र�
 Stockfish 19 आपके डिवाइस पर पूरे हो चुके स्टैंडर्ड गेम का विश्लेषण करता है। एक्सटेंशन मुफ़्त है और रिव्यू की कोई सीमा नहीं है।
 
 ⭐ पूरा गेम रिव्यू
-• हर चाल का वर्गीकरण: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss और Blunder
+• हर चाल का वर्गीकरण: Brilliant, Only Move, Top Move, Excellent, Good, Book, Inaccuracy, Mistake, Missed Chance और Blunder
 • दोनों खिलाड़ियों की सटीकता (accuracy)
 • गेम रेटिंग: इस गेम में हर खिलाड़ी ने असल में किस स्तर पर खेला
 • ओपनिंग, मिडिलगेम और एंडगेम की अलग रेटिंग

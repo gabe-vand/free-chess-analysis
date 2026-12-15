@@ -17,7 +17,7 @@ Analysez chaque partie que vous jouez sur chess.com et Lichess. Gratuit, illimit
 Stockfish 19 analyse les parties standard terminées sur votre appareil. L’extension est gratuite et le nombre d’analyses est illimité.
 
 ⭐ UNE ANALYSE COMPLÈTE
-• Chaque coup classé : Brillant, Excellent coup, Meilleur, Excellent, Bon, Théorie, Imprécision, Erreur, Occasion manquée et Gaffe
+• Chaque coup classé : Brillant, Seul coup, Premier choix, Excellent, Bon, Théorie, Imprécision, Erreur, Occasion manquée et Gaffe
 • Précision des deux joueurs
 • Elo de la partie : le niveau auquel chaque joueur a réellement joué
 • Notes séparées pour l'ouverture, le milieu de partie et la finale

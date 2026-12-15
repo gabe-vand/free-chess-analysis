@@ -1,25 +1,32 @@
 /*
- * Styles for what the extension adds to chess.com. The "Free Review" buttons inside
- * chess.com's own panels reuse chess.com's classes and need nothing here. These rules
- * cover only the fallbacks, styled to match chess.com's dark and light modes.
+ * Styles for what the extension adds to chess.com and Lichess: the Free Review button (our own
+ * design everywhere, with the extension's logo), the game-over prompt, notices and the overlay.
  */
 
-/* ---- our row under chess.com's move list (holds a cloned chess.com button) ---- */
+/* ---- our row under the move list ---- */
 .fgr-native-row { padding: 8px 16px 4px; flex: none; }
 .fgr-native-row > * { width: 100%; box-sizing: border-box; }
 .game-review-buttons-component > #fgr-bot-review-row { padding: 4px 0 0; }
+
+/* ---- the Free Review button ---- */
+.fgr-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5em;
+  width: 100%; min-height: 46px; padding: 8px 16px; box-sizing: border-box;
+  border: 1.5px solid rgba(255, 201, 77, 0.7); border-radius: 23px;
+  background: linear-gradient(180deg, #2c3544, #1d232d);
+  color: #fff; cursor: pointer;
+  font: 700 16px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+}
+.fgr-btn:hover { border-color: #ffd66e; background: linear-gradient(180deg, #344052, #222a36); }
+.fgr-btn:active { transform: translateY(1px); }
+.fgr-btn:focus-visible { outline: 2px solid #ffd66e; outline-offset: 2px; }
+.fgr-btn .fgr-logo,
+.fgr-li-btn .fgr-logo { width: 20px; height: 20px; flex: none; border-radius: 5px; }
 /* The gold star on every Free Review button. */
 svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
-.fgr-own { display: flex; align-items: center; justify-content: center; gap: 0.45em; }
-/* Our own button sits straight on the page background (which can be a photo), so it gets a
-   clean gold edge and a soft shadow to stand apart. Outline + filter leave chess.com's own
-   button shading and hover effects untouched. */
-.fgr-own {
-  outline: 1.5px solid rgba(255, 205, 90, 0.6);
-  outline-offset: -1.5px;
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
-}
-.fgr-own:hover { outline-color: rgba(255, 214, 110, 0.9); }
 
 /* ---- "Free Review" entrance: plays every time the button appears ----
    The button springs in, the gold star spins in, and a gold shine sweeps across once;
@@ -65,37 +72,18 @@ svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 
 /* ---- short notice (toolbar icon clicked during a game) ---- */
 #fgr-notice {
   position: fixed; right: 20px; bottom: 20px; z-index: 2147483000;
-  padding: 12px 16px; border-radius: 10px; background: #262421; color: #fff;
+  padding: 12px 16px; border-radius: 10px; background: #1e2229; color: #fff;
   font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- last-resort floating pill (only when chess.com shows no review button) ---- */
+/* ---- last-resort floating pill (only when there's no review button to sit next to) ---- */
 #fgr-review-btn {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 2147483000;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 18px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: #3c3a37;
-  color: #fff;
-  font: 700 15px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
-  box-shadow: 0 4px 0 #22211f, 0 10px 24px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  transition: background 0.1s ease, transform 0.1s ease;
+  position: fixed; right: 20px; bottom: 20px; z-index: 2147483000;
+  width: auto; padding: 8px 18px;
 }
-#fgr-review-btn:hover { background: #4a4845; }
-#fgr-review-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #22211f; }
-.fgr-ic { display: inline-flex; width: 20px; height: 20px; }
-.fgr-ic svg { width: 100%; height: 100%; }
-#fgr-review-btn .fgr-ic { color: #81b64c; }
 
-/* ---- game-over pop-up (fallback when chess.com's own modal isn't shown) ---- */
+/* ---- game-over pop-up (when the site shows no game-over window of its own) ---- */
 #fgr-review-pop {
   position: fixed;
   z-index: 2147483001;
@@ -103,7 +91,7 @@ svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 
   padding: 20px 20px 14px;
   transform: translate(-50%, -50%);
   border-radius: 10px;
-  background: #262421;
+  background: #1e2229;
   color: #fff;
   text-align: center;
   font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
@@ -148,20 +136,7 @@ svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 
   gap: 8px;
   white-space: nowrap;
 }
-#fgr-review-pop .fgr-go .fgr-ic { width: 24px; height: 24px; }
-/* Used only if chess.com's own button classes can't be found. */
-#fgr-review-pop .fgr-go-fallback {
-  padding: 14px 16px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #81b64c;
-  color: #fff;
-  font-weight: 800;
-  font-size: 20px;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
-  box-shadow: 0 5px 0 #45753c;
-}
-#fgr-review-pop .fgr-go-fallback:hover { background: #a3d160; }
+#fgr-review-pop .fgr-go.fgr-btn { min-height: 54px; font-size: 19px; font-weight: 800; border-radius: 27px; }
 #fgr-review-pop .fgr-by { margin-top: 12px; color: rgba(255, 255, 255, 0.5); font-size: 12px; }
 #fgr-review-pop .fgr-links { display: flex; justify-content: center; gap: 18px; margin-top: 6px; }
 #fgr-review-pop .fgr-links button {
@@ -174,17 +149,16 @@ svg.fgr-star { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 
 }
 #fgr-review-pop .fgr-links button:hover { color: #fff; }
 
-/* chess.com light mode */
-html:not(.dark-mode) #fgr-review-pop { background: #fff; color: #312e2b; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
-html:not(.dark-mode) #fgr-review-pop .fgr-result { color: #5d5955; }
+/* light mode */
+html:not(.dark-mode) #fgr-review-pop { background: #fff; color: #272c35; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+html:not(.dark-mode) #fgr-review-pop .fgr-result { color: #4b5567; }
 html:not(.dark-mode) #fgr-review-pop .fgr-by,
 html:not(.dark-mode) #fgr-review-pop .fgr-x,
-html:not(.dark-mode) #fgr-review-pop .fgr-links button { color: #8b8987; }
+html:not(.dark-mode) #fgr-review-pop .fgr-links button { color: #7d8695; }
 html:not(.dark-mode) #fgr-review-pop .fgr-links button:hover,
-html:not(.dark-mode) #fgr-review-pop .fgr-x:hover { color: #312e2b; }
-html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-shadow: 0 4px 0 #d4d2cf, 0 10px 24px rgba(0, 0, 0, 0.2); }
+html:not(.dark-mode) #fgr-review-pop .fgr-x:hover { color: #272c35; }
 
-/* ---- review overlay (the review page framed over chess.com) ---- */
+/* ---- review overlay (the review page framed over the site) ---- */
 /* Preloaded or closed: kept alive (its analysis keeps running) but invisible and inert. */
 #fgr-review-overlay.fgr-hidden { visibility: hidden; pointer-events: none; animation: none; }
 #fgr-review-overlay.fgr-hidden .fgr-ov-frame { animation: none; }
@@ -201,7 +175,7 @@ html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-sha
   inset: 18px;
   border-radius: 10px;
   overflow: hidden;
-  background: #312e2b;
+  background: #272c35;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   animation: fgr-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
@@ -231,14 +205,14 @@ html:not(.dark-mode) #fgr-review-btn { background: #fff; color: #312e2b; box-sha
   width: 100%; box-sizing: border-box; padding: 0.7em 1em; margin: 0;
   border: 1px solid var(--c-border, rgba(255, 255, 255, 0.12));
   border-radius: var(---ui-roundness, 4px);
-  background: var(--c-bg-zebra, #2b2926); color: var(--c-font, #bababa);
+  background: var(--c-bg-zebra, #22272f); color: var(--c-font, #bababa);
   font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .fgr-li-btn:hover { background: var(--c-primary, #3692e7); border-color: var(--c-primary, #3692e7); color: #fff; }
 .fgr-li-btn:focus-visible { outline: 2px solid var(--c-primary, #3692e7); outline-offset: 1px; }
 body #fgr-review-pop.fgr-site-lichess {
-  background: var(--c-bg-popup, var(--c-bg-box, #262421)); color: var(--c-font, #bababa);
+  background: var(--c-bg-popup, var(--c-bg-box, #1e2229)); color: var(--c-font, #bababa);
   border-radius: var(---ui-roundness, 6px);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px var(--c-border, rgba(255, 255, 255, 0.1));
   font-family: "Noto Sans", -apple-system, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
@@ -249,17 +223,6 @@ body #fgr-review-pop.fgr-site-lichess .fgr-x,
 body #fgr-review-pop.fgr-site-lichess .fgr-links button { color: var(--c-font-dimmer, #777); }
 body #fgr-review-pop.fgr-site-lichess .fgr-links button:hover,
 body #fgr-review-pop.fgr-site-lichess .fgr-x:hover { color: var(--c-font, #bababa); }
-body #fgr-review-pop.fgr-site-lichess .fgr-go-fallback {
-  padding: 12px 16px; border-radius: var(---ui-roundness, 4px); font-size: 18px; text-transform: uppercase;
-  background: var(--c-primary, #3692e7); box-shadow: none; text-shadow: none;
-}
-body #fgr-review-pop.fgr-site-lichess .fgr-go-fallback:hover { filter: brightness(1.1); background: var(--c-primary, #3692e7); }
-body #fgr-review-btn.fgr-site-lichess {
-  background: var(--c-bg-box, #262421); color: var(--c-font, #bababa);
-  border-radius: var(---ui-roundness, 6px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--c-border, rgba(255, 255, 255, 0.12));
-}
-body #fgr-review-btn.fgr-site-lichess:hover { background: var(--c-primary, #3692e7); color: #fff; }
 
 /* Low-time warning (content/clock.js): a red flash around the screen and a number over the board. */
 #fgr-lowtime-flash {

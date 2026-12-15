@@ -17,7 +17,7 @@ Analise cada partida que você joga no chess.com e no Lichess. Grátis, ilimitad
 O Stockfish 19 analisa partidas padrão concluídas no seu dispositivo. A extensão é grátis e não tem limite de análises.
 
 ⭐ ANÁLISE COMPLETA DA PARTIDA
-• Cada lance classificado: Brilhante, Ótimo, Melhor, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
+• Cada lance classificado: Brilhante, Lance único, Primeira opção, Excelente, Bom, Teoria, Imprecisão, Erro, Chance perdida e Capivarada
 • Precisão dos dois jogadores
 • Rating da partida: o nível em que cada jogador realmente jogou
 • Notas separadas para abertura, meio-jogo e final

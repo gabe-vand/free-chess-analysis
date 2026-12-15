@@ -344,10 +344,10 @@
     "message": "Блестящий ход"
   },
   "cls_great": {
-    "message": "Отличный ход"
+    "message": "Единственный ход"
   },
   "cls_best": {
-    "message": "Лучший ход"
+    "message": "Первый выбор"
   },
   "cls_excellent": {
     "message": "Превосходно"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "$MOVE$ — отличный ход!",
+    "message": "$MOVE$ — единственный хороший ход!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ — лучший ход",
+    "message": "$MOVE$ — первый выбор движка",
     "placeholders": {
       "move": {
         "content": "$1"

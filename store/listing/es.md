@@ -17,7 +17,7 @@ Analiza cada partida que juegas en chess.com y Lichess. Gratis, sin límites y s
 Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La extensión es gratis y no tiene límite de análisis.
 
 ⭐ ANÁLISIS COMPLETO DE LA PARTIDA
-• Cada jugada clasificada: Brillante, Genial, Mejor, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
+• Cada jugada clasificada: Brillante, Única jugada, Primera opción, Excelente, Buena, Teoría, Imprecisión, Error, Oportunidad perdida y Error grave
 • Precisión de ambos jugadores
 • Elo de la partida: el nivel al que jugó realmente cada jugador
 • Valoraciones separadas de apertura, medio juego y final

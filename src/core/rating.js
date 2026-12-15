@@ -15,7 +15,7 @@
 // only here.
 
 import MODEL from "./rating-model.js";
-import { lichessSpeed, lichessToChesscom, chesscomToLichess } from "./rating-scale.js";
+import { lichessSpeed, toReferenceScale, fromReferenceScale } from "./rating-scale.js";
 
 const TOP = new Set(["best", "great", "brilliant"]);
 
@@ -104,7 +104,7 @@ const round = (y) => Math.round(Math.max(100, Math.min(3300, y)) / 25) * 25;
  * @param result       Result header ("1-0", "0-1", "1/2-1/2", "*")
  * @param opts         { site: "chesscom" | "lichess" }. Lichess ratings are on another scale and
  *                     its headers carry ratings from BEFORE the game: they're converted to
- *                     chess.com's scale for the model and the answer is converted back.
+ *                     the reference scale for the model and the answer is converted back.
  */
 export function gameRatings(g, timeControl, ratings = {}, result, opts = {}) {
   const out = { w: null, b: null };
@@ -116,13 +116,13 @@ export function gameRatings(g, timeControl, ratings = {}, result, opts = {}) {
   if (!model) return out;
   const lichess = opts.site === "lichess";
   const speed = lichess ? lichessSpeed(timeControl) : null;
-  const toCc = (r) => (lichess ? lichessToChesscom(r, speed, modelClass) : r);
-  const fromCc = (r) => (lichess ? chesscomToLichess(r, modelClass, speed) : r);
+  const toRef = (r) => (lichess ? toReferenceScale(r, speed, modelClass) : r);
+  const fromRef = (r) => (lichess ? fromReferenceScale(r, modelClass, speed) : r);
   const f = { w: ratingFeatures(g, "w"), b: ratingFeatures(g, "b") };
   const p = model.pair;
   if (p && ratings.w > 0 && ratings.b > 0) {
     const pre = lichess
-      ? { w: toCc(ratings.w), b: toCc(ratings.b) } // already pre-game; on chess.com's scale
+      ? { w: toRef(ratings.w), b: toRef(ratings.b) } // already pre-game; on the reference scale
       : preGameRatings(ratings, result);
     const x = {};
     for (const c of ["w", "b"]) if (f[c]) x[c] = quality(p, f[c], pre[c], pre[c === "w" ? "b" : "w"]);
@@ -137,11 +137,11 @@ export function gameRatings(g, timeControl, ratings = {}, result, opts = {}) {
       // increases from zero at 90% accuracy to 45% at 100%.
       const moveWeight = 0.45 * Math.max(0, (Math.min(f[c].acc, 1) - 0.9) / 0.1);
       const upside = Math.max(0, predictWith(model, f[c]) - estimate);
-      out[c] = round(fromCc(estimate + moveWeight * upside));
+      out[c] = round(fromRef(estimate + moveWeight * upside));
     }
     return out;
   }
   // No ratings: moves-only estimate.
-  for (const c of ["w", "b"]) if (f[c]) out[c] = round(fromCc(predictWith(model, f[c])));
+  for (const c of ["w", "b"]) if (f[c]) out[c] = round(fromRef(predictWith(model, f[c])));
   return out;
 }

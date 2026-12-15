@@ -344,10 +344,10 @@
     "message": "Brillante"
   },
   "cls_great": {
-    "message": "Gran jugada"
+    "message": "Única jugada"
   },
   "cls_best": {
-    "message": "Mejor jugada"
+    "message": "Primera opción"
   },
   "cls_excellent": {
     "message": "Excelente"
@@ -382,7 +382,7 @@
     }
   },
   "phrase_great": {
-    "message": "¡$MOVE$ es una gran jugada!",
+    "message": "¡$MOVE$ es la única buena jugada!",
     "placeholders": {
       "move": {
         "content": "$1"
@@ -390,7 +390,7 @@
     }
   },
   "phrase_best": {
-    "message": "$MOVE$ es la mejor jugada",
+    "message": "$MOVE$ es la primera opción del motor",
     "placeholders": {
       "move": {
         "content": "$1"

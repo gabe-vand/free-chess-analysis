@@ -611,10 +611,10 @@ function renderGraph() {
   const area = pts.length ? `M0,${H} L${pts.map((p) => p.join(",")).join(" L")} L${pts[pts.length - 1][0]},${H} Z` : "";
   const cx = ((S.variation ? S.variation.baseCur : S.cur) / N) * W;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <rect width="${W}" height="${H}" fill="#403d39"/>
-    <path d="${area}" fill="#ecebe8"/>
+    <rect width="${W}" height="${H}" fill="#333a46"/>
+    <path d="${area}" fill="#e8e9ec"/>
     <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#8a8f98" stroke-width="0.6" stroke-dasharray="3 3"/>
-    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#81b64c" stroke-width="1.4"/>
+    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#49b98c" stroke-width="1.4"/>
     ${marks}
   </svg>`;
   el.querySelector("svg").onclick = (e) => {
