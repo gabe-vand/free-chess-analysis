@@ -36,7 +36,7 @@ Stockfish 19 analyse les parties standard terminées sur votre appareil. L’ext
 ⚡ RAPIDE ET FAMILIER
 • Une analyse rapide en quelques secondes, affinée en arrière-plan jusqu'à la profondeur complète
 • L'analyse démarre dès la fin de la partie, elle est donc souvent prête quand vous cliquez
-• 10 échiquiers et 9 jeux de pièces au choix, ou votre propre thème sur Lichess
+• 11 échiquiers et 9 jeux de pièces au choix, ou votre propre thème sur Lichess
 • Plus de 3 400 ouvertures nommées et un livre de plus de 11 000 positions de maîtres
 • Collez un PGN ou saisissez un nom d'utilisateur pour choisir parmi ses parties récentes
 

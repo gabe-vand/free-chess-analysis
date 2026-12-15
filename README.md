@@ -56,7 +56,7 @@ draw arrows (Shift, Ctrl or Alt for green, red or blue).
 - A coach that explains each move in plain words: the tactic it plays or misses, what it allows,
   and what the best move would have done
 - Show best move / best line, key moments, and **Learn from mistakes** to retry your errors
-- 10 boards and 9 piece sets to choose from (wood and Merida by default), or your own Lichess theme on Lichess games
+- 11 boards and 9 piece sets to choose from (wood and Merida by default), or your own Lichess theme on Lichess games
 - Engine depth: 12 (fast), 16 (standard) or 20 (deep)
 
 ## How it works

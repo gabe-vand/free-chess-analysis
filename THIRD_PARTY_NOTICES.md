@@ -24,8 +24,7 @@ This extension (all files under `src/`) is distributed under the GNU General Pub
 All obtained from https://github.com/lichess-org/lila/tree/master/public/piece, licences as listed in
 lila's COPYING.md. Each folder `src/img/pieces/<set>/` has a `LICENSE.txt` with the details.
 
-- `merida`: Armando Hernandez Marroquin, GPL-2.0-or-later. The black pieces' fill is changed
-  from `#1f1a17` to `#27231f`.
+- `merida`: Armando Hernandez Marroquin, GPL-2.0-or-later
 - `cburnett`: Colin M.L. Burnett, GPL-2.0-or-later
 - `chessnut`: Alexis Luengas, Apache-2.0
 - `fantasy`, `celtic`, `spatial`: Maurizio Monge, MIT
@@ -39,7 +38,7 @@ lila's COPYING.md. Each folder `src/img/pieces/<set>/` has a `LICENSE.txt` with 
 - By the lila authors, via https://github.com/lichess-org/lila/tree/master/public/images/board
 - Licence: GNU AGPL version 3 or later, as listed in lila's COPYING.md:
   https://www.gnu.org/licenses/agpl-3.0.txt. The images are unmodified; they are their complete source.
-- The Tournament, Slate and Sea glass boards are our own flat colours (`src/analysis/looks.js`).
+- The Tournament, Slate, Sea glass, Parchment and Glacier boards are our own flat colours (`src/analysis/looks.js`).
 
 ## Extension icon (CC BY-SA 3.0)
 

@@ -92,6 +92,9 @@
   "lichessVisitFirst": {
     "message": "ouvrez d'abord lichess.org"
   },
+  "boardParchment": {
+    "message": "Parchemin"
+  },
   "boardGlacier": {
     "message": "Glacier"
   },

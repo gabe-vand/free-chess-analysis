@@ -36,7 +36,7 @@ Stockfish 19 analysiert beendete Standardpartien auf deinem Gerät. Die Erweiter
 ⚡ SCHNELL UND VERTRAUT
 • Eine schnelle Analyse in Sekunden, die im Hintergrund bis zur vollen Tiefe verfeinert wird
 • Die Analyse startet, sobald die Partie endet, und ist meist fertig, wenn du klickst
-• 10 Bretter und 9 Figurensätze zur Wahl, auf Lichess auch dein eigenes Design
+• 11 Bretter und 9 Figurensätze zur Wahl, auf Lichess auch dein eigenes Design
 • Über 3.400 benannte Eröffnungen und ein Eröffnungsbuch mit über 11.000 Meisterstellungen
 • PGN einfügen oder einen Benutzernamen eingeben und aus den letzten Partien wählen
 

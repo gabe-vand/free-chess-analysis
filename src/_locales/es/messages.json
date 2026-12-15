@@ -92,6 +92,9 @@
   "lichessVisitFirst": {
     "message": "visita antes lichess.org"
   },
+  "boardParchment": {
+    "message": "Pergamino"
+  },
   "boardGlacier": {
     "message": "Glaciar"
   },

@@ -92,6 +92,9 @@
   "lichessVisitFirst": {
     "message": "पहले lichess.org खोलें"
   },
+  "boardParchment": {
+    "message": "चर्मपत्र"
+  },
   "boardGlacier": {
     "message": "ग्लेशियर"
   },
