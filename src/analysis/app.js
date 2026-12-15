@@ -1637,8 +1637,8 @@ $("#board").addEventListener(
 );
 
 // ---------------------------------------------------------------- board theme
-// Our board and pieces by default ("Classic"). On Lichess games, "My Lichess theme" uses the
-// board and pieces the user picked on Lichess. A review follows the tab it came from: other
+// The board and pieces picked in Settings (wood and Merida by default). Either can be "lichess":
+// on Lichess games that uses the user's own Lichess board or pieces, elsewhere the default. A review follows the tab it came from: other
 // open Lichess tabs may update the saved fallback, but never this review's appearance.
 let sourceAppearance = null;
 async function savedTheme(site, key) {
@@ -1703,25 +1703,31 @@ async function lichessTheme(t) {
   return theme.pieceUrl || theme.boardImage ? theme : null;
 }
 
-const themeText = (key) => t(key);
-/** "site" (the user's Lichess theme on Lichess games) or "classic". Older versions stored "chesscom". */
-const themeModeOf = (v) => (v === "classic" ? "classic" : "site");
+/** Labels the "My Lichess …" options, noting when no Lichess theme has been seen yet. */
+function labelLichessOptions(known) {
+  for (const [sel, key] of [["#boardSel", "boardLichess"], ["#piecesSel", "piecesLichess"]]) {
+    const opt = $(sel).querySelector?.('option[value="lichess"]');
+    if (opt) opt.textContent = known ? t(key) : `${t(key)} (${t("lichessVisitFirst")})`;
+  }
+}
 async function applyTheme() {
   const run = ++themeRun;
-  const mode = themeModeOf(await store.get("fgr:themeMode"));
-  const sel = $("#themeSel");
-  if (run !== themeRun) return;
-  sel.value = mode;
-  const lt = await savedTheme("lichess", "fgr:themeLichess");
-  const site = S.site === "lichess" && mode === "site" ? await lichessTheme(lt) : null;
   const boardId = await store.get("fgr:board");
   const pieces = await store.get("fgr:pieces");
+  const lt = await savedTheme("lichess", "fgr:themeLichess");
+  const wantsLichess = boardId === "lichess" || pieces === "lichess";
+  const site = S.site === "lichess" && wantsLichess ? await lichessTheme(lt) : null;
   if (run !== themeRun) return; // a newer call (e.g. the game turned out to be from Lichess) won
-  sel.options[0].textContent = themeText(lt.boardUrl || lt.pieces ? "lookLichess" : "lookLichessVisit");
-  $("#boardSel").value = builtInLook(boardId).id;
-  $("#piecesSel").value = builtInLook(null, pieces).set;
-  // The board and pieces picked in Settings, with the Lichess theme's parts (if any) on top.
-  board.setTheme({ ...builtInLook(boardId, pieces), ...(site || {}) });
+  labelLichessOptions(!!(lt.boardUrl || lt.pieces));
+  const own = builtInLook(boardId, pieces);
+  $("#boardSel").value = boardId === "lichess" ? "lichess" : own.id;
+  $("#piecesSel").value = pieces === "lichess" ? "lichess" : own.set;
+  const theme = { ...own };
+  if (site && boardId === "lichess" && site.boardImage) {
+    Object.assign(theme, { boardImage: site.boardImage, light: site.light || own.light, dark: site.dark || own.dark });
+  }
+  if (site && pieces === "lichess" && site.pieceUrl) theme.pieceUrl = site.pieceUrl;
+  board.setTheme(theme);
 }
 
 $("#boardSel").onchange = async (e) => {
@@ -1732,14 +1738,10 @@ $("#piecesSel").onchange = async (e) => {
   await store.set("fgr:pieces", e.target.value);
   applyTheme();
 };
-$("#themeSel").onchange = async (e) => {
-  await store.set("fgr:themeMode", e.target.value);
-  applyTheme();
-};
 if (hasChrome && chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
-    if (changes["fgr:themeMode"] || changes["fgr:themeLichess"] || changes["fgr:board"] || changes["fgr:pieces"]) applyTheme();
+    if (changes["fgr:themeLichess"] || changes["fgr:board"] || changes["fgr:pieces"]) applyTheme();
     if (changes["fgr:ratePrompt"]) $("#rateBar").hidden = true;
   });
 }

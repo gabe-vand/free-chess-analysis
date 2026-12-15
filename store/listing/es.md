@@ -36,7 +36,7 @@ Stockfish 19 analiza las partidas estándar terminadas en tu dispositivo. La ext
 ⚡ RÁPIDO Y FAMILIAR
 • Un análisis rápido en segundos que se afina en segundo plano hasta la profundidad completa
 • El análisis empieza al terminar la partida, así que suele estar listo cuando haces clic
-• 9 tableros y 9 juegos de piezas para elegir, o tu propio tema en Lichess
+• 10 tableros y 9 juegos de piezas para elegir, o tu propio tema en Lichess
 • Más de 3.400 aperturas con nombre y un libro de más de 11.000 posiciones de maestros
 • Pega un PGN o escribe un nombre de usuario para elegir entre sus partidas recientes
 

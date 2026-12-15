@@ -85,17 +85,25 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // The toolbar icon opens popup/popup.html (settings). Right-click on it adds
 // "Support this extension" (only when a link is configured).
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   // First install: a short welcome page (how it works, plus a sample game to try).
   if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
   // "In the same tab" was removed in 1.1.0: anyone who had picked it gets the default (over the page).
   chrome.storage.local.get("fgr:openMode", (v) => {
     if (v && v["fgr:openMode"] === "sametab") chrome.storage.local.set({ "fgr:openMode": "overlay" });
   });
-  // 1.4.0 no longer reads chess.com themes: drop the saved one and rename the theme setting.
+  // 1.4.0 no longer reads chess.com themes, and its Board and Pieces settings replace "Look".
+  // Lichess users who kept the old default ("My Lichess theme") keep their Lichess look.
   chrome.storage.local.remove("fgr:theme");
-  chrome.storage.local.get("fgr:themeMode", (v) => {
-    if (v && v["fgr:themeMode"] === "chesscom") chrome.storage.local.set({ "fgr:themeMode": "site" });
+  const before14 = reason === "update" && /^1\.[0-3]\./.test(previousVersion || "");
+  chrome.storage.local.get(["fgr:themeMode", "fgr:themeLichess", "fgr:board", "fgr:pieces"], (v) => {
+    if (!v) return;
+    const keepLichess = before14 && v["fgr:themeMode"] !== "classic" && v["fgr:themeLichess"];
+    const set = {};
+    if (keepLichess && v["fgr:board"] == null) set["fgr:board"] = "lichess";
+    if (keepLichess && v["fgr:pieces"] == null) set["fgr:pieces"] = "lichess";
+    chrome.storage.local.set(set);
+    chrome.storage.local.remove("fgr:themeMode");
   });
   // Chrome doesn't put content scripts into tabs that were already open, so after an install,
   // update or reload, chess.com tabs would have no Free Review button until refreshed. Add it now.

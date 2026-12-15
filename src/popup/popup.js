@@ -18,7 +18,6 @@ function bindCheck(id, key) {
 }
 
 bindSelect("depth", "fgr:depth", 16, Number);
-bindSelect("themeMode", "fgr:themeMode", "site");
 bindSelect("board", "fgr:board", "wood4");
 bindSelect("pieces", "fgr:pieces", "merida");
 bindSelect("openMode", "fgr:openMode", "overlay");

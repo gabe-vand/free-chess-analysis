@@ -36,19 +36,23 @@ function tab(site) {
   return { ...api, writes, choose: (name) => (current = name) };
 }
 
+const MINE = { "fgr:board": "lichess", "fgr:pieces": "lichess" };
+const OURS = { "fgr:board": "wood4", "fgr:pieces": "merida" };
+
 function review(stored = {}, site = "lichess", ImageImpl = class { set src(value) { this.onerror(); } }) {
   let current;
-  const sel = { options: [{}] };
+  const option = {};
+  const sel = { boardSel: { querySelector: () => option }, piecesSel: { querySelector: () => option } };
   const api = runInNewContext(reviewCode + "\n({applyTheme, setSource: (value) => { sourceAppearance = value; }})", {
     S: { site }, hasChrome: true,
     chrome: { storage: { onChanged: { addListener() {} } } },
     store: { get: async (key) => stored[key], set: async (key, value) => { stored[key] = value; } },
-    $: (q) => (q === "#themeSel" ? sel : {}), t: (key) => key, builtInLook,
+    $: (q) => sel[q.slice(1)] || {}, t: (key) => key, builtInLook,
     board: { setTheme: (theme) => { current = theme; } },
     document: { createElement: () => ({}) },
     Image: ImageImpl,
   });
-  return { ...api, sel, current: () => current };
+  return { ...api, sel, option, current: () => current };
 }
 
 test("nothing is captured or stored on chess.com", async () => {
@@ -60,14 +64,15 @@ test("nothing is captured or stored on chess.com", async () => {
 
 test("chess.com games use our board and pieces, whatever an older version saved", async () => {
   const legacy = { boardUrl: "https://assets-themes.chess.com/image/green/200.png", pieceTemplate: "https://images.chesscomfiles.com/chess-themes/pieces/neo/150/{p}.png" };
-  const view = review({ "fgr:theme": legacy, "fgr:themeMode": "chesscom" }, "chesscom");
+  const view = review({ "fgr:theme": legacy, ...MINE }, "chesscom");
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current()));
-  assert.equal(view.sel.value, "site");
+  assert.equal(view.sel.boardSel.value, "lichess");
+  assert.equal(view.option.textContent, "piecesLichess (lichessVisitFirst)");
 });
 
-test("Lichess reviews use their source snapshot across other tabs, Classic toggles and reopen", async () => {
-  const stored = {};
+test("Lichess reviews use their source snapshot across other tabs, switching away and back, and reopen", async () => {
+  const stored = { ...MINE };
   const page = tab("brown");
   const source = await page.captureAppearance();
   assert.equal(source.site, "lichess");
@@ -79,10 +84,14 @@ test("Lichess reviews use their source snapshot across other tabs, Classic toggl
   stored["fgr:themeLichess"] = lichessTheme("blue");
   await view.applyTheme();
   assert.equal(view.current().boardImage, asset("images/board/brown.png"));
-  stored["fgr:themeMode"] = "classic";
+  Object.assign(stored, OURS);
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current()));
-  stored["fgr:themeMode"] = "chesscom"; // the value older versions stored counts as "site"
+  stored["fgr:board"] = "lichess"; // board only: the pieces stay ours
+  await view.applyTheme();
+  assert.equal(view.current().boardImage, asset("images/board/brown.png"));
+  assert.ok(view.current().pieceUrl("w", "k").endsWith("pieces/merida/wK.svg"));
+  stored["fgr:pieces"] = "lichess";
   await view.applyTheme();
   assert.equal(view.current().boardImage, asset("images/board/brown.png"));
   page.choose("wood");
@@ -91,8 +100,8 @@ test("Lichess reviews use their source snapshot across other tabs, Classic toggl
   assert.equal(view.current().pieceUrl("b", "q"), asset("piece/wood/bQ.svg"));
 });
 
-test("the board and pieces picked in Settings show, under a Lichess theme's own parts", async () => {
-  const stored = { "fgr:board": "blue-marble", "fgr:pieces": "cburnett", "fgr:themeMode": "classic" };
+test("the board and pieces picked in Settings show; \"My Lichess\" uses the Lichess theme on Lichess games", async () => {
+  const stored = { "fgr:board": "blue-marble", "fgr:pieces": "cburnett" };
   const view = review(stored, "chesscom");
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current(), "blue-marble", "cburnett"));
@@ -101,26 +110,30 @@ test("the board and pieces picked in Settings show, under a Lichess theme's own 
   stored["fgr:board"] = "nonsense";
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current(), "wood4", "cburnett"));
-  const lichess = review({ ...stored, "fgr:themeMode": "site", "fgr:themeLichess": lichessTheme("brown") });
+  const lichess = review({ ...stored, ...MINE, "fgr:themeLichess": lichessTheme("brown") });
   await lichess.applyTheme();
   assert.equal(lichess.current().boardImage, asset("images/board/brown.png"));
   assert.equal(lichess.current().pieceUrl("w", "k"), asset("piece/brown/wK.svg"));
+  assert.equal(lichess.option.textContent, "piecesLichess");
+  stored["fgr:board"] = "glacier";
+  await view.applyTheme();
+  assert.match(decodeURIComponent(view.current().boardImage), /#7799b0/);
 });
 
 test("untrusted Lichess asset URLs are ignored", async () => {
   const bad = lichessTheme("evil");
   bad.boardUrl = "https://lichess.org.evil.example/board.png";
   for (const k of Object.keys(bad.pieces)) bad.pieces[k] = "https://evil.example/" + k + ".svg";
-  const view = review({ "fgr:themeLichess": bad });
+  const view = review({ "fgr:themeLichess": bad, ...MINE });
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current()));
 });
 
-test("an older asynchronous theme application cannot undo Classic", async () => {
+test("an older asynchronous theme application cannot undo switching to our look", async () => {
   const value = lichessTheme("brown");
   delete value.light;
   delete value.dark;
-  const stored = { "fgr:themeLichess": value };
+  const stored = { "fgr:themeLichess": value, ...MINE };
   let finish;
   let sampling;
   const started = new Promise((resolve) => { sampling = resolve; });
@@ -129,13 +142,13 @@ test("an older asynchronous theme application cannot undo Classic", async () => 
   });
   const slow = view.applyTheme();
   await started;
-  stored["fgr:themeMode"] = "classic";
+  Object.assign(stored, OURS);
   await view.applyTheme();
   assert.ok(isBuiltIn(view.current()));
   finish();
   await slow;
   assert.ok(isBuiltIn(view.current()));
-  assert.equal(view.sel.value, "classic");
+  assert.equal(view.sel.boardSel.value, "wood4");
 });
 
 test("reopening a preloaded overlay sends freshly captured styling to its own frame", async () => {

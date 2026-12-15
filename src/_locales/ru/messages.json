@@ -50,18 +50,6 @@
   "depthDeep": {
     "message": "20 · глубоко"
   },
-  "settingLook": {
-    "message": "Оформление"
-  },
-  "lookClassic": {
-    "message": "Классика"
-  },
-  "lookLichess": {
-    "message": "Моя тема Lichess"
-  },
-  "lookLichessVisit": {
-    "message": "Моя тема Lichess (сначала зайдите на lichess.org)"
-  },
   "settingBoard": {
     "message": "Доска"
   },
@@ -94,6 +82,18 @@
   },
   "boardSeaGlass": {
     "message": "Морское стекло"
+  },
+  "boardLichess": {
+    "message": "Моя доска Lichess"
+  },
+  "piecesLichess": {
+    "message": "Мои фигуры Lichess"
+  },
+  "lichessVisitFirst": {
+    "message": "сначала зайдите на lichess.org"
+  },
+  "boardGlacier": {
+    "message": "Ледник"
   },
   "settingOpen": {
     "message": "Открывать разбор"

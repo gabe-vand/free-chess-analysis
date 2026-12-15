@@ -50,18 +50,6 @@
   "depthDeep": {
     "message": "20 · gründlich"
   },
-  "settingLook": {
-    "message": "Aussehen"
-  },
-  "lookClassic": {
-    "message": "Klassisch"
-  },
-  "lookLichess": {
-    "message": "Mein Lichess-Design"
-  },
-  "lookLichessVisit": {
-    "message": "Mein Lichess-Design (erst lichess.org besuchen)"
-  },
   "settingBoard": {
     "message": "Brett"
   },
@@ -94,6 +82,18 @@
   },
   "boardSeaGlass": {
     "message": "Meerglas"
+  },
+  "boardLichess": {
+    "message": "Mein Lichess-Brett"
+  },
+  "piecesLichess": {
+    "message": "Meine Lichess-Figuren"
+  },
+  "lichessVisitFirst": {
+    "message": "erst lichess.org besuchen"
+  },
+  "boardGlacier": {
+    "message": "Gletscher"
   },
   "settingOpen": {
     "message": "Analysen öffnen"

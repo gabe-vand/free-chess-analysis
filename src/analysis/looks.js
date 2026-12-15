@@ -18,6 +18,7 @@ export const BOARDS = {
   tournament: { image: flat("#ecd6b0", "#a97e57"), light: "#ecd6b0", dark: "#a97e57" },
   slate: { image: flat("#e4e8ea", "#7f95a5"), light: "#e4e8ea", dark: "#7f95a5" },
   seaglass: { image: flat("#e2ebe6", "#6e9a90"), light: "#e2ebe6", dark: "#6e9a90" },
+  glacier: { image: flat("#d8e3e8", "#7799b0"), light: "#d8e3e8", dark: "#7799b0" },
 };
 export const PIECE_SETS = ["merida", "cburnett", "chessnut", "fantasy", "celtic", "spatial", "pirouetti", "mpchess", "papercut"];
 export const DEFAULT_BOARD = "wood4";

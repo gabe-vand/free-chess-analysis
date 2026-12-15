@@ -50,18 +50,6 @@
   "depthDeep": {
     "message": "20 · गहरा"
   },
-  "settingLook": {
-    "message": "लुक"
-  },
-  "lookClassic": {
-    "message": "क्लासिक"
-  },
-  "lookLichess": {
-    "message": "मेरी Lichess थीम"
-  },
-  "lookLichessVisit": {
-    "message": "मेरी Lichess थीम (पहले lichess.org खोलें)"
-  },
   "settingBoard": {
     "message": "बोर्ड"
   },
@@ -94,6 +82,18 @@
   },
   "boardSeaGlass": {
     "message": "समुद्री काँच"
+  },
+  "boardLichess": {
+    "message": "मेरा Lichess बोर्ड"
+  },
+  "piecesLichess": {
+    "message": "मेरे Lichess मोहरे"
+  },
+  "lichessVisitFirst": {
+    "message": "पहले lichess.org खोलें"
+  },
+  "boardGlacier": {
+    "message": "ग्लेशियर"
   },
   "settingOpen": {
     "message": "रिव्यू कहाँ खुले"
