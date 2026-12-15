@@ -91,6 +91,8 @@ export function summarize(game, evals, results) {
   if (!complete) return { counts, accuracy: null, acpl: null, rating: null };
   const accuracy = gameAccuracy(game.plies, evals, results);
   const acpl = averageCpLoss(game.plies, evals, results);
+  // The game-rating model when available; otherwise the simple formula.
+  // The model reads the fixed-curve labels (baseCls).
   const g = { accuracy, acpl, moves: results.map((r, i) => [game.plies[i].color, r.baseCls || r.cls, r.loss]) };
   const h = game.headers || {};
   const rating = RATING_MODEL

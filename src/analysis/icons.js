@@ -1,4 +1,4 @@
-// Classification colors. Forced uses our neutral gray.
+// Classification colors.
 export const COLORS = {
   brilliant: "#26c2a3",
   great: "#749bbf",

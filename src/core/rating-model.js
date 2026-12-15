@@ -1,5 +1,6 @@
-// Per time class: "pair" is the game-rating model used when both ratings are known (see rating.js);
-// features/mean/std/coef/intercept are the moves-only regression used without ratings.
+// Game-rating model parameters. Per time class: "pair" is the model used when both ratings are
+// known (see rating.js); features/mean/std/coef/intercept are the moves-only estimate used
+// without ratings.
 export default {
   "generated": "2026-12-02",
   "engineDepth": 16,

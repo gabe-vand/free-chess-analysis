@@ -1,8 +1,8 @@
 // Converting ratings between Lichess and chess.com.
 //
-// ratings: "what's typical for a 1700" means a chess.com 1700. Lichess ratings run higher at most
-// levels, so a Lichess game's ratings are put on chess.com's scale first, the game rating is
-// worked out there, and the answer is put back on the Lichess scale.
+// The game-rating model (rating.js) works on chess.com's rating scale. Lichess ratings run higher
+// at most levels, so a Lichess game's ratings are converted first, the game rating is worked out,
+// and the answer is converted back.
 //
 // Data: ChessGoals rating comparison, updated July 2026 (https://chessgoals.com/rating-comparison/),
 // from established ratings (RD < 150) of ~20,000 active players who play on both sites. Every

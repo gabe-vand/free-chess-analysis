@@ -60,49 +60,6 @@ if (!isMainThread) {
     return { evals, cls: results.map((r) => r.cls) };
   }
 
-  // the parallel pool is systematically different, not just differently noisy.
-  const gi = process.argv.indexOf("--games");
-  if (gi > 0) {
-    const N = +process.argv[gi + 1];
-    const step = Math.floor(all.length / N);
-    const picks = Array.from({ length: N }, (_, j) => JSON.parse(all[j * step + 7]));
-    const single = await remoteEngine(32);
-    const pool = await Promise.all(Array.from({ length: poolSize }, () => remoteEngine(16)));
-    const d = { acc: [], acpl: [], rating: [], cls: 0, moves: 0 };
-    let tSingle = 0, tPool = 0;
-    for (const [j, g] of picks.entries()) {
-      const gm = gameFromPgn(g.pgn);
-      const sumOf = async (engines) => {
-        const t0 = Date.now();
-        const evals = await evaluateGame(gm, engines, { depth });
-        const { results } = classifyGame(gm, evals, book);
-        return { s: summarize(gm, evals, results), cls: results.map((r) => r.cls), ms: Date.now() - t0 };
-      };
-      const A = await sumOf([single]);
-      const B = await sumOf(pool);
-      tSingle += A.ms; tPool += B.ms;
-      for (const c of ["w", "b"]) {
-        d.acc.push(B.s.accuracy[c] - A.s.accuracy[c]);
-        d.acpl.push(B.s.acpl[c] - A.s.acpl[c]);
-        if (A.s.rating[c] != null && B.s.rating[c] != null) d.rating.push(B.s.rating[c] - A.s.rating[c]);
-      }
-      d.cls += A.cls.filter((k, i) => k !== B.cls[i]).length;
-      d.moves += A.cls.length;
-      process.stdout.write(`\r${j + 1}/${N} games`);
-    }
-    const mean = (x) => x.reduce((s, v) => s + v, 0) / x.length;
-    const sd = (x) => Math.sqrt(mean(x.map((v) => (v - mean(x)) ** 2)));
-    const line = (name, x, unit) =>
-      `${name.padEnd(9)} mean shift ${mean(x) >= 0 ? "+" : ""}${mean(x).toFixed(2)}${unit} (±${(1.96 * sd(x) / Math.sqrt(x.length)).toFixed(2)} 95% CI), typical per-player difference ${mean(x.map(Math.abs)).toFixed(2)}${unit}`;
-    console.log(`\n${N} games, ${d.acc.length} player-games, depth ${depth}, pool of ${poolSize} (parallel minus single):`);
-    console.log(line("accuracy", d.acc, "%"));
-    console.log(line("ACPL", d.acpl, "cp"));
-    console.log(line("rating", d.rating, ""));
-    console.log(`classes   ${((100 * d.cls) / d.moves).toFixed(1)}% of moves classified differently`);
-    console.log(`time      single ${(tSingle / 1000).toFixed(0)}s, pool ${(tPool / 1000).toFixed(0)}s (${(tSingle / tPool).toFixed(1)}x faster)`);
-    process.exit(0);
-  }
-
   const a = await run("1 engine, in order", [await remoteEngine(32)]);
   const b = await run("1 engine, again", [await remoteEngine(32)]);
   const pool = await Promise.all(Array.from({ length: poolSize }, () => remoteEngine(16)));

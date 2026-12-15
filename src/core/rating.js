@@ -11,6 +11,8 @@
 // Without ratings (e.g. a pasted PGN): a plain estimate from the moves alone, which is pulled
 // towards the middle (one game is weak evidence of someone's level).
 //
+// Model parameters per time control are in rating-model.js. The features are computed here, and
+// only here.
 
 import MODEL from "./rating-model.js";
 import { lichessSpeed, lichessToChesscom, chesscomToLichess } from "./rating-scale.js";
@@ -79,7 +81,7 @@ export function preGameRatings(post, result, K = (MODEL && MODEL.preK) || 16) {
 }
 
 /** A player's move-quality signal: features against what's typical for this matchup, weighted. */
-// The "typical" curves are only trusted over the ratings they were fitted on.
+// The "typical" curves are only trusted between 250 and 2900.
 const zOf = (r) => (Math.max(250, Math.min(2900, r)) - 1500) / 1000;
 function quality(p, f, own, opp) {
   const z = zOf(own), o = zOf(opp);

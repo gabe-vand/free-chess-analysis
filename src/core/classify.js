@@ -2,6 +2,7 @@ import { Chess } from "../lib/chess.js";
 import { PIECE_VALUES as VALUE } from "./game.js";
 
 /*
+ * Move classification by expected points lost:
  *
  *   Best        engine's top move
  *   Excellent   0.00 – 0.02 expected points lost
@@ -20,10 +21,9 @@ import { PIECE_VALUES as VALUE } from "./game.js";
  *   Miss        you failed to punish the opponent's mistake (gave their gift straight back)
  *
  * Expected points = win probability (draw = half a point). The fixed curve is the standard
- * well as the evaluation, so the expected-points classes (Excellent … Blunder) can use a curve
- * that gets steeper for stronger players (ratingSlope); see expectedPointsLoss below.
- * Everything else (the special labels, accuracy, the Elo features) stays on the fixed curve,
- * so results are comparable across ratings and the Elo estimate never sees the real rating.
+ * logistic one from Lichess. The expected-points classes (Excellent … Blunder) use a curve that
+ * gets steeper for stronger players (ratingSlope). Everything else (the special labels, accuracy,
+ * the Elo features) stays on the fixed curve, so results are comparable across ratings.
  */
 
 export const CLASSES = [
@@ -54,9 +54,8 @@ const forMover = (wpWhite, color) => (color === "w" ? wpWhite : 1 - wpWhite);
 export const BASE_SLOPE = 0.368208;
 
 /**
- * Slope of the expected-points curve for a player of this rating, per pawn.
- * game a slope of 0.6-1.2 matches clearly better than the fixed curve. So: the fixed curve up to
- * 1200, rising linearly to 0.8 at 2600, flat above. Unknown rating: the fixed curve.
+ * Slope of the expected-points curve for a player of this rating, per pawn: the fixed curve up
+ * to 1200, rising linearly to 0.8 at 2600, flat above. Unknown rating: the fixed curve.
  */
 export function ratingSlope(rating) {
   if (!(rating > 0)) return BASE_SLOPE;
@@ -146,6 +145,7 @@ function baseClass(loss) {
 export function classifyPly(ply, before, after, ctx = {}) {
   const result = classifySpecialAndBase(ply, before, after, ctx);
   // The label shown: expected-points classes use the mover's rating curve (ctx.slope) when known.
+  // baseCls keeps the fixed-curve label, which the game-rating model reads.
   result.baseCls = result.cls;
   if (ctx.slope && ctx.slope !== BASE_SLOPE && EP_CLASSES.has(result.cls)) {
     const c = ply.color;
@@ -231,18 +231,17 @@ function classifySpecialAndBase(ply, before, after, ctx) {
 }
 
 /**
- * Accuracy formula settings. The shape is Lichess's (per-move accuracy from the win% a move gives
- * away, then a blend of a volatility-weighted mean and a harmonic mean per colour); the numbers are
+ * Accuracy formula settings. The shape is Lichess's: per-move accuracy from the win% a move gives
+ * away, then a blend of a volatility-weighted mean and a harmonic mean per colour.
  *   k            win% curve: 1 / (1 + e^(-k * centipawns))
  *   A, B, C      per-move accuracy = A * e^(-B * win% lost) - C, plus `bonus`, capped to 0..100
  *   topIsPerfect the engine's own move counts as losing nothing (else its eval drop counts too)
  *   mix          weight of the volatility-weighted mean (the rest is the harmonic mean)
  *   wmin, wmax   clamp on each window's volatility weight
  */
-// is 4.2 points RMSE (Lichess's original settings: 8.6). In words: a move that gives away less than
-// ~1.4% win chance counts as perfect; beyond that it drops steeply to a floor of ~21; a game's
-// accuracy is mostly the harmonic mean (a few bad moves weigh heavily), and the volatility weighting
-// didn't help (all weights 1).
+// In words: a move that gives away less than ~1.4% win chance counts as perfect; beyond that it
+// drops steeply to a floor of ~21. A game's accuracy is mostly the harmonic mean, so a few bad moves
+// weigh heavily.
 export const ACCURACY = { k: 0.0028254, A: 98.5931, B: 0.16588, C: -1.4069, bonus: 20.114, topIsPerfect: false, mix: 0.1235, wmin: 1, wmax: 1 };
 const PERFECT = new Set(["best", "great", "brilliant", "forced"]);
 
@@ -311,8 +310,8 @@ export function averageCpLoss(plies, evals, results) {
 }
 
 /*
- * Rough "game rating": what rating typically plays a game this accurately.
- * (accuracy → rating table, and ACPL → rating curve). Treat it as ±200 or so.
+ * Rough "game rating" fallback: blends an accuracy → rating table and an ACPL → rating curve.
+ * Treat it as ±200 or so.
  */
 const ACC_TABLE = [
   [0, 100], [40, 250], [50, 400], [60, 700], [70, 1050], [75, 1300], [80, 1550],
